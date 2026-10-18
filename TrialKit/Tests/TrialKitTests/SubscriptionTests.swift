@@ -8,11 +8,14 @@ private var seoul: Calendar {
     return calendar
 }
 
-@Test func deadlineIsTwoDaysBeforeEnd() {
-    // 11/17 종료 → 가입이 0시였다면 11/16 0시가 실제 마감 → 11/15가 안전한 마지막 날
+@Test func deadlineDependsOnStore() {
     let end = seoul.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 15))!
-    let expected = seoul.date(from: DateComponents(year: 2026, month: 11, day: 15))!
-    #expect(Subscription.deadline(for: end, calendar: seoul) == expected)
+    // App Store: 가입이 0시였다면 11/16 0시가 실제 마감 → 11/15가 안전한 마지막 날
+    #expect(Subscription.deadline(for: end, store: .appStore, calendar: seoul)
+        == seoul.date(from: DateComponents(year: 2026, month: 11, day: 15))!)
+    // 웹·카드: 갱신일 전날
+    #expect(Subscription.deadline(for: end, store: .web, calendar: seoul)
+        == seoul.date(from: DateComponents(year: 2026, month: 11, day: 16))!)
 }
 
 @Test func reminderOffsetsByKind() {

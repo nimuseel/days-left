@@ -39,7 +39,10 @@ struct SubscriptionEditView: View {
                         }
                     }
                 } footer: {
-                    Text("\(Subscription.deadline(for: draft.date).formatted(date: .long, time: .omitted))까지 해지하세요. Apple은 종료 24시간 전까지 해지하라고 안내하는데, 화면에는 시각이 나오지 않아 하루 여유를 뒀어요.")
+                    let deadline = Subscription.deadline(for: draft.date, store: draft.store).formatted(date: .long, time: .omitted)
+                    Text(draft.store == .appStore
+                         ? "\(deadline)까지 해지하세요. Apple은 종료 24시간 전까지 해지하라고 안내하는데, 화면에는 시각이 나오지 않아 하루 여유를 뒀어요."
+                         : "\(deadline)까지 해지하세요. 서비스마다 결제 시각이 달라 전날까지 해지하는 게 안전해요.")
                 }
 
                 Section("금액") {
