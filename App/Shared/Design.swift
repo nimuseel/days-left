@@ -3,19 +3,21 @@ import TrialKit
 
 /// 화면 공통 디자인 요소. 색은 Colors.xcassets(밝은·어두운 모드, 대비 4.5:1 이상)에 있다.
 enum Theme {
-    /// 따뜻한 바탕(밝은 FFF5F0 / 어두운 16100E). Glow(FFEBE3 / 3D1A12) 위에서도 긴급·임박 글자 대비 4.5:1 이상
+    /// 주요 색은 인디고(AccentColor 4F46E5 / A5A0FF). 긴급 빨강·임박 주황과 겹치지 않아 빨강이 "정말 급한 것"에만 쓰인다.
+    /// 바탕은 레퍼런스(Structured, Toss, Things)처럼 거의 무채색(F6F6FB / 0F0F15), 색은 "오늘" 패널(Glow)과 강조 요소에만 쓴다.
+    /// 바탕·카드·패널 위 긴급 글자와 흐린 글자는 모두 4.5:1 이상. 패널 위 임박 주황(4.43:1)은 점(그래픽, 기준 3:1)에만 쓴다
     static let canvas = Color("Canvas")
     static let card = Color("Card")
-    /// "오늘" 패널 바탕(FFEBE3 / 3D1A12)
+    /// "오늘" 패널 바탕(ECEBFE / 1F1C3D)
     static let glow = Color("Glow")
     /// 패널 위 흐린 글자. 기본 글자색 60%면 밝은 5.5:1, 어두운 6.4:1
     static let dim = Color.primary.opacity(0.6)
     static let urgent = Color("Urgent")
     static let soon = Color("Soon")
-    /// 흰 글씨 대비 5.4:1 이상
-    static let hero = LinearGradient(colors: [rgb(0xC4361B), rgb(0xB8202E)], startPoint: .topLeading, endPoint: .bottomTrailing)
-    /// 흰 글씨를 올리는 강조 버튼 배경. 어두운 모드의 AccentColor(밝은 코랄)는 흰 글씨 대비가 2.6:1이라 두 모드 모두 이 색을 쓴다(5.4:1)
-    static let prominent = rgb(0xC4361B)
+    /// 흰 글씨 대비 6.3:1 이상
+    static let hero = LinearGradient(colors: [rgb(0x4F46E5), rgb(0x3B30C4)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    /// 흰 글씨를 올리는 강조 버튼 배경. 어두운 모드의 AccentColor(밝은 인디고)는 흰 글씨 대비가 낮아 두 모드 모두 이 색을 쓴다(6.3:1)
+    static let prominent = rgb(0x4F46E5)
     /// 첫 글자 아이콘 색. 모두 흰 글씨 대비 4.5:1 이상
     static let monogram = [0xC4361B, 0xB25000, 0x2E7D32, 0x1565C0, 0x6A1B9A, 0x00838F, 0xAD1457, 0x4E5BA6].map(rgb)
 

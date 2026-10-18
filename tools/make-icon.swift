@@ -1,4 +1,4 @@
-// 앱 아이콘(1024×1024) 생성: 코랄 그라데이션 + 흰 알람시계. 사용법: swift tools/make-icon.swift <출력.png>
+// 앱 아이콘(1024×1024) 생성: 인디고 그라데이션 + 흰 알람시계. 사용법: swift tools/make-icon.swift <출력.png>
 // App Store 아이콘은 알파 채널이 없어야 하므로 알파 없는 RGBX로 그린다.
 import AppKit
 import UniformTypeIdentifiers
@@ -8,8 +8,8 @@ let space = CGColorSpace(name: CGColorSpace.sRGB)!
 let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0, space: space,
                     bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
 
-let colors = [CGColor(srgbRed: 0xE0 / 255, green: 0x4A / 255, blue: 0x2C / 255, alpha: 1),
-              CGColor(srgbRed: 0xB8 / 255, green: 0x20 / 255, blue: 0x2E / 255, alpha: 1)] as CFArray
+let colors = [CGColor(srgbRed: 0x63 / 255, green: 0x5B / 255, blue: 0xF2 / 255, alpha: 1),
+              CGColor(srgbRed: 0x3B / 255, green: 0x30 / 255, blue: 0xC4 / 255, alpha: 1)] as CFArray
 ctx.drawLinearGradient(CGGradient(colorsSpace: space, colors: colors, locations: [0, 1])!,
                        start: CGPoint(x: 0, y: size), end: CGPoint(x: size, y: 0), options: [])
 
