@@ -4,7 +4,7 @@ import SwiftUI
 struct BackTapGuideView: View {
     @Environment(\.dismiss) private var dismiss
     // tools/make-shortcut.py로 만들고 서명한 파일
-    private let shortcutFile = Bundle.main.url(forResource: "Trial Alarm 등록", withExtension: "shortcut")
+    private let shortcutFile = Bundle.main.url(forResource: "Trial Alarm", withExtension: "shortcut")
 
     var body: some View {
         NavigationStack {
@@ -25,7 +25,7 @@ struct BackTapGuideView: View {
                 }
                 Section("2. 뒷면 탭에 연결하기") {
                     Label("설정 › 손쉬운 사용 › 터치 › 뒷면 탭", systemImage: "gearshape")
-                    Label("'이중 탭'에서 'Trial Alarm 등록'을 골라요.", systemImage: "hand.tap")
+                    Label("'이중 탭'에서 'Trial Alarm'을 골라요.", systemImage: "hand.tap")
                 }
             }
             .navigationTitle("뒷면 탭으로 등록")

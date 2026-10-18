@@ -22,8 +22,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         center.delegate = self
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Reminders.category, actions: [
-                UNNotificationAction(identifier: Reminders.cancelAction, title: "해지하러 가기", options: [.foreground]),
-                UNNotificationAction(identifier: Reminders.keepAction, title: "유지할게요"),
+                UNNotificationAction(identifier: Reminders.cancelAction, title: String(localized: "해지하러 가기"), options: [.foreground]),
+                UNNotificationAction(identifier: Reminders.keepAction, title: String(localized: "유지할게요")),
             ], intentIdentifiers: []),
         ])
         return true
