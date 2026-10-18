@@ -3,6 +3,9 @@ import TrialKit
 
 /// 화면 공통 디자인 요소. 색은 Colors.xcassets(밝은·어두운 모드, 대비 4.5:1 이상)에 있다.
 enum Theme {
+    /// 따뜻한 바탕(밝은 FFF5F0 / 어두운 16100E). 위쪽 Glow(FFEBE3 / 3D1A12) 위에서도 긴급·임박 글자 대비 4.5:1 이상
+    static let canvas = Color("Canvas")
+    static let card = Color("Card")
     static let urgent = Color("Urgent")
     static let soon = Color("Soon")
     /// 흰 글씨 대비 5.4:1 이상
@@ -139,7 +142,7 @@ struct SubscriptionCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 18))
+        .cardStyle()
         .accessibilityElement(children: .combine)
     }
 
@@ -241,7 +244,26 @@ struct FlowLayout: Layout {
     }
 }
 
+/// 앱 바탕: 위쪽에서 코랄 빛이 번지다 아래로 사라진다
+struct AppBackground: View {
+    var body: some View {
+        Theme.canvas
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Color("Glow"), Theme.canvas], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 420)
+            }
+            .ignoresSafeArea()
+    }
+}
+
 extension View {
+    /// 카드 배경. 밝은 바탕과 흰 카드는 대비가 낮아(1.07:1) 옅은 그림자로, 어두운 모드는 얇은 테두리로 경계를 준다
+    func cardStyle(cornerRadius: CGFloat = 18) -> some View {
+        background(Theme.card, in: .rect(cornerRadius: cornerRadius))
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(.white.opacity(0.06)))
+            .shadow(color: .black.opacity(0.06), radius: 10, y: 3)
+    }
+
     /// List 안에서 카드처럼 보이게: 구분선·배경을 없애고 여백을 준다
     func cardRow() -> some View {
         listRowSeparator(.hidden)

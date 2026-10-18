@@ -66,13 +66,13 @@ struct SubscriptionListView: View {
             .navigationTitle(Date.now.formatted(.dateTime.month().day().weekday(.wide)))
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .background(Color(.systemGroupedBackground))
+            .background(AppBackground())
             .overlay {
                 if subscriptions.isEmpty {
                     EmptyStateView(importScreenshot: { showingPhotoPicker = true },
                                    showBackTap: { showingBackTapGuide = true },
                                    enterManually: { editing = Draft() })
-                        .background(Color(.systemGroupedBackground))
+                        .background(AppBackground())
                 }
             }
             .toolbar {
@@ -114,6 +114,12 @@ struct SubscriptionListView: View {
                 photo = nil
                 Task { await importScreenshot(item) }
             }
+            #if DEBUG
+            // 화면 확인·스토어 스크린샷용: `-editFirst` 인자로 실행하면 첫 구독의 편집 화면을 연다
+            .task {
+                if CommandLine.arguments.contains("-editFirst"), let first = subscriptions.first { editing = Draft(first) }
+            }
+            #endif
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 // 공유 확장이 같은 저장소에 쓴 내용을 다시 읽고 알림을 맞춘다

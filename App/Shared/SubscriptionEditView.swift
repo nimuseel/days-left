@@ -36,6 +36,7 @@ struct SubscriptionEditView: View {
                         Text("웹·카드").tag(Subscription.Store.web)
                     }
                 }
+                .listRowBackground(Theme.card)
 
                 Section {
                     DatePicker(draft.kind == .trial ? LocalizedStringKey("유료 전환일") : LocalizedStringKey("갱신일"),
@@ -53,6 +54,7 @@ struct SubscriptionEditView: View {
                         Text("\(deadline)까지 해지하세요. 서비스마다 결제 시각이 달라 전날까지 해지하는 게 안전해요.")
                     }
                 }
+                .listRowBackground(Theme.card)
 
                 Section("금액") {
                     TextField("금액 (선택)", text: $draft.priceText)
@@ -60,7 +62,10 @@ struct SubscriptionEditView: View {
                         CandidateChips(items: draft.priceCandidates, label: { $0 }) { draft.priceText = $0 }
                     }
                 }
+                .listRowBackground(Theme.card)
             }
+            .scrollContentBackground(.hidden)
+            .background(AppBackground())
             .navigationTitle(draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

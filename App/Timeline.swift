@@ -70,7 +70,7 @@ struct WeekStrip: View {
             }
         }
         .padding(8)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+        .cardStyle(cornerRadius: 20)
     }
 }
 
@@ -100,7 +100,7 @@ struct TimelineRow: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 18))
+        .cardStyle()
     }
 
     private func summary(_ s: Subscription, days: Int, cancelled: Bool) -> some View {
@@ -163,7 +163,7 @@ struct ClearTodayCard: View {
             Spacer(minLength: 0)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 18))
+        .cardStyle()
         .accessibilityElement(children: .combine)
     }
 }
