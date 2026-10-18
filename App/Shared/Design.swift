@@ -22,7 +22,9 @@ enum Theme {
 
     /// 주요 색(진한 세이지). 오늘 표시·주요 버튼, 흰 글씨 7.0:1
     static let prominent = rgb(0x3A6247)
-    static let hero = LinearGradient(colors: [rgb(0x3A6247), rgb(0x2E4F39)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    /// 오늘 표시. 어두운 화면에서 진한 세이지는 패널과 대비가 1.97:1이라 밝은 세이지 + 어두운 글자로 바꾼다(패널 대비 7.7:1, 글자 10.4:1)
+    static let todayPill = Color("TodayPill")
+    static let onTodayPill = Color("OnTodayPill")
     /// 오늘 마감의 "해지하러 가기" 버튼. 다가오는 마감 계열(진한 테라코타), 흰 글씨 6.1:1
     static let urgentAction = rgb(0xA9402B)
     /// 첫 글자 아이콘 색. 팔레트에 어울리는 흙빛 계열, 모두 흰 글씨 대비 5.8:1 이상
@@ -196,9 +198,9 @@ struct EmptyStateView: View {
             VStack(spacing: 16) {
                 Image(systemName: "alarm.fill")
                     .font(.largeTitle)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.onTodayPill)
                     .frame(width: iconSize, height: iconSize)
-                    .background(Theme.hero, in: .circle)
+                    .background(Theme.todayPill, in: .circle)
                     .accessibilityHidden(true)
                 Text("등록된 구독이 없어요").font(.title2.bold())
                 Text("구독 화면 스크린샷 한 장이면 해지 마감 전에 알려 드려요.")

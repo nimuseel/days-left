@@ -580,6 +580,22 @@
         }
       }
     },
+    "며칠남았지?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days Left?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あと何日？"
+          }
+        }
+      }
+    },
     "무료 체험" : {
       "localizations" : {
         "en" : {

@@ -66,7 +66,7 @@ struct SubscriptionListView: View {
                     }
                 }
             }
-            .navigationTitle(Date.now.formatted(.dateTime.month().day().weekday(.wide)))
+            .navigationTitle("며칠남았지?")
             // 스크롤하면 위쪽 바가 바탕과 같은 색이 되게 해 따로 떠 보이지 않게 한다
             .toolbarBackground(Theme.canvas, for: .navigationBar)
             .listStyle(.plain)

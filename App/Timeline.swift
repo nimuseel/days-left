@@ -41,24 +41,24 @@ struct WeekStrip: View {
                 let cell = VStack(spacing: 6) {
                     Text(date.formatted(.dateTime.weekday(.narrow)))
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(offset == 0 ? Color.white.opacity(0.9) : Theme.dim)
+                        .foregroundStyle(offset == 0 ? Theme.onTodayPill : Theme.dim)
                     // 한국어·일본어는 day 형식에 "일/日"이 붙어 칸이 넘치므로 숫자만 쓴다
                     Text(verbatim: String(calendar.component(.day, from: date)))
                         .font(.system(.title3, design: .rounded, weight: .bold))
                         .monospacedDigit()
-                        .foregroundStyle(offset == 0 ? Color.white : count > 0 ? Color.primary : Theme.dim)
+                        .foregroundStyle(offset == 0 ? Theme.onTodayPill : count > 0 ? Color.primary : Theme.dim)
                     HStack(spacing: 3) {
                         ForEach(0..<min(count, 3), id: \.self) { _ in
                             Circle().frame(width: 6, height: 6)
                         }
                     }
                     .frame(height: 6)
-                    .foregroundStyle(offset == 0 ? Color.white : Theme.urgencyFill(offset))
+                    .foregroundStyle(offset == 0 ? Theme.onTodayPill : Theme.urgencyFill(offset))
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .padding(.vertical, 10)
                 .background {
-                    if offset == 0 { RoundedRectangle(cornerRadius: 14).fill(Theme.hero) }
+                    if offset == 0 { RoundedRectangle(cornerRadius: 14).fill(Theme.todayPill) }
                 }
 
                 // 마감 없는 날은 누를 것이 없으므로 버튼이 아닌 글자로 둔다(비활성 버튼은 너무 흐려 읽기 어렵다)
