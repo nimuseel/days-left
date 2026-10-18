@@ -37,11 +37,6 @@ struct ScreenshotImportView: View {
                         .buttonStyle(.borderedProminent)
                         .tint(Theme.prominent)
                         .disabled(reading)
-
-                        Button { showingBackTapGuide = true } label: {
-                            Label("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap").frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
                     }
                     .controlSize(.large)
 
@@ -49,6 +44,11 @@ struct ScreenshotImportView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
+
+                    // 주 동작(사진에서 고르기)과 같은 무게로 보이지 않게 작은 링크로 둔다
+                    Button("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap") { showingBackTapGuide = true }
+                        .font(.subheadline)
+                        .buttonStyle(.borderless)
                 }
                 .padding(.horizontal, Metrics.screenMargin)
                 .padding(.vertical, Metrics.section)

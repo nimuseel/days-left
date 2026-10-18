@@ -13,7 +13,6 @@ struct SubscriptionListView: View {
     @Query(sort: \Subscription.date) private var subscriptions: [Subscription]
 
     @State private var editing: Draft?
-    @State private var showingBackTapGuide = false
     @State private var showingSettings = false
     @State private var notificationStatus: UNAuthorizationStatus?
     @State private var pendingDelete: Subscription?
@@ -84,21 +83,18 @@ struct SubscriptionListView: View {
             .background(AppBackground())
             .overlay {
                 if subscriptions.isEmpty {
-                    EmptyStateView(importScreenshot: { goTo(.screenshot) },
-                                   showBackTap: { showingBackTapGuide = true },
-                                   enterManually: { goTo(.manual) })
+                    EmptyStateView(importScreenshot: { goTo(.screenshot) }, enterManually: { goTo(.manual) })
                         .background(AppBackground())
                 }
             }
             .toolbar {
                 wordmark
-                ToolbarItemGroup(placement: .topBarTrailing) {
+                // 뒷면 탭 안내는 스크린샷 탭과 설정에만 둔다(여기저기 있으면 오히려 산만하다)
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("설정", systemImage: "gearshape") { showingSettings = true }
-                    Button("뒷면 탭으로 등록하는 방법", systemImage: "questionmark.circle") { showingBackTapGuide = true }
                 }
             }
             .sheet(item: $editing) { SubscriptionEditView(draft: $0) }
-            .sheet(isPresented: $showingBackTapGuide) { BackTapGuideView() }
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .confirmationDialog(Text("'\(pendingDelete?.serviceName ?? "")'을(를) 삭제할까요?"),
                                 isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
