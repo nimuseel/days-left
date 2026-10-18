@@ -1,0 +1,26 @@
+name: TrialAlarm
+options:
+  bundleIdPrefix: com.nimuseel
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: ko
+packages:
+  TrialKit:
+    path: TrialKit
+targets:
+  TrialAlarm:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: TrialKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nimuseel.trialalarm
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Trial Alarm
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "6.0"

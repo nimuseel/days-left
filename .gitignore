@@ -2,3 +2,4 @@ fixtures/screenshots/
 .DS_Store
 .build/
 .swiftpm/
+*.xcodeproj/
