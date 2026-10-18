@@ -31,7 +31,7 @@ struct SubscriptionEditView: View {
                 }
 
                 Section {
-                    DatePicker(draft.kind == .trial ? "유료 전환일" : "갱신일",
+                    DatePicker(draft.kind == .trial ? LocalizedStringKey("유료 전환일") : LocalizedStringKey("갱신일"),
                                selection: $draft.date, displayedComponents: .date)
                     if !draft.dateCandidates.isEmpty {
                         CandidateChips(items: draft.dateCandidates, label: { $0.formatted(date: .abbreviated, time: .omitted) }) {
@@ -40,9 +40,11 @@ struct SubscriptionEditView: View {
                     }
                 } footer: {
                     let deadline = Subscription.deadline(for: draft.date, store: draft.store).formatted(date: .long, time: .omitted)
-                    Text(draft.store == .appStore
-                         ? "\(deadline)까지 해지하세요. Apple은 종료 24시간 전까지 해지하라고 안내하는데, 화면에는 시각이 나오지 않아 하루 여유를 뒀어요."
-                         : "\(deadline)까지 해지하세요. 서비스마다 결제 시각이 달라 전날까지 해지하는 게 안전해요.")
+                    if draft.store == .appStore {
+                        Text("\(deadline)까지 해지하세요. Apple은 종료 24시간 전까지 해지하라고 안내하는데, 화면에는 시각이 나오지 않아 하루 여유를 뒀어요.")
+                    } else {
+                        Text("\(deadline)까지 해지하세요. 서비스마다 결제 시각이 달라 전날까지 해지하는 게 안전해요.")
+                    }
                 }
 
                 Section("금액") {
@@ -52,7 +54,7 @@ struct SubscriptionEditView: View {
                     }
                 }
             }
-            .navigationTitle(draft.existing == nil ? "구독 추가" : "구독 편집")
+            .navigationTitle(draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

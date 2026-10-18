@@ -1,0 +1,12 @@
+{
+  "sourceLanguage" : "ko",
+  "strings" : {
+    "${applicationName}에 스크린샷 등록" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Register a screenshot in ${applicationName}" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}でスクリーンショットを登録" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

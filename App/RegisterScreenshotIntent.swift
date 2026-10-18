@@ -40,7 +40,7 @@ struct RegisterScreenshotIntent: AppIntent {
 
         let summary = new.map { d in
             let deadline = Subscription.deadline(for: d.date, store: d.store).formatted(.dateTime.month().day())
-            return "\(d.serviceName): \(deadline)까지 해지하세요"
+            return String(localized: "\(d.serviceName): \(deadline)까지 해지하세요")
         }
         return .result(dialog: "\(summary.joined(separator: "\n"))")
     }
@@ -49,7 +49,7 @@ struct RegisterScreenshotIntent: AppIntent {
 struct TrialAlarmShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: RegisterScreenshotIntent(),
-                    phrases: ["\(.applicationName)에 스크린샷 등록", "Register a screenshot in \(.applicationName)"],
+                    phrases: ["\(.applicationName)에 스크린샷 등록"],
                     shortTitle: "스크린샷 등록",
                     systemImageName: "text.viewfinder")
     }

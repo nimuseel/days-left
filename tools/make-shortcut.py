@@ -2,7 +2,7 @@
 
 사용법 (프로젝트 루트에서, iCloud에 로그인된 Mac):
     python3 tools/make-shortcut.py /tmp/unsigned.shortcut
-    shortcuts sign --mode anyone --input /tmp/unsigned.shortcut --output "App/Trial Alarm 등록.shortcut"
+    shortcuts sign --mode anyone --input /tmp/unsigned.shortcut --output "App/Trial Alarm.shortcut"
 
 앱 동작의 형식은 Apple이 공개하지 않아 커뮤니티 분석을 따랐다. 인텐트 이름·번들 ID·팀 ID가 바뀌면 다시 만든다.
 """

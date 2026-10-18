@@ -84,8 +84,11 @@ struct SubscriptionListView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(s.serviceName).font(.headline)
-                    Text("\(s.kind == .trial ? "체험 종료" : "갱신") \(s.date.formatted(date: .abbreviated, time: .omitted))")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                    let date = s.date.formatted(date: .abbreviated, time: .omitted)
+                    Group {
+                        if s.kind == .trial { Text("체험 종료 \(date)") } else { Text("갱신 \(date)") }
+                    }
+                    .font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
                 DaysLeft(deadline: s.deadline)
@@ -131,9 +134,14 @@ private struct DaysLeft: View {
             if days < 0 {
                 Text("마감 지남").foregroundStyle(.secondary)
             } else {
-                Text(days == 0 ? "오늘까지" : "D-\(days)")
-                    .foregroundStyle(days <= 3 ? .red : .primary)
-                    .accessibilityLabel(days == 0 ? "오늘까지 해지" : "해지 마감까지 \(days)일")
+                Group {
+                    if days == 0 {
+                        Text("오늘까지").accessibilityLabel(Text("오늘까지 해지"))
+                    } else {
+                        Text("D-\(days)").accessibilityLabel(Text("해지 마감까지 \(days)일"))
+                    }
+                }
+                .foregroundStyle(days <= 3 ? .red : .primary)
             }
         }
         .font(.subheadline.monospacedDigit().weight(.semibold))
