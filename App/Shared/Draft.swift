@@ -4,6 +4,9 @@ import TrialKit
 
 /// 저장 전 편집 중인 값. 스크린샷·텍스트·프리셋·직접 입력이 모두 이 형태로 편집 화면에 들어온다.
 struct Draft: Identifiable {
+    /// 스크린샷에서 날짜를 확실히 읽지 못했을 때 편집 화면에 띄울 안내
+    enum DateNote { case notFound, checkCandidates }
+
     let id = UUID()
     var serviceName = ""
     var kind: Subscription.Kind = .trial
@@ -14,6 +17,7 @@ struct Draft: Identifiable {
     var dateCandidates: [Date] = []
     var priceCandidates: [String] = []
     var existing: Subscription?
+    var dateNote: DateNote?
 
     init() {}
 
@@ -70,7 +74,14 @@ struct Draft: Identifiable {
         var fallback = Draft()
         fallback.dateCandidates = found.dates.compactMap { Calendar.current.date(from: $0) }
         fallback.priceCandidates = found.prices
-        if let first = fallback.dateCandidates.first { fallback.date = first }
+        // 날짜를 못 찾았으면 임의의 날짜로 채우지 않고 사용자가 고르게 한다(틀린 날짜로 알림이 잡히는 것을 막는다)
+        if let first = fallback.dateCandidates.first {
+            fallback.date = first
+            fallback.dateNote = .checkCandidates
+        } else {
+            fallback.date = Calendar.current.startOfDay(for: .now)
+            fallback.dateNote = .notFound
+        }
 
         if #available(iOS 26.0, *), SubscriptionExtractor.isAvailable,
            let extracted = try? await SubscriptionExtractor.extract(from: lines),

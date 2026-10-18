@@ -2,6 +2,7 @@
   "sourceLanguage" : "ko",
   "strings" : {
     "%@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13,6 +14,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@"
+          }
+        }
+      }
+    },
+    "%@%@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@"
           }
         }
       }
@@ -87,6 +110,22 @@
         }
       }
     },
+    "%lld개 등록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件を登録"
+          }
+        }
+      }
+    },
     "%lld일 안에 해지하지 않으면 유료로 바뀌어요." : {
       "localizations" : {
         "en" : {
@@ -131,6 +170,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」を追加"
+          }
+        }
+      }
+    },
+    "'%@' 해지하셨나요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did you cancel '%@'?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を解約しましたか？"
+          }
+        }
+      }
+    },
+    "'%@'을(를) 삭제할까요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete '%@'?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を削除しますか？"
           }
         }
       }
@@ -211,6 +282,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "あと%lld日"
+          }
+        }
+      }
+    },
+    "iOS 설정에서 이 앱의 언어를 바꿀 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change this app's language in iOS Settings."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSの設定でこのアプリの言語を変更できます。"
           }
         }
       }
@@ -407,6 +494,22 @@
         }
       }
     },
+    "꺼짐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフ"
+          }
+        }
+      }
+    },
     "나중에" : {
       "localizations" : {
         "en" : {
@@ -451,6 +554,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "別のスクリーンショットを選ぶか、手動で入力してください。"
+          }
+        }
+      }
+    },
+    "다시 진행 중으로" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as Active Again"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進行中に戻す"
           }
         }
       }
@@ -535,6 +654,22 @@
         }
       }
     },
+    "등록했어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登録しました"
+          }
+        }
+      }
+    },
     "마감 %lld개" : {
       "localizations" : {
         "en" : {
@@ -559,6 +694,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "期限 %lld件"
+          }
+        }
+      }
+    },
+    "마감 알림을 이 시각에 보내요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadline reminders are sent at this time."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限の通知をこの時刻に送ります。"
+          }
+        }
+      }
+    },
+    "마감 전에 알려 드리려면 알림을 켜 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on notifications so we can remind you before deadlines."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限前にお知らせするには通知をオンにしてください。"
+          }
+        }
+      }
+    },
+    "마감 전에 알려 드릴게요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll remind you before the deadline."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限前にお知らせします。"
           }
         }
       }
@@ -691,6 +874,22 @@
         }
       }
     },
+    "서비스 이름을 입력하면 저장할 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a service name to save."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービス名を入力すると保存できます。"
+          }
+        }
+      }
+    },
     "서비스에 따라 미리 해지하면 체험이 바로 끝날 수 있어요." : {
       "localizations" : {
         "en" : {
@@ -703,6 +902,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サービスによっては、早めに解約するとトライアルがすぐに終了する場合があります。"
+          }
+        }
+      }
+    },
+    "설정" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
           }
         }
       }
@@ -735,6 +950,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定 › アクセシビリティ › タッチ › 背面タップ"
+          }
+        }
+      }
+    },
+    "설정 열기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を開く"
+          }
+        }
+      }
+    },
+    "설정에서 알림 켜기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On in Settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定で通知をオンにする"
           }
         }
       }
@@ -787,6 +1034,22 @@
         }
       }
     },
+    "스크린샷에서 날짜를 찾지 못했어요. 아래에서 날짜를 직접 골라 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't find a date in the screenshot. Please choose the date below."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショットから日付が見つかりませんでした。下で日付を選んでください。"
+          }
+        }
+      }
+    },
     "스크린샷에서 찾은 값" : {
       "localizations" : {
         "en" : {
@@ -799,6 +1062,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スクリーンショットで見つかった値"
+          }
+        }
+      }
+    },
+    "스크린샷에서 찾은 날짜예요. 맞는지 확인해 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This date was found in the screenshot. Please check that it's right."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショットから見つけた日付です。正しいか確認してください。"
           }
         }
       }
@@ -835,6 +1114,198 @@
         }
       }
     },
+    "아직 허용 안 함" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Allowed Yet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ許可していません"
+          }
+        }
+      }
+    },
+    "아직이요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Yet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだです"
+          }
+        }
+      }
+    },
+    "알림" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        }
+      }
+    },
+    "알림 끔" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders Off"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知オフ"
+          }
+        }
+      }
+    },
+    "알림 다시 켜기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Reminders Back On"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知を再びオンにする"
+          }
+        }
+      }
+    },
+    "알림 시각" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder Time"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知時刻"
+          }
+        }
+      }
+    },
+    "알림 켜기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On Notifications"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知をオンにする"
+          }
+        }
+      }
+    },
+    "알림도 함께 사라져요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its reminders will be removed too."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知も一緒に削除されます。"
+          }
+        }
+      }
+    },
+    "알림에서 '유지할게요'를 눌러 알림을 끈 구독이에요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You turned off reminders for this subscription by tapping 'Keep It' in a notification."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知で「継続する」をタップして通知をオフにしたサブスクです。"
+          }
+        }
+      }
+    },
+    "알림이 꺼져 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications Are Off"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知がオフになっています"
+          }
+        }
+      }
+    },
+    "알림이 꺼져 있어요. 앱을 열어 알림을 켜 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off. Open the app to turn them on."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知がオフになっています。アプリを開いて通知をオンにしてください。"
+          }
+        }
+      }
+    },
+    "앱 언어 바꾸기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change App Language"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの言語を変更"
+          }
+        }
+      }
+    },
     "어떤 구독을 등록할까요?" : {
       "localizations" : {
         "en" : {
@@ -852,6 +1323,7 @@
       }
     },
     "언어" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1087,6 +1559,22 @@
         }
       }
     },
+    "유료로 쓰는 중" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept as Paid"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有料で使っています"
+          }
+        }
+      }
+    },
     "유지할게요" : {
       "localizations" : {
         "en" : {
@@ -1115,6 +1603,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この値を入力します"
+          }
+        }
+      }
+    },
+    "이 날짜가 맞아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Date Is Right"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この日付で合っています"
           }
         }
       }
@@ -1291,6 +1795,38 @@
         }
       }
     },
+    "체크한 구독을 한 번에 등록해요. 날짜나 금액을 고치려면 '편집'을 누르세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked subscriptions are added together. Tap 'Edit' to change a date or price."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チェックしたサブスクをまとめて登録します。日付や金額を直すには「編集」をタップしてください。"
+          }
+        }
+      }
+    },
+    "체험이 끝났어요. 어떻게 됐나요?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The trial has ended. What happened?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トライアルが終了しました。どうなりましたか？"
+          }
+        }
+      }
+    },
     "취소" : {
       "localizations" : {
         "en" : {
@@ -1303,6 +1839,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キャンセル"
+          }
+        }
+      }
+    },
+    "켜짐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オン"
+          }
+        }
+      }
+    },
+    "편집" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集"
           }
         }
       }
@@ -1339,6 +1907,38 @@
         }
       }
     },
+    "해지 완료로 표시" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as Canceled"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解約済みにする"
+          }
+        }
+      }
+    },
+    "해지 완료로 표시하면 더 이상 알림을 보내지 않아요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once marked as canceled, we'll stop sending reminders."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解約済みにすると、通知を送らなくなります。"
+          }
+        }
+      }
+    },
     "해지하러 가기" : {
       "localizations" : {
         "en" : {
@@ -1367,6 +1967,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解約済み"
+          }
+        }
+      }
+    },
+    "해지했어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I Canceled It"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解約しました"
           }
         }
       }

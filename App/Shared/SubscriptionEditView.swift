@@ -5,7 +5,9 @@ import TrialKit
 struct SubscriptionEditView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State var draft: Draft
+    @State private var confirmingDelete = false
     /// 직접 입력 탭처럼 시트가 아닌 곳에 넣으면 취소 버튼을 숨긴다
     var isEmbedded = false
     /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때(저장·취소 모두) 따로 알린다
@@ -23,6 +25,25 @@ struct SubscriptionEditView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
 
+                if let note = draft.dateNote {
+                    Section {
+                        Label {
+                            switch note {
+                            case .notFound: Text("스크린샷에서 날짜를 찾지 못했어요. 아래에서 날짜를 직접 골라 주세요.")
+                            case .checkCandidates: Text("스크린샷에서 찾은 날짜예요. 맞는지 확인해 주세요.")
+                            }
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.soon)
+                        }
+                        .font(.subheadline)
+                        // 고른 날짜가 이미 맞으면(날짜를 바꿀 일이 없으면) 저장할 수 있게 확인 버튼을 둔다
+                        if note == .notFound {
+                            Button("이 날짜가 맞아요") { draft.dateNote = nil }
+                        }
+                    }
+                    .listRowBackground(Theme.card)
+                }
+
                 Section {
                     TextField("서비스 이름", text: $draft.serviceName)
                     Picker("종류", selection: $draft.kind) {
@@ -39,15 +60,19 @@ struct SubscriptionEditView: View {
                         Text("App Store").tag(Subscription.Store.appStore)
                         Text("웹·카드").tag(Subscription.Store.web)
                     }
+                } footer: {
+                    if !hasName { Text("서비스 이름을 입력하면 저장할 수 있어요.") }
                 }
                 .listRowBackground(Theme.card)
 
                 Section {
                     DatePicker(draft.kind == .trial ? LocalizedStringKey("유료 전환일") : LocalizedStringKey("갱신일"),
                                selection: $draft.date, displayedComponents: .date)
+                        .onChange(of: draft.date) { draft.dateNote = nil }
                     if !draft.dateCandidates.isEmpty {
                         CandidateChips(items: draft.dateCandidates, label: { $0.formatted(date: .abbreviated, time: .omitted) }) {
                             draft.date = $0
+                            draft.dateNote = nil
                         }
                     }
                 } footer: {
@@ -67,6 +92,28 @@ struct SubscriptionEditView: View {
                     }
                 }
                 .listRowBackground(Theme.card)
+
+                // 밀기 동작에만 있던 기능을 편집 화면에서도 찾을 수 있게 한다
+                if let s = draft.existing, !isEmbedded {
+                    Section {
+                        if s.status != .cancelled {
+                            Button("해지하러 가기", systemImage: "arrow.up.forward.app") {
+                                openURL(Reminders.cancelLink(for: s))
+                                finish()
+                            }
+                            Button("해지 완료로 표시", systemImage: "checkmark.circle") { change(s) { $0.status = .cancelled } }
+                        } else {
+                            Button("다시 진행 중으로", systemImage: "arrow.uturn.backward") { change(s) { $0.status = .active } }
+                        }
+                        if s.status == .kept {
+                            Button("알림 다시 켜기", systemImage: "bell") { change(s) { $0.status = .active } }
+                        }
+                        Button("삭제", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                    } footer: {
+                        if s.status == .kept { Text("알림에서 '유지할게요'를 눌러 알림을 끈 구독이에요.") }
+                    }
+                    .listRowBackground(Theme.card)
+                }
             }
             .scrollContentBackground(.hidden)
             .background(AppBackground())
@@ -81,10 +128,27 @@ struct SubscriptionEditView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장") { Task { await save() } }
-                        .disabled(draft.serviceName.trimmingCharacters(in: .whitespaces).isEmpty)
+                        // 날짜를 못 찾았으면 사용자가 날짜를 고를 때까지 저장하지 않는다
+                        .disabled(!hasName || draft.dateNote == .notFound)
                 }
             }
+            .confirmationDialog(Text("'\(draft.serviceName)'을(를) 삭제할까요?"), isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("삭제", role: .destructive) {
+                    if let s = draft.existing { change(s) { modelContext.delete($0) } }
+                }
+            } message: {
+                Text("알림도 함께 사라져요.")
+            }
         }
+    }
+
+    private var hasName: Bool { !draft.serviceName.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    private func change(_ s: Subscription, _ update: (Subscription) -> Void) {
+        update(s)
+        try? modelContext.save()
+        Task { await Reminders.reschedule(modelContext) }
+        finish()
     }
 
     private func save() async {

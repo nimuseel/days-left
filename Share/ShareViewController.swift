@@ -17,7 +17,7 @@ final class ShareViewController: UIViewController {
         } catch {
             drafts = [Draft()]  // 읽지 못하면 직접 입력으로 이어 간다
         }
-        let root = ImportFlowView(drafts: drafts) { [weak self] in
+        let root = ShareRoot(drafts: drafts) { [weak self] in
             self?.extensionContext?.completeRequest(returningItems: nil)
         }
         .modelContainer(SharedStore.container)
@@ -53,5 +53,34 @@ final class ShareViewController: UIViewController {
             return await Draft.imported(fromText: text)
         }
         throw TextRecognizer.Failure.unreadableImage
+    }
+}
+
+/// 저장하면 공유 창이 그냥 닫혀 등록됐는지 알 수 없었다. "등록했어요"를 잠깐 보여 주고 닫는다.
+private struct ShareRoot: View {
+    let drafts: [Draft]
+    let complete: () -> Void
+    @State private var saved = false
+
+    var body: some View {
+        if saved {
+            VStack(spacing: Metrics.stack) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 56))
+                    .foregroundStyle(Theme.todayPill)
+                    .accessibilityHidden(true)
+                Text("등록했어요").font(.title3.bold())
+                Text("마감 전에 알려 드릴게요.").foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(AppBackground())
+            .task {
+                try? await Task.sleep(for: .seconds(1.2))
+                complete()
+            }
+        } else {
+            // 저장하면 onSaved가 onDone보다 먼저 불린다. 저장했으면 확인 화면을 보여 준 뒤 닫는다
+            ImportFlowView(drafts: drafts, onDone: { if !saved { complete() } }, onSaved: { saved = true })
+        }
     }
 }

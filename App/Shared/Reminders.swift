@@ -10,21 +10,67 @@ enum Reminders {
     /// iOS가 앱마다 대기시켜 주는 로컬 알림 최대 개수
     static let pendingLimit = 64
 
+    /// 앱·공유 확장·단축어가 함께 보는 설정(App Group)
+    // Swift 6에서 UserDefaults를 전역 상수로 두면 동시성 검사에 걸려 매번 가져온다(같은 저장소를 가리킨다)
+    static var defaults: UserDefaults { UserDefaults(suiteName: SharedStore.appGroup)! }
+    static let hourKey = "reminderHour"
+    static let minuteKey = "reminderMinute"
+    private static let pendingCancelKey = "pendingCancelCheck"
+
+    /// 알림 시각. 설정 화면에서 바꾸며 기본은 오전 9시
+    static var reminderTime: (hour: Int, minute: Int) {
+        (defaults.object(forKey: hourKey) as? Int ?? 9, defaults.object(forKey: minuteKey) as? Int ?? 0)
+    }
+
     static func requestAuthorization() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+    }
+
+    static func authorizationStatus() async -> UNAuthorizationStatus {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
+
+    /// 해지 페이지를 열 때 기억해 두고, 앱으로 돌아오면 "해지하셨나요?"를 묻는다
+    static func cancelLink(for s: Subscription) -> URL {
+        defaults.set(s.uuid.uuidString, forKey: pendingCancelKey)
+        return cancelURL(for: s)
+    }
+
+    static func takePendingCancelCheck() -> UUID? {
+        defer { defaults.removeObject(forKey: pendingCancelKey) }
+        return defaults.string(forKey: pendingCancelKey).flatMap(UUID.init)
+    }
+
+    /// 해지 마감이 지난 갱신을 다음 주기로 넘긴다. 그대로 두면 "마감 지남"이 쌓이고 다음 알림도 걸리지 않는다.
+    @MainActor
+    static func rollOverRenewals(_ context: ModelContext) {
+        let subscriptions = (try? context.fetch(FetchDescriptor<Subscription>())) ?? []
+        var changed = false
+        for s in subscriptions where s.kind == .renewal && s.status != .cancelled {
+            guard let cycle = s.cycle else { continue }
+            let next = Subscription.rolledOver(date: s.date, cycle: cycle, store: s.store)
+            if next != s.date {
+                s.date = next
+                changed = true
+            }
+        }
+        if changed { try? context.save() }
     }
 
     /// 저장된 구독 전체로 알림을 다시 건다. 앱과 공유 확장이 같은 저장소를 보므로 어디서 불러도 결과가 같다.
     @MainActor
     static func reschedule(_ context: ModelContext) async {
+        rollOverRenewals(context)
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
 
+        let time = reminderTime
         let subscriptions = (try? context.fetch(FetchDescriptor<Subscription>())) ?? []
         let upcoming = subscriptions
             .filter { $0.status == .active }
             .flatMap { s in
-                Subscription.reminderDates(deadline: s.deadline, offsets: Subscription.reminderOffsets(kind: s.kind, cycle: s.cycle))
+                Subscription.reminderDates(deadline: s.deadline, offsets: Subscription.reminderOffsets(kind: s.kind, cycle: s.cycle),
+                                           hour: time.hour, minute: time.minute)
                     .map { (subscription: s, daysLeft: $0.daysLeft, date: $0.date) }
             }
             .filter { $0.date > .now }
