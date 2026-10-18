@@ -96,6 +96,46 @@ func appleScreensAreNotCardPayment(_ name: String) throws {
     #expect(!TrialParser.isCardPayment(lines))
 }
 
+private let today = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 10, day: 18))!
+private let coupang = OCRLine.lines(fromText: "쿠팡 와우 멤버십\n무료체험 종료일: 2026.11.17\n이후 매월 7,890원이 결제됩니다\n결제수단 신한카드")
+
+@Test func acceptKeepsValuesFoundInText() {
+    let d = TrialParser.accept(service: "쿠팡 와우", isTrial: true, date: "2026-11-17", price: "월 7,890원",
+                               cycle: .monthly, lines: coupang, now: today)
+    #expect(d == DetectedSubscription(service: "쿠팡 와우", kind: .trial, date: DateComponents(year: 2026, month: 11, day: 17),
+                                      price: "7,890원", cycle: .monthly))
+}
+
+@Test func acceptRejectsHallucinations() {
+    // 원문에 없는 날짜면 버린다
+    #expect(TrialParser.accept(service: "쿠팡 와우", isTrial: true, date: "2026-12-01", price: "",
+                               cycle: nil, lines: coupang, now: today) == nil)
+    // 원문에 없는 서비스명·금액은 비운다
+    let d = TrialParser.accept(service: "Netflix", isTrial: true, date: "2026-11-17", price: "$9.99",
+                               cycle: nil, lines: coupang, now: today)
+    #expect(d?.service == "")
+    #expect(d?.price == nil)
+}
+
+/// 실제 기기 안 모델로 돌리는 평가. Apple Intelligence가 켜진 Mac에서만 실행된다.
+private var liveModelAvailable: Bool {
+    if #available(macOS 26.0, iOS 26.0, *) { SubscriptionExtractor.isAvailable } else { false }
+}
+
+@Test(.enabled(if: liveModelAvailable), arguments: [
+    ("쿠팡 와우 멤버십\n무료체험 종료일: 2026.11.17\n이후 매월 7,890원이 결제됩니다\n결제수단 신한카드", "쿠팡", "2026-11-17", "7,890원"),
+    ("Your free trial of Canva Pro ends on Nov 17, 2026.\nAfter that you'll be charged $14.99/month.\nVisa •••• 4242", "Canva", "2026-11-17", "$14.99"),
+    ("Amazonプライム 無料体験\n2026年11月17日に終了します\n終了後は月額600円が請求されます", "Amazon", "2026-11-17", "600円"),
+])
+func liveExtraction(_ text: String, _ service: String, _ date: String, _ price: String) async throws {
+    guard #available(macOS 26.0, iOS 26.0, *) else { return }
+    let d = try #require(try await SubscriptionExtractor.extract(from: OCRLine.lines(fromText: text), now: today))
+    #expect(d.service.localizedCaseInsensitiveContains(service))
+    #expect(d.kind == .trial)
+    #expect(String(format: "%04d-%02d-%02d", d.date.year!, d.date.month!, d.date.day!) == date)
+    #expect(d.price == price)
+}
+
 @Test func candidatesFromWebReceipt() {
     let lines = ["Your Adobe free trial", "Trial ends: Nov 17, 2026", "Then US$22.99/mo", "월 14,900원"]
         .enumerated().map { OCRLine(text: $1, y: 1 - Double($0) * 0.1) }

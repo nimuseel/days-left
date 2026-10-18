@@ -106,7 +106,7 @@ struct SubscriptionListView: View {
         do {
             guard let data = try await item.loadTransferable(type: Data.self) else { throw TextRecognizer.Failure.unreadableImage }
             let lines = try await Task.detached { try TextRecognizer.recognize(imageData: data) }.value
-            imported = ImportedDrafts(drafts: Draft.imported(from: lines))
+            imported = ImportedDrafts(drafts: await Draft.imported(from: lines))
         } catch {
             importFailed = true
         }
