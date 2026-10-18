@@ -11,6 +11,7 @@ struct SubscriptionListView: View {
     @State private var editing: Draft?
     @State private var imported: ImportedDrafts?
     @State private var showingPresets = false
+    @State private var showingBackTapGuide = false
     @State private var showingPhotoPicker = false
     @State private var photo: PhotosPickerItem?
     @State private var importFailed = false
@@ -44,6 +45,8 @@ struct SubscriptionListView: View {
                     Button("스크린샷에서 가져오기", systemImage: "text.viewfinder") { showingPhotoPicker = true }
                     Button("서비스 목록에서 고르기", systemImage: "list.bullet") { showingPresets = true }
                     Button("직접 입력", systemImage: "square.and.pencil") { editing = Draft() }
+                    Divider()
+                    Button("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap") { showingBackTapGuide = true }
                 } label: {
                     Label("추가", systemImage: "plus")
                 }
@@ -51,6 +54,7 @@ struct SubscriptionListView: View {
             .photosPicker(isPresented: $showingPhotoPicker, selection: $photo, matching: .images)
             .sheet(item: $editing) { SubscriptionEditView(draft: $0) }
             .sheet(item: $imported) { ImportFlowView(drafts: $0.drafts) }
+            .sheet(isPresented: $showingBackTapGuide) { BackTapGuideView() }
             .sheet(isPresented: $showingPresets) {
                 PresetPicker { name in
                     var draft = Draft()

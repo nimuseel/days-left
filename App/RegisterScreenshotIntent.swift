@@ -1,0 +1,56 @@
+import AppIntents
+import SwiftData
+import TrialKit
+
+/// 단축어용: "스크린샷 찍기" 결과를 받아 앱을 열지 않고 등록한다. 뒷면 탭에 연결해 쓴다.
+struct RegisterScreenshotIntent: AppIntent {
+    static let title: LocalizedStringResource = "스크린샷으로 구독 등록"
+    static let description = IntentDescription("구독 화면 스크린샷을 읽어 해지 마감 알림을 등록합니다.")
+
+    // ponytail: 이미지로만 받는 supportedContentTypes는 iOS 18부터라 쓰지 않는다. 이미지가 아니면 OCR에서 걸러진다.
+    @Parameter(title: "스크린샷")
+    var screenshot: IntentFile
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let data = screenshot.data
+        guard let lines = try? await Task.detached(operation: { try TextRecognizer.recognize(imageData: data) }).value else {
+            return .result(dialog: "이미지를 읽지 못했어요. '스크린샷 찍기' 결과를 넘겨 주세요.")
+        }
+
+        // 확인 화면 없이 저장하므로 서비스명을 확실히 읽은 항목만 쓴다(후보만 찾은 초안은 이름이 비어 있다)
+        let drafts = await Draft.imported(from: lines).filter { !$0.serviceName.isEmpty }
+        guard !drafts.isEmpty else {
+            return .result(dialog: "구독 정보를 찾지 못했어요. 공유 시트나 앱에서 직접 입력해 주세요.")
+        }
+
+        let context = SharedStore.container.mainContext
+        let existing = (try? context.fetch(FetchDescriptor<Subscription>())) ?? []
+        let calendar = Calendar.current
+        let new = drafts.filter { d in
+            !existing.contains { $0.serviceName == d.serviceName && calendar.isDate($0.date, inSameDayAs: d.date) }
+        }
+        guard !new.isEmpty else {
+            return .result(dialog: "이미 등록된 구독이에요.")
+        }
+
+        new.forEach { $0.save(in: context) }
+        try context.save()
+        await Reminders.reschedule(context)
+
+        let summary = new.map { d in
+            let deadline = Subscription.deadline(for: d.date, store: d.store).formatted(.dateTime.month().day())
+            return "\(d.serviceName): \(deadline)까지 해지하세요"
+        }
+        return .result(dialog: "\(summary.joined(separator: "\n"))")
+    }
+}
+
+struct TrialAlarmShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: RegisterScreenshotIntent(),
+                    phrases: ["\(.applicationName)에 스크린샷 등록", "Register a screenshot in \(.applicationName)"],
+                    shortTitle: "스크린샷 등록",
+                    systemImageName: "text.viewfinder")
+    }
+}

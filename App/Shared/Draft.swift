@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import TrialKit
 
 /// 저장 전 편집 중인 값. 스크린샷·텍스트·프리셋·직접 입력이 모두 이 형태로 편집 화면에 들어온다.
@@ -34,6 +35,25 @@ struct Draft: Identifiable {
         priceText = detected.price ?? ""
         cycle = detected.cycle ?? .monthly
         store = .appStore
+    }
+
+    /// 기존 구독이면 고치고, 새 구독이면 추가한다. 저장(context.save)은 호출하는 쪽에서 한다.
+    @MainActor
+    func save(in context: ModelContext) {
+        let name = serviceName.trimmingCharacters(in: .whitespaces)
+        let price = priceText.isEmpty ? nil : priceText
+        let cycle = kind == .renewal ? cycle : nil
+        if let s = existing {
+            s.serviceName = name
+            s.kind = kind
+            s.cycle = cycle
+            s.date = date
+            s.priceText = price
+            s.store = store
+        } else {
+            context.insert(Subscription(serviceName: name, kind: kind, cycle: cycle,
+                                        date: date, priceText: price, store: store))
+        }
     }
 
     /// 가져온 초안. 항상 1개 이상.
