@@ -67,20 +67,7 @@ struct SubscriptionEditView: View {
     }
 
     private func save() async {
-        let name = draft.serviceName.trimmingCharacters(in: .whitespaces)
-        let price = draft.priceText.isEmpty ? nil : draft.priceText
-        let cycle = draft.kind == .renewal ? draft.cycle : nil
-        if let s = draft.existing {
-            s.serviceName = name
-            s.kind = draft.kind
-            s.cycle = cycle
-            s.date = draft.date
-            s.priceText = price
-            s.store = draft.store
-        } else {
-            modelContext.insert(Subscription(serviceName: name, kind: draft.kind, cycle: cycle,
-                                             date: draft.date, priceText: price, store: draft.store))
-        }
+        draft.save(in: modelContext)
         try? modelContext.save()
         await Reminders.requestAuthorization()
         await Reminders.reschedule(modelContext)
