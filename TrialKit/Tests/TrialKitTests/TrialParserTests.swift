@@ -75,6 +75,27 @@ func notDates(_ text: String) {
     #expect(c.prices == ["$14.99"])
 }
 
+@Test(arguments: [
+    ("Payment method\nVisa •••• 4242", true),
+    ("결제 수단: 신한카드 (1234)", true),
+    ("Card ending **** 1234", true),
+    ("お支払い方法：クレジットカード", true),
+    ("Paid with PayPal", true),
+    // Apple 영수증에도 카드가 나오지만 App Store 결제다
+    ("App Store\nApple Music\nVisa •••• 4242", false),
+    ("Your free trial ends on Nov 17, 2026.", false),
+])
+func cardPayment(_ text: String, _ expected: Bool) {
+    #expect(TrialParser.isCardPayment(OCRLine.lines(fromText: text)) == expected)
+}
+
+@Test(arguments: try expectedFixtures().map(\.0))
+func appleScreensAreNotCardPayment(_ name: String) throws {
+    let lines = try JSONDecoder().decode(
+        [OCRLine].self, from: Data(contentsOf: fixtures.appendingPathComponent("ocr/\(name).json")))
+    #expect(!TrialParser.isCardPayment(lines))
+}
+
 @Test func candidatesFromWebReceipt() {
     let lines = ["Your Adobe free trial", "Trial ends: Nov 17, 2026", "Then US$22.99/mo", "월 14,900원"]
         .enumerated().map { OCRLine(text: $1, y: 1 - Double($0) * 0.1) }

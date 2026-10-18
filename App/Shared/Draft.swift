@@ -37,7 +37,11 @@ struct Draft: Identifiable {
 
     /// Apple 구독 화면이면 항목을 그대로, 형식을 모르면 날짜·금액 후보만 담은 초안 하나를 돌려준다. 항상 1개 이상.
     static func imported(from lines: [OCRLine]) -> [Draft] {
-        let drafts = TrialParser.parseAppleSubscriptions(lines).compactMap(Draft.init)
+        var drafts = TrialParser.parseAppleSubscriptions(lines).compactMap(Draft.init)
+        // 날짜 줄 구조가 Apple 화면과 비슷한 웹 결제 화면도 있으므로 카드 정보가 보이면 웹 결제로 바로잡는다
+        if TrialParser.isCardPayment(lines) {
+            for i in drafts.indices { drafts[i].store = .web }
+        }
         if !drafts.isEmpty { return drafts }
 
         let found = TrialParser.candidates(lines)

@@ -49,6 +49,19 @@ public enum TrialParser {
         return (text.compactMap { date(in: $0, now: now) }, text.compactMap(price(in:)))
     }
 
+    /// 화면에 카드·PayPal 결제 정보가 보이면 웹·카드 결제로 본다.
+    /// Apple 영수증 메일에도 카드가 찍히므로 Apple 표시가 같이 있으면 제외한다.
+    public static func isCardPayment(_ lines: [OCRLine]) -> Bool {
+        let text = lines.map(\.text).joined(separator: "\n")
+        let apple = ["App Store", "Apple 계정", "Apple ID", "Apple Account", "Apple Media Services", "apps.apple.com"]
+        if apple.contains(where: { text.localizedCaseInsensitiveContains($0) }) { return false }
+
+        let brands = ["visa", "mastercard", "master card", "american express", "amex", "jcb", "discover", "unionpay",
+                      "paypal", "카드", "クレジット", "デビット"]
+        return text.contains(/[•●*xX·]{2,}\s?-?\s?\d{4}/)
+            || brands.contains { text.localizedCaseInsensitiveContains($0) }
+    }
+
     // MARK: - 줄 구조
 
     static func title(above index: Int, in lines: [OCRLine]) -> String? {
