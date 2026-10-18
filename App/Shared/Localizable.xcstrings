@@ -111,12 +111,6 @@
     },
     "%lld단계 중 %lld단계" : {
       "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld단계 중 %2$lld단계"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld段階中%2$lld段階"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld단계 중 %2$lld단계"
           }
         }
       }
@@ -659,6 +659,22 @@
         }
       }
     },
+    "다음 달" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の月"
+          }
+        }
+      }
+    },
     "다음 마감: %@, %@" : {
       "localizations" : {
         "en" : {
@@ -783,6 +799,22 @@
         }
       }
     },
+    "마감 가까운 순" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nearest Deadline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限が近い順"
+          }
+        }
+      }
+    },
     "마감 알림을 이 시각에 보내요." : {
       "localizations" : {
         "en" : {
@@ -879,6 +911,22 @@
         }
       }
     },
+    "목록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リスト"
+          }
+        }
+      }
+    },
     "무료 체험" : {
       "localizations" : {
         "en" : {
@@ -907,6 +955,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無料トライアルと自動更新、請求される前にお知らせします。"
+          }
+        }
+      }
+    },
+    "보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示"
           }
         }
       }
@@ -1803,6 +1867,22 @@
         }
       }
     },
+    "이 날은 해지 마감이 없어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cancellation deadlines on this day"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この日に解約期限はありません"
+          }
+        }
+      }
+    },
     "이 날짜가 맞아요" : {
       "localizations" : {
         "en" : {
@@ -1815,6 +1895,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この日付で合っています"
+          }
+        }
+      }
+    },
+    "이름순" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前順"
           }
         }
       }
@@ -1895,6 +1991,22 @@
         }
       }
     },
+    "이전 달" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前の月"
+          }
+        }
+      }
+    },
     "읽는 중…" : {
       "localizations" : {
         "en" : {
@@ -1943,6 +2055,22 @@
         }
       }
     },
+    "정렬" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び替え"
+          }
+        }
+      }
+    },
     "종류" : {
       "localizations" : {
         "en" : {
@@ -1987,6 +2115,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "手動で入力"
+          }
+        }
+      }
+    },
+    "진행 중 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Active"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進行中 %lld件"
           }
         }
       }
@@ -2071,6 +2215,22 @@
         }
       }
     },
+    "캘린더" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダー"
+          }
+        }
+      }
+    },
     "켜짐" : {
       "localizations" : {
         "en" : {
@@ -2083,6 +2243,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オン"
+          }
+        }
+      }
+    },
+    "타임라인" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイムライン"
           }
         }
       }
