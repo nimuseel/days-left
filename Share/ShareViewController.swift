@@ -44,12 +44,12 @@ final class ShareViewController: UIViewController {
             guard let data else { throw TextRecognizer.Failure.unreadableImage }
             // 원본 이미지는 저장하지 않고 OCR 결과만 쓴다
             let lines = try await Task.detached { try TextRecognizer.recognize(imageData: data) }.value
-            return Draft.imported(from: lines)
+            return await Draft.imported(from: lines)
         }
 
         if let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) }),
            let text = try await provider.loadItem(forTypeIdentifier: UTType.plainText.identifier) as? String {
-            return Draft.imported(fromText: text)
+            return await Draft.imported(fromText: text)
         }
         throw TextRecognizer.Failure.unreadableImage
     }

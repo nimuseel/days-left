@@ -8,6 +8,7 @@ public struct DetectedSubscription: Equatable, Sendable {
     /// 체험이면 유료 전환일, 갱신이면 갱신일, 만료면 만료·취소일
     public let date: DateComponents
     public let price: String?
+    public var cycle: Subscription.Cycle? = nil
 }
 
 /// OCR 줄에서 구독 정보를 읽는다.
@@ -52,14 +53,34 @@ public enum TrialParser {
     /// 화면에 카드·PayPal 결제 정보가 보이면 웹·카드 결제로 본다.
     /// Apple 영수증 메일에도 카드가 찍히므로 Apple 표시가 같이 있으면 제외한다.
     public static func isCardPayment(_ lines: [OCRLine]) -> Bool {
+        if hasAppleMarker(lines) { return false }
         let text = lines.map(\.text).joined(separator: "\n")
-        let apple = ["App Store", "Apple 계정", "Apple ID", "Apple Account", "Apple Media Services", "apps.apple.com"]
-        if apple.contains(where: { text.localizedCaseInsensitiveContains($0) }) { return false }
-
         let brands = ["visa", "mastercard", "master card", "american express", "amex", "jcb", "discover", "unionpay",
                       "paypal", "카드", "クレジット", "デビット"]
         return text.contains(/[•●*xX·]{2,}\s?-?\s?\d{4}/)
             || brands.contains { text.localizedCaseInsensitiveContains($0) }
+    }
+
+    public static func hasAppleMarker(_ lines: [OCRLine]) -> Bool {
+        let apple = ["App Store", "Apple 계정", "Apple ID", "Apple Account", "Apple Media Services", "apps.apple.com"]
+        return lines.contains { line in apple.contains { line.text.localizedCaseInsensitiveContains($0) } }
+    }
+
+    /// 모델이 뽑은 값을 원문과 대조한다. 날짜는 원문에 있는 날짜여야 하고, 금액은 원문의 표기로 바꾸며,
+    /// 원문에 없는 서비스명은 비운다(사용자가 확인 화면에서 입력).
+    static func accept(service: String, isTrial: Bool, date: String, price: String, cycle: Subscription.Cycle?,
+                       lines: [OCRLine], now: Date) -> DetectedSubscription? {
+        let found = candidates(lines, now: now)
+        guard let day = Self.date(in: date, now: now), found.dates.contains(day) else { return nil }
+
+        let digits = { (s: String) in s.filter(\.isNumber) }
+        let modelPrice = Self.price(in: price).map(digits)
+        let matchedPrice = found.prices.first { digits($0) == modelPrice }
+
+        let text = lines.map(\.text).joined(separator: "\n")
+        let service = service.trimmingCharacters(in: .whitespacesAndNewlines)
+        return DetectedSubscription(service: text.localizedCaseInsensitiveContains(service) ? service : "",
+                                    kind: isTrial ? .trial : .renewal, date: day, price: matchedPrice, cycle: cycle)
     }
 
     // MARK: - 줄 구조

@@ -32,27 +32,42 @@ struct Draft: Identifiable {
         kind = detected.kind == .trial ? .trial : .renewal
         self.date = date
         priceText = detected.price ?? ""
+        cycle = detected.cycle ?? .monthly
         store = .appStore
     }
 
-    /// Apple 구독 화면이면 항목을 그대로, 형식을 모르면 날짜·금액 후보만 담은 초안 하나를 돌려준다. 항상 1개 이상.
-    static func imported(from lines: [OCRLine]) -> [Draft] {
-        var drafts = TrialParser.parseAppleSubscriptions(lines).compactMap(Draft.init)
-        // 날짜 줄 구조가 Apple 화면과 비슷한 웹 결제 화면도 있으므로 카드 정보가 보이면 웹 결제로 바로잡는다
-        if TrialParser.isCardPayment(lines) {
-            for i in drafts.indices { drafts[i].store = .web }
-        }
-        if !drafts.isEmpty { return drafts }
+    /// 가져온 초안. 항상 1개 이상.
+    /// 1) 카드 정보가 없는 Apple 구독 화면 → 규칙 해석 결과 그대로
+    /// 2) 그 밖의 화면 → 기기 안 모델로 구조화 (Apple Intelligence가 켜진 iOS 26+)
+    /// 3) 모델을 못 쓰면 → 날짜·금액 후보 칩만 채운 초안
+    @MainActor
+    static func imported(from lines: [OCRLine]) async -> [Draft] {
+        let card = TrialParser.isCardPayment(lines)
+        let apple = TrialParser.parseAppleSubscriptions(lines).compactMap(Draft.init)
+        if !apple.isEmpty && !card { return apple }
 
         let found = TrialParser.candidates(lines)
-        var draft = Draft()
-        draft.dateCandidates = found.dates.compactMap { Calendar.current.date(from: $0) }
-        draft.priceCandidates = found.prices
-        if let first = draft.dateCandidates.first { draft.date = first }
-        return [draft]
+        var fallback = Draft()
+        fallback.dateCandidates = found.dates.compactMap { Calendar.current.date(from: $0) }
+        fallback.priceCandidates = found.prices
+        if let first = fallback.dateCandidates.first { fallback.date = first }
+
+        if #available(iOS 26.0, *), SubscriptionExtractor.isAvailable,
+           let extracted = try? await SubscriptionExtractor.extract(from: lines),
+           var draft = Draft(extracted) {
+            draft.store = TrialParser.hasAppleMarker(lines) ? .appStore : .web
+            draft.dateCandidates = fallback.dateCandidates
+            draft.priceCandidates = fallback.priceCandidates
+            return [draft]
+        }
+
+        // 날짜 줄 구조가 Apple 화면과 비슷한 웹 결제 화면은 규칙 해석 결과를 쓰되 결제 경로만 바로잡는다
+        if !apple.isEmpty { return apple.map { var d = $0; d.store = .web; return d } }
+        return [fallback]
     }
 
-    static func imported(fromText text: String) -> [Draft] {
-        imported(from: OCRLine.lines(fromText: text))
+    @MainActor
+    static func imported(fromText text: String) async -> [Draft] {
+        await imported(from: OCRLine.lines(fromText: text))
     }
 }
