@@ -11,6 +11,7 @@ struct SubscriptionListView: View {
     @State private var editing: Draft?
     @State private var imported: ImportedDrafts?
     @State private var showingPresets = false
+    @State private var showingPhotoPicker = false
     @State private var photo: PhotosPickerItem?
     @State private var importFailed = false
 
@@ -39,15 +40,15 @@ struct SubscriptionListView: View {
             .navigationTitle("Trial Alarm")
             .toolbar {
                 Menu {
-                    PhotosPicker(selection: $photo, matching: .images) {
-                        Label("스크린샷에서 가져오기", systemImage: "text.viewfinder")
-                    }
+                    // 메뉴 안의 PhotosPicker는 메뉴가 닫히면서 함께 사라져 열리지 않는다. 버튼으로 띄운다.
+                    Button("스크린샷에서 가져오기", systemImage: "text.viewfinder") { showingPhotoPicker = true }
                     Button("서비스 목록에서 고르기", systemImage: "list.bullet") { showingPresets = true }
                     Button("직접 입력", systemImage: "square.and.pencil") { editing = Draft() }
                 } label: {
                     Label("추가", systemImage: "plus")
                 }
             }
+            .photosPicker(isPresented: $showingPhotoPicker, selection: $photo, matching: .images)
             .sheet(item: $editing) { SubscriptionEditView(draft: $0) }
             .sheet(item: $imported) { ImportFlowView(drafts: $0.drafts) }
             .sheet(isPresented: $showingPresets) {
