@@ -14,6 +14,8 @@ struct SubscriptionEditView: View {
     var onDone: () -> Void = {}
     /// 저장했을 때만 알린다(저장 후 오늘 탭으로 이동)
     var onSaved: () -> Void = {}
+    /// 온보딩에서는 다음 단계에서 이유를 설명한 뒤 묻도록, 저장할 때 알림 권한을 바로 묻지 않는다
+    var asksNotificationPermission = true
 
     var body: some View {
         NavigationStack {
@@ -154,7 +156,7 @@ struct SubscriptionEditView: View {
     private func save() async {
         draft.save(in: modelContext)
         try? modelContext.save()
-        await Reminders.requestAuthorization()
+        if asksNotificationPermission { await Reminders.requestAuthorization() }
         await Reminders.reschedule(modelContext)
         onSaved()
         finish()

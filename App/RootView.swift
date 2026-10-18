@@ -7,9 +7,13 @@ enum AppTab: Hashable {
 /// 하단 탭: 오늘 / 스크린샷 / 서비스 / 직접 입력. 어느 탭에서 저장하든 오늘 탭으로 돌아와 방금 등록한 구독을 보여 준다.
 struct RootView: View {
     @State private var tab = AppTab.today
+    @AppStorage(OnboardingView.doneKey) private var onboardingDone = false
 
     init() {
         #if DEBUG
+        // `-onboarding`은 온보딩을 다시 보여 주고, `-seedSamples`(화면 확인·스토어 스크린샷용)는 건너뛴다
+        if CommandLine.arguments.contains("-onboarding") { UserDefaults.standard.set(false, forKey: OnboardingView.doneKey) }
+        if CommandLine.arguments.contains("-seedSamples") { UserDefaults.standard.set(true, forKey: OnboardingView.doneKey) }
         // 화면 확인·스토어 스크린샷용: `-tab screenshot|services|manual` 인자로 해당 탭에서 시작한다
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "-tab"), i + 1 < args.count {
@@ -35,6 +39,12 @@ struct RootView: View {
                 .tag(AppTab.manual)
         }
         .modifier(MinimizeTabBarOnScroll())
+        .fullScreenCover(isPresented: Binding(get: { !onboardingDone }, set: { onboardingDone = !$0 })) {
+            OnboardingView {
+                onboardingDone = true
+                tab = .today
+            }
+        }
     }
 }
 
