@@ -63,7 +63,8 @@ struct SubscriptionListView: View {
                     }
                 }
             }
-            .navigationTitle("며칠남았지?")
+            // 큰 제목 대신 왼쪽 위 워드마크(Toss·Structured처럼 내용이 머리 역할을 하게 한다)
+            .navigationBarTitleDisplayMode(.inline)
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(AppBackground())
@@ -76,14 +77,12 @@ struct SubscriptionListView: View {
                 }
             }
             .toolbar {
-                // 앱별 언어는 iOS 설정 › Trial Alarm › 언어에서 바꾼다. 앱 안에서 바꾸면 알림·단축어·공유 확장과 언어가 섞인다.
-                ToolbarItem(placement: .topBarLeading) {
+                wordmark
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    // 앱별 언어는 iOS 설정 › 앱 › 언어에서 바꾼다. 앱 안에서 바꾸면 알림·단축어·공유 확장과 언어가 섞인다.
                     Button("언어", systemImage: "globe") {
                         openURL(URL(string: UIApplication.openSettingsURLString)!)
                     }
-                }
-                // 등록 기능은 하단 탭으로 옮기고, 여기에는 뒷면 탭 안내만 둔다
-                ToolbarItem(placement: .topBarTrailing) {
                     Button("뒷면 탭으로 등록하는 방법", systemImage: "questionmark.circle") { showingBackTapGuide = true }
                 }
             }
@@ -101,6 +100,17 @@ struct SubscriptionListView: View {
                 modelContext.rollback()
                 Task { await Reminders.reschedule(modelContext) }
             }
+        }
+    }
+
+    /// iOS 26은 툴바 항목마다 유리 캡슐을 씌우므로, 로고처럼 보이도록 워드마크에서는 뺀다
+    @ToolbarContentBuilder
+    private var wordmark: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarLeading) { AppWordmark() }
+                .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarLeading) { AppWordmark() }
         }
     }
 
@@ -127,5 +137,24 @@ struct SubscriptionListView: View {
         change()
         try? modelContext.save()
         Task { await Reminders.reschedule(modelContext) }
+    }
+}
+
+/// 오늘 탭 왼쪽 위의 앱 아이콘 + 이름(tools/make-icon.swift --mark로 만든 AppMark)
+private struct AppWordmark: View {
+    @ScaledMetric(relativeTo: .headline) private var iconSize = 28.0
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image("AppMark")
+                .resizable()
+                .frame(width: iconSize, height: iconSize)
+                .accessibilityHidden(true)
+            Text("며칠남았지?").font(.headline.weight(.bold))
+        }
+        // 툴바는 왼쪽 항목에 최소 폭만 줘서 글자가 잘리므로 제 크기를 유지한다
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }

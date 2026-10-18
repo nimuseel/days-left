@@ -8,7 +8,7 @@
 - `App/`: iOS 앱 (SwiftUI, iOS 17+)
 - `fixtures/`: 해석기 테스트 자료 ([fixtures/README.md](fixtures/README.md))
 - `tools/ocr-dump.swift`: 스크린샷 → OCR JSON
-- `tools/make-icon.swift`: 앱 아이콘 생성, `tools/make-shortcut.py`: 뒷면 탭 단축어 생성
+- `tools/make-icon.swift`: 앱 아이콘과 오늘 탭 워드마크용 AppMark 생성(`--mark`), `tools/make-shortcut.py`: 뒷면 탭 단축어 생성
 
 ## 개발
 

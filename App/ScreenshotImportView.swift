@@ -57,6 +57,7 @@ struct ScreenshotImportView: View {
             }
             .background(AppBackground())
             .navigationTitle("스크린샷")
+            .navigationBarTitleDisplayMode(.inline)
             .onChange(of: photo) { _, item in
                 guard let item else { return }
                 photo = nil

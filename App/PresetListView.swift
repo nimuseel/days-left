@@ -26,6 +26,7 @@ struct PresetListView: View {
             .scrollContentBackground(.hidden)
             .background(AppBackground())
             .navigationTitle("서비스")
+            .navigationBarTitleDisplayMode(.inline)
             // 기본값은 목록을 당겨야 검색창이 보이므로 항상 보이게 고정한다
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("서비스 이름 검색"))
             .sheet(item: $editing) { SubscriptionEditView(draft: $0, onSaved: onSaved) }
