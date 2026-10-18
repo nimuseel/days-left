@@ -25,7 +25,7 @@ struct SubscriptionListView: View {
 
                     if !subscriptions.isEmpty {
                         // 색은 고정 배경이 아니라 함께 스크롤되는 "오늘" 패널에 둔다
-                        VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: Metrics.stack) {
                             Group {
                                 if today > 0 {
                                     Text("오늘 해지할 구독 \(today)개").foregroundStyle(Theme.urgent)
@@ -41,8 +41,8 @@ struct SubscriptionListView: View {
                                 withAnimation { proxy.scrollTo(day, anchor: .top) }
                             }
                         }
-                        .padding(12)
-                        .background(Theme.glow, in: .rect(cornerRadius: 24))
+                        .padding(Metrics.stack)
+                        .background(Theme.glow, in: .rect(cornerRadius: Metrics.panelRadius))
                         .cardRow()
 
                         if today == 0 {
@@ -64,8 +64,6 @@ struct SubscriptionListView: View {
                 }
             }
             .navigationTitle("며칠남았지?")
-            // 스크롤하면 위쪽 바가 바탕과 같은 색이 되게 해 따로 떠 보이지 않게 한다
-            .toolbarBackground(Theme.canvas, for: .navigationBar)
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(AppBackground())
@@ -109,7 +107,7 @@ struct SubscriptionListView: View {
     private func sectionHeader(_ title: Text) -> some View {
         title.font(.title3.bold())
             .accessibilityAddTraits(.isHeader)
-            .listRowInsets(EdgeInsets(top: 18, leading: 20, bottom: 2, trailing: 20))
+            .listRowInsets(EdgeInsets(top: Metrics.stack + 6, leading: Metrics.screenMargin + 4, bottom: 2, trailing: Metrics.screenMargin + 4))
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
     }

@@ -11,47 +11,47 @@ struct ScreenshotImportView: View {
     @State private var importFailed = false
     @State private var reading = false
     @State private var showingBackTapGuide = false
-    @ScaledMetric(relativeTo: .largeTitle) private var iconSize = 84.0
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    Image(systemName: "text.viewfinder")
-                        .font(.largeTitle)
-                        .foregroundStyle(Theme.onTodayPill)
-                        .frame(width: iconSize, height: iconSize)
-                        .background(Theme.todayPill, in: .circle)
-                        .frame(maxWidth: .infinity)
-                        .accessibilityHidden(true)
+                VStack(spacing: Metrics.section) {
+                    IconBadge(systemName: "text.viewfinder")
 
-                    VStack(alignment: .leading, spacing: 14) {
+                    // 아래 버튼과 폭을 맞추도록 안내 카드도 전체 폭으로 둔다
+                    VStack(alignment: .leading, spacing: Metrics.stack) {
                         step(1, "설정 › 내 이름 › 구독을 열어요")
                         step(2, "확인할 구독 화면을 캡처해요")
                         step(3, "아래 버튼으로 그 스크린샷을 골라요")
                     }
-                    .padding(18)
+                    .padding(Metrics.cardPadding)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .cardStyle()
 
-                    PhotosPicker(selection: $photo, matching: .images) {
-                        Label(reading ? "읽는 중…" : "사진에서 고르기", systemImage: "photo.on.rectangle")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
+                    VStack(spacing: Metrics.stack) {
+                        PhotosPicker(selection: $photo, matching: .images) {
+                            Label(reading ? "읽는 중…" : "사진에서 고르기", systemImage: "photo.on.rectangle")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Theme.prominent)
+                        .disabled(reading)
+
+                        Button { showingBackTapGuide = true } label: {
+                            Label("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.prominent)
                     .controlSize(.large)
-                    .disabled(reading)
 
                     Text("웹 결제 화면이나 결제 메일을 캡처해도 날짜와 금액을 찾아 드려요.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-
-                    Button("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap") { showingBackTapGuide = true }
-                        .buttonStyle(.bordered)
-                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
                 }
-                .padding(20)
+                .padding(.horizontal, Metrics.screenMargin)
+                .padding(.vertical, Metrics.section)
                 .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
             }

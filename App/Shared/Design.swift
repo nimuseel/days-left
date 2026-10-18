@@ -1,6 +1,21 @@
 import SwiftUI
 import TrialKit
 
+/// 여백·모서리 기준 값. 화면마다 숫자를 직접 쓰지 않고 이 값을 쓴다.
+enum Metrics {
+    /// 화면 좌우 여백(카드 바깥)
+    static let screenMargin: CGFloat = 16
+    /// 카드 안쪽 여백
+    static let cardPadding: CGFloat = 16
+    /// 카드·패널 안 요소 사이
+    static let stack: CGFloat = 12
+    /// 덩어리(카드, 버튼 묶음) 사이
+    static let section: CGFloat = 24
+    static let cardRadius: CGFloat = 20
+    static let panelRadius: CGFloat = 24
+    static let pillRadius: CGFloat = 14
+}
+
 /// 화면 공통 디자인 요소. 색은 Colors.xcassets(밝은·어두운 모드, 대비 4.5:1 이상)에 있다.
 enum Theme {
     /// 팔레트 https://colorhunt.co/palette/fcf8e8d4e2d4ecb390df7861 (크림·세이지·피치·테라코타) 기준.
@@ -165,7 +180,7 @@ struct SubscriptionCard: View {
                 }
             }
         }
-        .padding(14)
+        .padding(Metrics.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle()
         .accessibilityElement(children: .combine)
@@ -186,22 +201,30 @@ struct SubscriptionCard: View {
     }
 }
 
+/// 화면 머리의 원형 아이콘(빈 화면, 스크린샷 탭)
+struct IconBadge: View {
+    let systemName: String
+    @ScaledMetric(relativeTo: .largeTitle) private var size = 84.0
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.largeTitle)
+            .foregroundStyle(Theme.onTodayPill)
+            .frame(width: size, height: size)
+            .background(Theme.todayPill, in: .circle)
+            .accessibilityHidden(true)
+    }
+}
+
 /// 구독이 하나도 없을 때. 등록 방법 세 가지를 바로 고를 수 있게 한다.
 struct EmptyStateView: View {
     let importScreenshot: () -> Void
     let showBackTap: () -> Void
     let enterManually: () -> Void
-    @ScaledMetric(relativeTo: .largeTitle) private var iconSize = 84.0
-
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                Image(systemName: "alarm.fill")
-                    .font(.largeTitle)
-                    .foregroundStyle(Theme.onTodayPill)
-                    .frame(width: iconSize, height: iconSize)
-                    .background(Theme.todayPill, in: .circle)
-                    .accessibilityHidden(true)
+            VStack(spacing: Metrics.stack + 4) {
+                IconBadge(systemName: "alarm.fill")
                 Text("등록된 구독이 없어요").font(.title2.bold())
                 Text("구독 화면 스크린샷 한 장이면 해지 마감 전에 알려 드려요.")
                     .multilineTextAlignment(.center)
@@ -220,9 +243,10 @@ struct EmptyStateView: View {
                         .buttonStyle(.borderless)
                 }
                 .controlSize(.large)
-                .padding(.top, 8)
+                .padding(.top, Metrics.stack)
             }
-            .padding(32)
+            .padding(.horizontal, Metrics.screenMargin * 2)
+            .padding(.vertical, Metrics.section + 8)
             .frame(maxWidth: 480)
             .frame(maxWidth: .infinity)
         }
@@ -278,7 +302,7 @@ struct AppBackground: View {
 
 extension View {
     /// 카드 배경. 그림자는 카드를 떠 보이게 해서, 바탕과 같은 계열의 얇은 테두리로 경계만 준다
-    func cardStyle(cornerRadius: CGFloat = 18) -> some View {
+    func cardStyle(cornerRadius: CGFloat = Metrics.cardRadius) -> some View {
         background(Theme.card, in: .rect(cornerRadius: cornerRadius))
             .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Color("Hairline")))
     }
@@ -287,6 +311,6 @@ extension View {
     func cardRow() -> some View {
         listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+            .listRowInsets(EdgeInsets(top: 6, leading: Metrics.screenMargin, bottom: 6, trailing: Metrics.screenMargin))
     }
 }

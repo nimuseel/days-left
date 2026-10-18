@@ -22,7 +22,10 @@ struct ImportFlowView: View {
                         }
                     }
                     .foregroundStyle(.primary)
+                    .listRowBackground(Theme.card)
                 }
+                .scrollContentBackground(.hidden)
+                .background(AppBackground())
                 .navigationTitle("어떤 구독을 등록할까요?")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

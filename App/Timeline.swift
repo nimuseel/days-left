@@ -58,7 +58,7 @@ struct WeekStrip: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .padding(.vertical, 10)
                 .background {
-                    if offset == 0 { RoundedRectangle(cornerRadius: 14).fill(Theme.todayPill) }
+                    if offset == 0 { RoundedRectangle(cornerRadius: Metrics.pillRadius).fill(Theme.todayPill) }
                 }
 
                 // 마감 없는 날은 누를 것이 없으므로 버튼이 아닌 글자로 둔다(비활성 버튼은 너무 흐려 읽기 어렵다)
@@ -89,7 +89,7 @@ struct TimelineRow: View {
         let s = subscription
         let days = Subscription.daysLeft(until: s.deadline)
         let cancelled = s.status == .cancelled
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metrics.stack) {
             Button(action: edit) { summary(s, days: days, cancelled: cancelled) }
                 .buttonStyle(.plain)
 
@@ -103,7 +103,7 @@ struct TimelineRow: View {
                 .tint(Theme.urgentAction)
             }
         }
-        .padding(14)
+        .padding(Metrics.cardPadding)
         .cardStyle()
     }
 
@@ -166,7 +166,7 @@ struct ClearTodayCard: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(16)
+        .padding(Metrics.cardPadding)
         .cardStyle()
         .accessibilityElement(children: .combine)
     }
