@@ -5,10 +5,11 @@ import TrialKit
 
 struct SubscriptionListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Subscription.date) private var subscriptions: [Subscription]
 
     @State private var editing: Draft?
-    @State private var choices: [Draft] = []
+    @State private var imported: ImportedDrafts?
     @State private var showingPresets = false
     @State private var photo: PhotosPickerItem?
     @State private var importFailed = false
@@ -32,7 +33,7 @@ struct SubscriptionListView: View {
             .overlay {
                 if subscriptions.isEmpty {
                     ContentUnavailableView("등록된 구독이 없어요", systemImage: "calendar.badge.clock",
-                                           description: Text("설정 › 구독 화면을 캡처해 가져오거나 직접 입력하세요."))
+                                           description: Text("설정 › 구독 화면을 캡처해 공유하거나 직접 입력하세요."))
                 }
             }
             .navigationTitle("Trial Alarm")
@@ -48,21 +49,13 @@ struct SubscriptionListView: View {
                 }
             }
             .sheet(item: $editing) { SubscriptionEditView(draft: $0) }
+            .sheet(item: $imported) { ImportFlowView(drafts: $0.drafts) }
             .sheet(isPresented: $showingPresets) {
                 PresetPicker { name in
                     var draft = Draft()
                     draft.serviceName = name
                     editing = draft
                 }
-            }
-            .confirmationDialog("어떤 구독을 등록할까요?", isPresented: .constant(!choices.isEmpty), titleVisibility: .visible) {
-                ForEach(choices) { choice in
-                    Button("\(choice.serviceName) · \(choice.date.formatted(date: .abbreviated, time: .omitted))") {
-                        choices = []
-                        editing = choice
-                    }
-                }
-                Button("취소", role: .cancel) { choices = [] }
             }
             .alert("이미지를 읽지 못했어요", isPresented: $importFailed) {} message: {
                 Text("다른 스크린샷을 고르거나 직접 입력해 주세요.")
@@ -71,6 +64,12 @@ struct SubscriptionListView: View {
                 guard let item else { return }
                 photo = nil
                 Task { await importScreenshot(item) }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                // 공유 확장이 같은 저장소에 쓴 내용을 다시 읽고 알림을 맞춘다
+                modelContext.rollback()
+                Task { await Reminders.reschedule(modelContext) }
             }
         }
     }
@@ -89,35 +88,33 @@ struct SubscriptionListView: View {
         }
         .foregroundStyle(.primary)
         .swipeActions {
-            Button("삭제", role: .destructive) { modelContext.delete(s) }
+            Button("삭제", role: .destructive) { update { modelContext.delete(s) } }
             if s.status != .cancelled {
-                Button("해지 완료") { s.status = .cancelled }.tint(.green)
+                Button("해지 완료") { update { s.status = .cancelled } }.tint(.green)
             }
         }
     }
 
-    /// Apple 구독 화면이면 항목을 그대로 쓰고, 형식을 모르면 날짜·금액 후보만 넘긴다.
+    private func update(_ change: () -> Void) {
+        change()
+        try? modelContext.save()
+        Task { await Reminders.reschedule(modelContext) }
+    }
+
     private func importScreenshot(_ item: PhotosPickerItem) async {
         do {
             guard let data = try await item.loadTransferable(type: Data.self) else { throw TextRecognizer.Failure.unreadableImage }
             let lines = try await Task.detached { try TextRecognizer.recognize(imageData: data) }.value
-            let drafts = TrialParser.parseAppleSubscriptions(lines).compactMap(Draft.init)
-            if drafts.count == 1 {
-                editing = drafts[0]
-            } else if drafts.count > 1 {
-                choices = drafts
-            } else {
-                let found = TrialParser.candidates(lines)
-                var draft = Draft()
-                draft.dateCandidates = found.dates.compactMap { Calendar.current.date(from: $0) }
-                draft.priceCandidates = found.prices
-                if let first = draft.dateCandidates.first { draft.date = first }
-                editing = draft
-            }
+            imported = ImportedDrafts(drafts: Draft.imported(from: lines))
         } catch {
             importFailed = true
         }
     }
+}
+
+private struct ImportedDrafts: Identifiable {
+    let id = UUID()
+    let drafts: [Draft]
 }
 
 private struct DaysLeft: View {
@@ -129,9 +126,9 @@ private struct DaysLeft: View {
             if days < 0 {
                 Text("마감 지남").foregroundStyle(.secondary)
             } else {
-                Text(days == 0 ? "오늘 마감" : "D-\(days)")
+                Text(days == 0 ? "오늘까지" : "D-\(days)")
                     .foregroundStyle(days <= 3 ? .red : .primary)
-                    .accessibilityLabel(days == 0 ? "오늘 마감" : "마감까지 \(days)일")
+                    .accessibilityLabel(days == 0 ? "오늘까지 해지" : "해지 마감까지 \(days)일")
             }
         }
         .font(.subheadline.monospacedDigit().weight(.semibold))

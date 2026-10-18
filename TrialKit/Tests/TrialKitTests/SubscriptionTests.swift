@@ -2,12 +2,33 @@ import Foundation
 import Testing
 @testable import TrialKit
 
-@Test func deadlineIsStartOfPreviousDay() {
+private var seoul: Calendar {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "Asia/Seoul")!
-    let end = calendar.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 15))!
-    let expected = calendar.date(from: DateComponents(year: 2026, month: 11, day: 16))!
-    #expect(Subscription.deadline(for: end, calendar: calendar) == expected)
+    return calendar
+}
+
+@Test func deadlineIsTwoDaysBeforeEnd() {
+    // 11/17 종료 → 가입이 0시였다면 11/16 0시가 실제 마감 → 11/15가 안전한 마지막 날
+    let end = seoul.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 15))!
+    let expected = seoul.date(from: DateComponents(year: 2026, month: 11, day: 15))!
+    #expect(Subscription.deadline(for: end, calendar: seoul) == expected)
+}
+
+@Test func reminderOffsetsByKind() {
+    #expect(Subscription.reminderOffsets(kind: .trial, cycle: nil) == [3, 0])
+    #expect(Subscription.reminderOffsets(kind: .renewal, cycle: .yearly) == [14, 3, 0])
+    #expect(Subscription.reminderOffsets(kind: .renewal, cycle: .monthly) == [])
+}
+
+@Test func remindersFireAtNineOnOffsetDays() {
+    let deadline = seoul.date(from: DateComponents(year: 2026, month: 11, day: 15))!
+    let dates = Subscription.reminderDates(deadline: deadline, offsets: [3, 0], calendar: seoul)
+    #expect(dates.map(\.daysLeft) == [3, 0])
+    #expect(dates.map(\.date) == [
+        seoul.date(from: DateComponents(year: 2026, month: 11, day: 12, hour: 9))!,
+        seoul.date(from: DateComponents(year: 2026, month: 11, day: 15, hour: 9))!,
+    ])
 }
 
 @Test func presetsFollowRegion() {

@@ -3,3 +3,7 @@ fixtures/screenshots/
 .build/
 .swiftpm/
 *.xcodeproj/
+# project.yml에서 XcodeGen이 생성
+App/TrialAlarm.entitlements
+Share/TrialShare.entitlements
+Share/Info.plist

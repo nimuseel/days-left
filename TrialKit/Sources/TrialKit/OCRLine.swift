@@ -15,4 +15,11 @@ public struct OCRLine: Codable, Sendable {
     }
 
     var top: Double { y + height }
+
+    /// 메일 본문처럼 공유된 텍스트는 줄마다 OCR 한 줄로 본다(같은 열, 위에서 아래로).
+    public static func lines(fromText text: String) -> [OCRLine] {
+        text.split(whereSeparator: \.isNewline).enumerated().map { i, line in
+            OCRLine(text: String(line), y: 1 - Double(i) * 0.01, height: 0.005)
+        }
+    }
 }
