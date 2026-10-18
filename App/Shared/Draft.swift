@@ -17,6 +17,8 @@ struct Draft: Identifiable {
     var dateCandidates: [Date] = []
     var priceCandidates: [String] = []
     var existing: Subscription?
+    var icon: String?
+    var colorIndex: Int?
     var dateNote: DateNote?
 
     init() {}
@@ -28,6 +30,8 @@ struct Draft: Identifiable {
         date = subscription.date
         priceText = subscription.priceText ?? ""
         store = subscription.store
+        icon = subscription.icon
+        colorIndex = subscription.colorIndex
         existing = subscription
     }
 
@@ -54,9 +58,11 @@ struct Draft: Identifiable {
             s.date = date
             s.priceText = price
             s.store = store
+            s.icon = icon
+            s.colorIndex = colorIndex
         } else {
             context.insert(Subscription(serviceName: name, kind: kind, cycle: cycle,
-                                        date: date, priceText: price, store: store))
+                                        date: date, priceText: price, store: store, icon: icon, colorIndex: colorIndex))
         }
     }
 

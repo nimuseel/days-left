@@ -40,7 +40,7 @@ struct PresetListView: View {
             editing = draft
         } label: {
             HStack(spacing: 12) {
-                ServiceMonogram(name: name)
+                ServiceIcon(name: name)
                 title.font(.headline).foregroundStyle(.primary)
                 Spacer()
                 Image(systemName: "plus.circle.fill")

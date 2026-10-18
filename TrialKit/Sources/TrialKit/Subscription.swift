@@ -19,9 +19,13 @@ public final class Subscription {
     public var priceText: String?
     public var store: Store
     public var status: Status
+    /// 사용자가 고른 아이콘(ServiceIconChoice 인코딩). nil이면 분야 기호 → 첫 글자 순으로 정한다
+    public var icon: String? = nil
+    /// 사용자가 고른 아이콘 색(팔레트 번호). nil이면 분야 색 → 이름으로 정한 색
+    public var colorIndex: Int? = nil
 
     public init(serviceName: String, kind: Kind, cycle: Cycle? = nil, date: Date,
-                priceText: String? = nil, store: Store, status: Status = .active) {
+                priceText: String? = nil, store: Store, status: Status = .active, icon: String? = nil, colorIndex: Int? = nil) {
         self.serviceName = serviceName
         self.kind = kind
         self.cycle = cycle
@@ -29,6 +33,8 @@ public final class Subscription {
         self.priceText = priceText
         self.store = store
         self.status = status
+        self.icon = icon
+        self.colorIndex = colorIndex
     }
 
     /// 안전하게 해지할 수 있는 마지막 날(그날 0시).

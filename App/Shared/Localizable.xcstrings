@@ -307,6 +307,22 @@
         }
       }
     },
+    "갈색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brown"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウン"
+          }
+        }
+      }
+    },
     "갱신일" : {
       "localizations" : {
         "en" : {
@@ -547,6 +563,54 @@
         }
       }
     },
+    "기본 아이콘은 서비스 이름으로 분야를 찾아 정해요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The default icon is chosen from the service's category based on its name."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトのアイコンは、サービス名からカテゴリを判断して決めます。"
+          }
+        }
+      }
+    },
+    "기본으로 되돌리기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to Default"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトに戻す"
+          }
+        }
+      }
+    },
+    "기호" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symbols"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記号"
+          }
+        }
+      }
+    },
     "꺼짐" : {
       "localizations" : {
         "en" : {
@@ -607,6 +671,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "あとで"
+          }
+        }
+      }
+    },
+    "남색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネイビー"
           }
         }
       }
@@ -959,6 +1039,22 @@
         }
       }
     },
+    "베리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berry"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベリー"
+          }
+        }
+      }
+    },
     "보기" : {
       "localizations" : {
         "en" : {
@@ -1003,6 +1099,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除"
+          }
+        }
+      }
+    },
+    "색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色"
           }
         }
       }
@@ -1163,6 +1275,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定で通知をオンにする"
+          }
+        }
+      }
+    },
+    "세이지" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セージ"
           }
         }
       }
@@ -1355,6 +1483,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下のボタンでそのスクリーンショットを選びます"
+          }
+        }
+      }
+    },
+    "아이콘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイコン"
           }
         }
       }
@@ -1739,6 +1883,22 @@
         }
       }
     },
+    "올리브" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olive"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オリーブ"
+          }
+        }
+      }
+    },
     "완료" : {
       "localizations" : {
         "en" : {
@@ -1915,6 +2075,38 @@
         }
       }
     },
+    "이모지·글자" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emoji or Letter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絵文字・文字"
+          }
+        }
+      }
+    },
+    "이모지나 글자 하나" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One emoji or letter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絵文字か文字1つ"
+          }
+        }
+      }
+    },
     "이미 등록된 구독이에요." : {
       "localizations" : {
         "en" : {
@@ -2019,6 +2211,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "読み取り中…"
+          }
+        }
+      }
+    },
+    "자주" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purple"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パープル"
           }
         }
       }
@@ -2151,6 +2359,22 @@
         }
       }
     },
+    "청록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ティール"
+          }
+        }
+      }
+    },
     "체크한 구독을 한 번에 등록해요. 날짜나 금액을 고치려면 '편집'을 누르세요." : {
       "localizations" : {
         "en" : {
@@ -2259,6 +2483,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タイムライン"
+          }
+        }
+      }
+    },
+    "테라코타" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terracotta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テラコッタ"
           }
         }
       }

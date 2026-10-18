@@ -42,8 +42,10 @@ enum Theme {
     static let onTodayPill = Color("OnTodayPill")
     /// 오늘 마감의 "해지하러 가기" 버튼. 다가오는 마감 계열(진한 테라코타), 흰 글씨 6.1:1
     static let urgentAction = rgb(0xA9402B)
-    /// 첫 글자 아이콘 색. 팔레트에 어울리는 흙빛 계열, 모두 흰 글씨 대비 5.8:1 이상
+    /// 서비스 아이콘 색. 팔레트에 어울리는 흙빛 계열, 모두 흰 글씨 대비 5.8:1 이상. 순서는 ServiceCategory.colorIndex와 맞춘다
     static let monogram = [0xA9402B, 0x3A6247, 0x80531F, 0x2F5D73, 0x6B4E7A, 0x5B6B2F, 0x8C3B57, 0x3F4F75].map(rgb)
+    /// 색 고르기에서 VoiceOver가 읽을 이름(monogram과 같은 순서)
+    static let monogramNames: [LocalizedStringResource] = ["테라코타", "세이지", "갈색", "청록", "자주", "올리브", "베리", "남색"]
 
     /// 남은 날에 따른 글자 색. 색만으로 구분하지 않도록 D-n 글자와 "곧 마감" 칩을 함께 보여 준다.
     static func urgency(_ days: Int) -> Color {
@@ -70,20 +72,38 @@ enum Theme {
     }
 }
 
-struct ServiceMonogram: View {
+/// 서비스 아이콘. 사용자가 고른 아이콘 → 분야 기호 → 첫 글자 순으로 정한다(서비스 로고는 상표·저작권 때문에 쓰지 않는다)
+struct ServiceIcon: View {
     let name: String
-    @ScaledMetric(relativeTo: .headline) private var size = 44.0
+    var icon: String? = nil
+    var colorIndex: Int? = nil
+    var size: CGFloat = 44
+    @ScaledMetric(relativeTo: .headline) private var scale = 1.0
 
     var body: some View {
-        let initial = name.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() } ?? "?"
-        // hashValue는 실행마다 달라지므로 문자 코드 합으로 색을 고른다(같은 이름은 늘 같은 색)
-        let color = Theme.monogram[name.unicodeScalars.reduce(0) { $0 + Int($1.value) } % Theme.monogram.count]
-        Text(verbatim: initial)
-            .font(.system(.headline, design: .rounded, weight: .bold))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(color, in: .rect(cornerRadius: size * 0.28))
-            .accessibilityHidden(true)
+        let side = size * scale
+        let category = Presets.category(for: name)
+        // hashValue는 실행마다 달라지므로 문자 코드 합으로 정한다(같은 이름은 늘 같은 색)
+        let index = colorIndex ?? category?.colorIndex ?? name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        Group {
+            switch ServiceIconChoice(encoded: icon) {
+            case .symbol(let symbol):
+                Image(systemName: symbol).font(.system(size: side * 0.42, weight: .semibold))
+            case .text(let text):
+                Text(verbatim: text).font(.system(size: side * 0.48, weight: .bold, design: .rounded))
+            case nil:
+                if let category {
+                    Image(systemName: category.symbol).font(.system(size: side * 0.42, weight: .semibold))
+                } else {
+                    Text(verbatim: name.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() } ?? "?")
+                        .font(.system(size: side * 0.4, weight: .bold, design: .rounded))
+                }
+            }
+        }
+        .foregroundStyle(.white)
+        .frame(width: side, height: side)
+        .background(Theme.monogram[index % Theme.monogram.count], in: .rect(cornerRadius: side * 0.28))
+        .accessibilityHidden(true)
     }
 }
 
@@ -131,16 +151,18 @@ struct SubscriptionCard: View {
     let date: Date
     let price: String?
     var isCancelled = false
+    var icon: String? = nil
+    var colorIndex: Int? = nil
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(_ s: Subscription) {
         self.init(name: s.serviceName, kind: s.kind, cycle: s.cycle, store: s.store, date: s.date,
-                  price: s.priceText, isCancelled: s.status == .cancelled)
+                  price: s.priceText, isCancelled: s.status == .cancelled, icon: s.icon, colorIndex: s.colorIndex)
     }
 
     init(name: String, kind: Subscription.Kind, cycle: Subscription.Cycle?, store: Subscription.Store,
-         date: Date, price: String?, isCancelled: Bool = false) {
+         date: Date, price: String?, isCancelled: Bool = false, icon: String? = nil, colorIndex: Int? = nil) {
         self.name = name
         self.kind = kind
         self.cycle = cycle
@@ -148,6 +170,8 @@ struct SubscriptionCard: View {
         self.date = date
         self.price = price
         self.isCancelled = isCancelled
+        self.icon = icon
+        self.colorIndex = colorIndex
     }
 
     var body: some View {
@@ -157,7 +181,7 @@ struct SubscriptionCard: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                                                   : AnyLayout(HStackLayout(spacing: 12))
         layout {
-            ServiceMonogram(name: name)
+            ServiceIcon(name: name, icon: icon, colorIndex: colorIndex)
             VStack(alignment: .leading, spacing: 6) {
                 Group {
                     if name.isEmpty { Text("서비스 이름").foregroundStyle(.secondary) } else { Text(verbatim: name) }

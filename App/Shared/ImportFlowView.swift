@@ -64,7 +64,7 @@ struct ImportFlowView: View {
                     Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
                         .font(.title3)
                         .foregroundStyle(isPicked ? Color.accentColor : Color.secondary)
-                    ServiceMonogram(name: draft.serviceName)
+                    ServiceIcon(name: draft.serviceName)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: draft.serviceName).font(.headline)
                         Text(draft.date.formatted(date: .abbreviated, time: .omitted))
