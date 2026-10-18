@@ -32,12 +32,13 @@ public final class Subscription {
     }
 
     /// 안전하게 해지할 수 있는 마지막 날(그날 0시).
-    public var deadline: Date { Self.deadline(for: date) }
+    public var deadline: Date { Self.deadline(for: date, store: store) }
 
-    /// Apple은 종료 24시간 전까지 해지하라고 안내하는데, 화면에는 가입 시각 없이 날짜만 나온다.
+    /// App Store: Apple은 종료 24시간 전까지 해지하라고 안내하는데, 화면에는 가입 시각 없이 날짜만 나온다.
     /// 가입 시각이 0시였다면 종료 전날 0시가 실제 마감이므로, 그 전날 하루가 끝까지 안전한 마지막 날이다.
-    public static func deadline(for date: Date, calendar: Calendar = .current) -> Date {
-        calendar.date(byAdding: .day, value: -2, to: calendar.startOfDay(for: date))!
+    /// 웹·카드: 정해진 규칙이 없고 대개 갱신일에 결제되지만 결제 시각을 모르므로 전날까지로 잡는다.
+    public static func deadline(for date: Date, store: Store, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: store == .appStore ? -2 : -1, to: calendar.startOfDay(for: date))!
     }
 
     /// 알림을 보낼 날의 마감까지 남은 일수. 체험은 3일 전·당일, 연간 갱신은 14일 전·3일 전·당일.
