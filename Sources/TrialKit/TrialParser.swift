@@ -1,0 +1,113 @@
+import Foundation
+
+public struct DetectedSubscription: Equatable, Sendable {
+    public enum Kind: String, Sendable { case trial, renewal, expired }
+
+    public let service: String
+    public let kind: Kind
+    /// 체험이면 유료 전환일, 갱신이면 갱신일, 만료면 만료·취소일
+    public let date: DateComponents
+    public let price: String?
+}
+
+/// OCR 줄에서 구독 정보를 읽는다.
+/// Apple 설정 › 구독 화면(목록·상세)은 `parseAppleSubscriptions`, 그 밖의 화면은 `candidates`로 후보만 뽑는다.
+public enum TrialParser {
+    // 목록 항목은 제목·부제·날짜가 같은 x에서 시작한다. 그 열에서 날짜 두 줄 위가 서비스명이다.
+    static let columnTolerance = 0.03
+
+    static let freeMarkers = ["무료", "無料", "free", "trial"]
+    static let expiredMarkers = ["expired", "expires", "취소일", "만료", "終了", "期限"]
+
+    public static func parseAppleSubscriptions(_ lines: [OCRLine], now: Date = .now) -> [DetectedSubscription] {
+        let lines = lines.sorted { $0.top > $1.top }
+        var results: [DetectedSubscription] = []
+        var consumed: Set<Int> = []
+
+        // 상세 화면의 체험: "6개월 동안 무료" / "1か月無料" 아래 첫 날짜가 유료 전환일
+        if let free = lines.firstIndex(where: { line in
+               freeMarkers.contains { line.text.localizedCaseInsensitiveContains($0) } && date(in: line.text, now: now) == nil }),
+           let service = title(above: free, in: lines),
+           let dateIndex = lines.indices.first(where: { $0 > free && date(in: lines[$0].text, now: now) != nil }),
+           let day = date(in: lines[dateIndex].text, now: now) {
+            results.append(.init(service: service, kind: .trial, date: day, price: price(nearest: lines[dateIndex], in: lines)))
+            consumed.insert(dateIndex)
+        }
+
+        // 목록 화면: 날짜가 있는 줄마다 항목 하나
+        for (i, line) in lines.enumerated() where !consumed.contains(i) {
+            guard let day = date(in: line.text, now: now), let service = title(above: i, in: lines) else { continue }
+            let expired = expiredMarkers.contains { line.text.localizedCaseInsensitiveContains($0) }
+            results.append(.init(service: service, kind: expired ? .expired : .renewal, date: day, price: nil))
+        }
+        return results
+    }
+
+    /// 형식을 모르는 화면용: 사용자가 고를 날짜·금액 후보
+    public static func candidates(_ lines: [OCRLine], now: Date = .now) -> (dates: [DateComponents], prices: [String]) {
+        let text = lines.sorted { $0.top > $1.top }.map(\.text)
+        return (text.compactMap { date(in: $0, now: now) }, text.compactMap(price(in:)))
+    }
+
+    // MARK: - 줄 구조
+
+    static func title(above index: Int, in lines: [OCRLine]) -> String? {
+        let column = lines[..<index].filter { abs($0.x - lines[index].x) < columnTolerance }
+        guard column.count >= 2 else { return nil }
+        return column[column.count - 2].text.trimmingCharacters(in: .whitespaces)
+    }
+
+    static func price(nearest line: OCRLine, in lines: [OCRLine]) -> String? {
+        lines.compactMap { other in price(in: other.text).map { ($0, abs(other.top - line.top)) } }
+            .min { $0.1 < $1.1 }?.0
+    }
+
+    // MARK: - 날짜·금액
+
+    static let months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+    /// 연도가 없는 날짜("Nov 17", "11월 17일")는 `now`에 가장 가까운 해로 정한다.
+    static func date(in text: String, now: Date) -> DateComponents? {
+        func n(_ s: Substring) -> Int { Int(s)! }
+        func month(_ s: Substring) -> Int? { months.firstIndex(of: String(s.prefix(3)).lowercased()).map { $0 + 1 } }
+
+        if let m = text.firstMatch(of: /(\d{4})\s*[.년年\/-]\s*(\d{1,2})\s*[.월月\/-]\s*(\d{1,2})/) {
+            return day(n(m.1), n(m.2), n(m.3))
+        }
+        if let m = text.firstMatch(of: /([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/), let mo = month(m.1) {
+            return day(n(m.3), mo, n(m.2))
+        }
+        if let m = text.firstMatch(of: /(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})/), let mo = month(m.2) {
+            return day(n(m.3), mo, n(m.1))
+        }
+        if let m = text.firstMatch(of: /(\d{1,2})\s*[월月]\s*(\d{1,2})\s*[일日]/) {
+            return nearestYear(month: n(m.1), day: n(m.2), now: now)
+        }
+        if let m = text.firstMatch(of: /([A-Za-z]{3,9})\.?\s+(\d{1,2})\b(?!:)/), let mo = month(m.1) {
+            return nearestYear(month: mo, day: n(m.2), now: now)
+        }
+        if let m = text.firstMatch(of: /\b(\d{1,2})\s+([A-Za-z]{3,9})\b/), let mo = month(m.2) {
+            return nearestYear(month: mo, day: n(m.1), now: now)
+        }
+        return nil
+    }
+
+    static func day(_ year: Int, _ month: Int, _ day: Int) -> DateComponents? {
+        guard (1...12).contains(month), (1...31).contains(day) else { return nil }
+        return DateComponents(year: year, month: month, day: day)
+    }
+
+    static func nearestYear(month: Int, day: Int, now: Date) -> DateComponents? {
+        let calendar = Calendar(identifier: .gregorian)
+        let year = calendar.component(.year, from: now)
+        return (year - 1...year + 1)
+            .compactMap { y in Self.day(y, month, day).flatMap { c in calendar.date(from: c).map { (c, abs($0.timeIntervalSince(now))) } } }
+            .min { $0.1 < $1.1 }?.0
+    }
+
+    static func price(in text: String) -> String? {
+        if let m = text.firstMatch(of: /[₩¥$€£]\s?\d[\d,.]*/) { return String(m.0) }
+        if let m = text.firstMatch(of: /\d[\d,.]*\s?(원|円)/) { return String(m.0) }
+        return nil
+    }
+}

@@ -1,0 +1,71 @@
+import Foundation
+import Testing
+@testable import TrialKit
+
+private let fixtures = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    .appendingPathComponent("fixtures")
+
+private struct Expected: Decodable, Equatable {
+    let service: String
+    let kind: String
+    let date: String
+    let price: String?
+}
+
+private func expectedFixtures() throws -> [(String, [Expected])] {
+    let data = try Data(contentsOf: fixtures.appendingPathComponent("expected.json"))
+    let raw = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+    return try raw.keys.filter { !$0.hasPrefix("_") }.sorted().map { name in
+        let items = try JSONSerialization.data(withJSONObject: raw[name]!)
+        return (name, try JSONDecoder().decode([Expected].self, from: items))
+    }
+}
+
+@Test(arguments: try expectedFixtures().map(\.0))
+func appleScreenFixture(_ name: String) throws {
+    let expected = try expectedFixtures().first { $0.0 == name }!.1
+    let lines = try JSONDecoder().decode(
+        [OCRLine].self, from: Data(contentsOf: fixtures.appendingPathComponent("ocr/\(name).json")))
+
+    // OCR이 대소문자를 틀리는 경우가 있어("iTunes" → "ITunes") 서비스명은 대소문자를 무시하고 비교한다
+    let actual = TrialParser.parseAppleSubscriptions(lines).map {
+        Expected(service: $0.service.lowercased(), kind: $0.kind.rawValue,
+                 date: String(format: "%04d-%02d-%02d", $0.date.year!, $0.date.month!, $0.date.day!),
+                 price: $0.price)
+    }
+    #expect(actual == expected.map { Expected(service: $0.service.lowercased(), kind: $0.kind, date: $0.date, price: $0.price) })
+}
+
+@Test(arguments: [
+    ("2026. 11. 17.", "2026-11-17"),
+    ("2026년 11월 17일에 종료", "2026-11-17"),
+    ("2026年11月17日に終了", "2026-11-17"),
+    ("Renews Nov 17, 2026", "2026-11-17"),
+    ("Renews November 17, 2026", "2026-11-17"),
+    ("Expires 17 Nov 2026", "2026-11-17"),
+    ("Your trial ends on 2026-11-17", "2026-11-17"),
+    // 연도 없는 날짜는 기준일(2026-10-18)에 가장 가까운 해
+    ("Renews Nov 17", "2026-11-17"),
+    ("11월 17일 갱신", "2026-11-17"),
+    ("1月5日に更新", "2027-01-05"),
+    ("Expired Sep 25", "2026-09-25"),
+])
+func dateFormats(_ text: String, _ expected: String) {
+    let now = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 10, day: 18))!
+    let d = TrialParser.date(in: text, now: now)
+    #expect(d.map { String(format: "%04d-%02d-%02d", $0.year!, $0.month!, $0.day!) } == expected)
+}
+
+@Test(arguments: ["15:22", "8:434", "Apple Music 개인 구독 멤버십 (6개월)", "100가지 이상의 게임", "1か月無料"])
+func notDates(_ text: String) {
+    #expect(TrialParser.date(in: text, now: .now) == nil)
+}
+
+@Test func candidatesFromWebReceipt() {
+    let lines = ["Your Adobe free trial", "Trial ends: Nov 17, 2026", "Then US$22.99/mo", "월 14,900원"]
+        .enumerated().map { OCRLine(text: $1, y: 1 - Double($0) * 0.1) }
+    let c = TrialParser.candidates(lines)
+    #expect(c.dates == [DateComponents(year: 2026, month: 11, day: 17)])
+    #expect(c.prices == ["$22.99", "14,900원"])
+}

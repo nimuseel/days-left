@@ -1,0 +1,30 @@
+{
+  "_comment": "TrialParser 정답. 키는 fixtures/ocr의 파일명. kind: trial(체험 중, date=유료 전환일), renewal(유료 갱신일), expired(만료·취소). 날짜가 없는 화면은 빈 배열.",
+  "ko-KR_detail_trial_ref-ios15-dark": [
+    { "service": "Apple Music", "kind": "trial", "date": "2022-05-26", "price": "₩8,900" }
+  ],
+  "ko-KR_list_cancelled_ref-ios15-dark": [
+    { "service": "Apple Music", "kind": "expired", "date": "2022-05-25" }
+  ],
+  "ko-KR_detail_resubscribe_ref-ios15-dark": [],
+  "ja-JP_detail_trial_ref-ios13": [
+    { "service": "Apple Arcade", "kind": "trial", "date": "2019-10-19", "price": "¥600" }
+  ],
+  "ja-JP_list_mixed_ref-ios13": [
+    { "service": "LINEスタンプ プレミアム", "kind": "renewal", "date": "2019-11-08" },
+    { "service": "Apple Musicメンバーシップ", "kind": "renewal", "date": "2019-10-30" },
+    { "service": "Apple Arcade", "kind": "renewal", "date": "2019-10-19" },
+    { "service": "あすけんダイエット", "kind": "expired", "date": "2019-09-30" },
+    { "service": "Peak Pro", "kind": "expired", "date": "2019-02-23" }
+  ],
+  "en-US_list_mixed_ref-ios12": [
+    { "service": "iTunes Match", "kind": "renewal", "date": "2019-11-18" },
+    { "service": "Apple Music Membership", "kind": "renewal", "date": "2019-04-15" },
+    { "service": "DC Universe", "kind": "renewal", "date": "2019-03-09" },
+    { "service": "Midnight Pulp - Movies & TV", "kind": "renewal", "date": "2019-03-06" },
+    { "service": "Stitcher Premium", "kind": "renewal", "date": "2019-02-28" },
+    { "service": "RoboKiller: Spam Call Blocker", "kind": "renewal", "date": "2019-02-17" },
+    { "service": "Fotor Photo Editor", "kind": "expired", "date": "2018-10-30" },
+    { "service": "Hotspot Shield VPN", "kind": "expired", "date": "2018-09-25" }
+  ]
+}
