@@ -1,7 +1,8 @@
 // 앱 아이콘과 워드마크용 작은 아이콘을 만든다: 세이지 바탕 + 크림 말풍선 + 테라코타 "D-?"(앱 이름 "며칠남았지?"를 말하는 모양).
 // 사용법:
 //   swift tools/make-icon.swift <출력.png>               앱 아이콘(1024×1024, 알파 없음 — App Store 규격)
-//   swift tools/make-icon.swift --mark <imageset 폴더>    오늘 탭 워드마크용 28pt 1x/2x/3x(둥근 모서리, 투명 배경)
+//   swift tools/make-icon.swift --mark <imageset 폴더>    앱 안에서 쓰는 아이콘 96pt 1x/2x/3x(둥근 모서리, 투명 배경).
+//                                                         워드마크(28pt)·온보딩(88pt)에서 줄여 쓴다
 import AppKit
 import UniformTypeIdentifiers
 
@@ -63,7 +64,7 @@ let args = CommandLine.arguments
 if args.count == 3 && args[1] == "--mark" {
     let dir = args[2]
     try! FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-    let points = 28
+    let points = 96
     let names = (1...3).map { $0 == 1 ? "AppMark.png" : "AppMark@\($0)x.png" }
     for scale in 1...3 {
         writePNG(render(pixels: points * scale, rounded: true), to: "\(dir)/\(names[scale - 1])")

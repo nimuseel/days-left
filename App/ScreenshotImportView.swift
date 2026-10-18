@@ -18,15 +18,7 @@ struct ScreenshotImportView: View {
                 VStack(spacing: Metrics.section) {
                     IconBadge(systemName: "text.viewfinder")
 
-                    // 아래 버튼과 폭을 맞추도록 안내 카드도 전체 폭으로 둔다
-                    VStack(alignment: .leading, spacing: Metrics.stack) {
-                        step(1, "설정 › 내 이름 › 구독을 열어요")
-                        step(2, "확인할 구독 화면을 캡처해요")
-                        step(3, "아래 버튼으로 그 스크린샷을 골라요")
-                    }
-                    .padding(Metrics.cardPadding)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .cardStyle()
+                    CaptureSteps()
 
                     VStack(spacing: Metrics.stack) {
                         PhotosPicker(selection: $photo, matching: .images) {
@@ -71,6 +63,30 @@ struct ScreenshotImportView: View {
         }
     }
 
+    private func read(_ item: PhotosPickerItem) async {
+        reading = true
+        defer { reading = false }
+        do {
+            imported = ImportedDrafts(drafts: try await Draft.imported(fromPhoto: item))
+        } catch {
+            importFailed = true
+        }
+    }
+}
+
+/// 구독 화면을 캡처하는 방법 3단계(스크린샷 탭·온보딩 공용). 아래 버튼과 폭을 맞추도록 전체 폭으로 둔다
+struct CaptureSteps: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Metrics.stack) {
+            step(1, "설정 › 내 이름 › 구독을 열어요")
+            step(2, "확인할 구독 화면을 캡처해요")
+            step(3, "아래 버튼으로 그 스크린샷을 골라요")
+        }
+        .padding(Metrics.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardStyle()
+    }
+
     private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(verbatim: String(number))
@@ -82,21 +98,20 @@ struct ScreenshotImportView: View {
             Text(text).font(.body)
         }
     }
-
-    private func read(_ item: PhotosPickerItem) async {
-        reading = true
-        defer { reading = false }
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else { throw TextRecognizer.Failure.unreadableImage }
-            let lines = try await Task.detached { try TextRecognizer.recognize(imageData: data) }.value
-            imported = ImportedDrafts(drafts: await Draft.imported(from: lines))
-        } catch {
-            importFailed = true
-        }
-    }
 }
 
-private struct ImportedDrafts: Identifiable {
+/// 시트로 띄울 가져온 초안 묶음
+struct ImportedDrafts: Identifiable {
     let id = UUID()
     let drafts: [Draft]
+}
+
+extension Draft {
+    /// 사진에서 고른 스크린샷을 OCR해 초안으로 바꾼다(스크린샷 탭·온보딩 공용)
+    @MainActor
+    static func imported(fromPhoto item: PhotosPickerItem) async throws -> [Draft] {
+        guard let data = try await item.loadTransferable(type: Data.self) else { throw TextRecognizer.Failure.unreadableImage }
+        let lines = try await Task.detached { try TextRecognizer.recognize(imageData: data) }.value
+        return await imported(from: lines)
+    }
 }

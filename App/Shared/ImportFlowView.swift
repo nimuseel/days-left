@@ -6,21 +6,25 @@ struct ImportFlowView: View {
     let drafts: [Draft]
     var onDone: () -> Void = {}
     var onSaved: () -> Void = {}
+    var asksNotificationPermission = true
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var editing: Draft?
     @State private var picked: Set<UUID>
 
-    init(drafts: [Draft], onDone: @escaping () -> Void = {}, onSaved: @escaping () -> Void = {}) {
+    init(drafts: [Draft], onDone: @escaping () -> Void = {}, onSaved: @escaping () -> Void = {},
+         asksNotificationPermission: Bool = true) {
         self.drafts = drafts
         self.onDone = onDone
         self.onSaved = onSaved
+        self.asksNotificationPermission = asksNotificationPermission
         _picked = State(initialValue: Set(drafts.map(\.id)))
     }
 
     var body: some View {
         if let draft = editing ?? (drafts.count == 1 ? drafts.first : nil) {
-            SubscriptionEditView(draft: draft, onDone: onDone, onSaved: onSaved)
+            SubscriptionEditView(draft: draft, onDone: onDone, onSaved: onSaved,
+                                 asksNotificationPermission: asksNotificationPermission)
         } else {
             NavigationStack {
                 List {
@@ -82,7 +86,7 @@ struct ImportFlowView: View {
     private func saveAll() async {
         drafts.filter { picked.contains($0.id) }.forEach { $0.save(in: modelContext) }
         try? modelContext.save()
-        await Reminders.requestAuthorization()
+        if asksNotificationPermission { await Reminders.requestAuthorization() }
         await Reminders.reschedule(modelContext)
         onSaved()
         dismiss()

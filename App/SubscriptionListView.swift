@@ -13,6 +13,7 @@ struct SubscriptionListView: View {
     @Query(sort: \Subscription.date) private var subscriptions: [Subscription]
 
     @State private var editing: Draft?
+    @AppStorage(OnboardingView.doneKey) private var onboardingDone = false
     @State private var showingSettings = false
     @State private var notificationStatus: UNAuthorizationStatus?
     @State private var pendingDelete: Subscription?
@@ -150,7 +151,8 @@ struct SubscriptionListView: View {
     /// 해지 페이지에서 돌아왔는지 확인, 알림 다시 걸기(마감 지난 갱신 이월 포함)
     private func refresh() async {
         var status = await Reminders.authorizationStatus()
-        var shouldAsk = status == .notDetermined && !subscriptions.isEmpty
+        // 온보딩 중에는 온보딩의 알림 단계에서 이유를 보여 주고 묻는다
+        var shouldAsk = onboardingDone && status == .notDetermined && !subscriptions.isEmpty
         #if DEBUG
         // 샘플 데이터로 화면·스토어 스크린샷을 찍을 때는 권한 창이 화면을 가리지 않게 한다
         if CommandLine.arguments.contains("-seedSamples") { shouldAsk = false }
