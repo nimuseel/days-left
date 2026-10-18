@@ -1,22 +1,6 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
-    "'이중 탭'에서 'Trial Alarm'을 골라요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose 'Trial Alarm' under 'Double Tap'."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「ダブルタップ」で「Trial Alarm」を選びます。"
-          }
-        }
-      }
-    },
     "%@" : {
       "localizations" : {
         "en" : {
@@ -131,6 +115,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld日以内に解約しないと自動更新されます。"
+          }
+        }
+      }
+    },
+    "'이중 탭'에서 '%@' 단축어를 골라요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the '%@' shortcut under 'Double Tap'."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ダブルタップ」で「%@」ショートカットを選びます。"
           }
         }
       }

@@ -3,8 +3,15 @@ import SwiftUI
 /// 뒷면 탭으로 등록하는 방법. 단축어는 앱에 넣어 둔 파일로 추가하고, 뒷면 탭 연결은 iOS가 앱에 허용하지 않아 사용자가 한다.
 struct BackTapGuideView: View {
     @Environment(\.dismiss) private var dismiss
-    // tools/make-shortcut.py로 만들고 서명한 파일
-    private let shortcutFile = Bundle.main.url(forResource: "Trial Alarm", withExtension: "shortcut")
+    // 단축어 이름은 파일 이름으로 정해지므로, 언어별 앱 이름과 같은 이름의 파일을 고른다(tools/make-shortcut.py)
+    private let shortcutName = Bundle.main.localizedInfoDictionary?["CFBundleDisplayName"] as? String
+        ?? Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "며칠남았지?"
+    // 한글 파일 이름은 번들에서 자모가 분리된 형태(NFD)로 저장돼 url(forResource:)로 못 찾는다.
+    // String ==는 정규화 형태가 달라도 같은 글자로 보므로 목록에서 비교해 찾는다.
+    private var shortcutFile: URL? {
+        Bundle.main.urls(forResourcesWithExtension: "shortcut", subdirectory: nil)?
+            .first { $0.deletingPathExtension().lastPathComponent == shortcutName }
+    }
 
     var body: some View {
         NavigationStack {
@@ -25,7 +32,7 @@ struct BackTapGuideView: View {
                 }
                 Section("2. 뒷면 탭에 연결하기") {
                     Label("설정 › 손쉬운 사용 › 터치 › 뒷면 탭", systemImage: "gearshape")
-                    Label("'이중 탭'에서 'Trial Alarm'을 골라요.", systemImage: "hand.tap")
+                    Label("'이중 탭'에서 '\(shortcutName)' 단축어를 골라요.", systemImage: "hand.tap")
                 }
             }
             .navigationTitle("뒷면 탭으로 등록")

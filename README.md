@@ -1,4 +1,4 @@
-# Trial Alarm
+# 며칠남았지? (Trial Alarm)
 
 체험 종료와 구독 갱신 마감을 놓치지 않게 하는 iOS 앱. 계획은 [docs/PLAN.md](docs/PLAN.md).
 
