@@ -19,22 +19,51 @@ struct SubscriptionListView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                // 결제 경로마다 마감이 달라 갱신일이 아니라 마감일 순으로 정렬한다
-                let active = subscriptions.filter { $0.status != .cancelled }.sorted { $0.deadline < $1.deadline }
-                let soon = active.filter { Subscription.daysLeft(until: $0.deadline) <= 7 }
-                let later = active.filter { Subscription.daysLeft(until: $0.deadline) > 7 }
-                let cancelled = subscriptions.filter { $0.status == .cancelled }
+            ScrollViewReader { proxy in
+                List {
+                    let active = subscriptions.filter { $0.status != .cancelled }
+                    let groups = DayGroup.make(active)
+                    let today = groups.first { $0.id == 0 }?.items.count ?? 0
+                    let cancelled = subscriptions.filter { $0.status == .cancelled }
 
-                if let next = active.first(where: { Subscription.daysLeft(until: $0.deadline) >= 0 }) {
-                    Button { editing = Draft(next) } label: { NextDeadlineCard(subscription: next) }
-                        .buttonStyle(.plain)
+                    if !subscriptions.isEmpty {
+                        Group {
+                            if today > 0 {
+                                Text("오늘 해지할 구독 \(today)개").foregroundStyle(Theme.urgent)
+                            } else {
+                                Text("이번 주 마감 \(groups.filter { (0...6).contains($0.id) }.reduce(0) { $0 + $1.items.count })개")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .font(.title3.weight(.semibold))
+                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 4, trailing: 20))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+
+                        WeekStrip(subscriptions: active) { day in
+                            withAnimation { proxy.scrollTo(day, anchor: .top) }
+                        }
                         .cardRow()
+
+                        if today == 0 {
+                            ClearTodayCard(next: active.filter { Subscription.daysLeft(until: $0.deadline) > 0 }
+                                .min { $0.deadline < $1.deadline })
+                                .cardRow()
+                        }
+                    }
+
+                    // 구역 제목은 iOS가 작고 흐리게 바꾸므로 일반 행으로 둔다
+                    ForEach(groups) { group in
+                        sectionHeader(group.title).id(group.id)
+                        ForEach(group.items) { row($0) }
+                    }
+                    if !cancelled.isEmpty {
+                        sectionHeader(Text("해지함"))
+                        ForEach(cancelled) { row($0) }
+                    }
                 }
-                section("곧 마감", soon)
-                section("예정", later)
-                section("해지함", cancelled)
             }
+            .navigationTitle(Date.now.formatted(.dateTime.month().day().weekday(.wide)))
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(Color(.systemGroupedBackground))
@@ -46,7 +75,6 @@ struct SubscriptionListView: View {
                         .background(Color(.systemGroupedBackground))
                 }
             }
-            .navigationTitle("Trial Alarm")
             .toolbar {
                 // 앱별 언어는 iOS 설정 › Trial Alarm › 언어에서 바꾼다. 앱 안에서 바꾸면 알림·단축어·공유 확장과 언어가 섞인다.
                 ToolbarItem(placement: .topBarLeading) {
@@ -95,20 +123,16 @@ struct SubscriptionListView: View {
         }
     }
 
-    @ViewBuilder
-    private func section(_ title: LocalizedStringKey, _ items: [Subscription]) -> some View {
-        if !items.isEmpty {
-            Section {
-                ForEach(items) { row($0) }
-            } header: {
-                Text(title).font(.headline).foregroundStyle(.primary).textCase(nil)
-            }
-        }
+    private func sectionHeader(_ title: Text) -> some View {
+        title.font(.title3.bold())
+            .accessibilityAddTraits(.isHeader)
+            .listRowInsets(EdgeInsets(top: 18, leading: 20, bottom: 2, trailing: 20))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
     }
 
     private func row(_ s: Subscription) -> some View {
-        Button { editing = Draft(s) } label: { SubscriptionCard(s) }
-        .buttonStyle(.plain)
+        TimelineRow(subscription: s, edit: { editing = Draft(s) }, cancel: { openURL(Reminders.cancelURL(for: s)) })
         .cardRow()
         .swipeActions {
             Button("삭제", role: .destructive) { update { modelContext.delete(s) } }

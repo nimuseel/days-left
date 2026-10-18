@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
+    "'이중 탭'에서 'Trial Alarm'을 골라요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose 'Trial Alarm' under 'Double Tap'."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ダブルタップ」で「Trial Alarm」を選びます。"
+          }
+        }
+      }
+    },
     "%@" : {
       "localizations" : {
         "en" : {
@@ -119,22 +135,6 @@
         }
       }
     },
-    "'이중 탭'에서 'Trial Alarm'을 골라요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose 'Trial Alarm' under 'Double Tap'."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「ダブルタップ」で「Trial Alarm」を選びます。"
-          }
-        }
-      }
-    },
     "1. 단축어 추가하기" : {
       "localizations" : {
         "en" : {
@@ -200,6 +200,7 @@
       }
     },
     "Trial Alarm" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -211,22 +212,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trial Alarm"
-          }
-        }
-      }
-    },
-    "가장 가까운 마감" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next Deadline"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次の期限"
           }
         }
       }
@@ -423,6 +408,38 @@
         }
       }
     },
+    "나중에" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それ以降"
+          }
+        }
+      }
+    },
+    "내일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日"
+          }
+        }
+      }
+    },
     "다른 스크린샷을 고르거나 직접 입력해 주세요." : {
       "localizations" : {
         "en" : {
@@ -435,6 +452,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "別のスクリーンショットを選ぶか、手動で入力してください。"
+          }
+        }
+      }
+    },
+    "다음 마감: %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %1$@, %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の期限：%1$@、%2$@"
           }
         }
       }
@@ -499,6 +532,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登録されたサブスクはありません"
+          }
+        }
+      }
+    },
+    "마감 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deadline"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deadlines"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限 %lld件"
           }
         }
       }
@@ -759,18 +820,46 @@
         }
       }
     },
-    "예정" : {
+    "오늘" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upcoming"
+            "value" : "Today"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今後の予定"
+            "value" : "今日"
+          }
+        }
+      }
+    },
+    "오늘 해지할 구독 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld subscription to cancel today"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld subscriptions to cancel today"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日解約するサブスク %lld件"
           }
         }
       }
@@ -835,6 +924,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日中に解約しないと自動更新されます。"
+          }
+        }
+      }
+    },
+    "오늘은 해지할 구독이 없어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to cancel today"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日解約するサブスクはありません"
           }
         }
       }
@@ -979,6 +1084,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "画像を読み取れませんでした。「スクリーンショットを撮る」の結果を渡してください。"
+          }
+        }
+      }
+    },
+    "이번 주 마감 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deadline this week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deadlines this week"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今週の期限 %lld件"
           }
         }
       }

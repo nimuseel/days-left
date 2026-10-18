@@ -7,6 +7,8 @@ enum Theme {
     static let soon = Color("Soon")
     /// 흰 글씨 대비 5.4:1 이상
     static let hero = LinearGradient(colors: [rgb(0xC4361B), rgb(0xB8202E)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    /// 흰 글씨를 올리는 강조 버튼 배경. 어두운 모드의 AccentColor(밝은 코랄)는 흰 글씨 대비가 2.6:1이라 두 모드 모두 이 색을 쓴다(5.4:1)
+    static let prominent = rgb(0xC4361B)
     /// 첫 글자 아이콘 색. 모두 흰 글씨 대비 4.5:1 이상
     static let monogram = [0xC4361B, 0xB25000, 0x2E7D32, 0x1565C0, 0x6A1B9A, 0x00838F, 0xAD1457, 0x4E5BA6].map(rgb)
 
@@ -156,38 +158,6 @@ struct SubscriptionCard: View {
     }
 }
 
-/// 목록 맨 위: 가장 가까운 마감
-struct NextDeadlineCard: View {
-    let subscription: Subscription
-
-    var body: some View {
-        let deadline = subscription.deadline
-        VStack(alignment: .leading, spacing: 10) {
-            Label("가장 가까운 마감", systemImage: "alarm.fill")
-                .font(.subheadline.weight(.semibold))
-            Text(verbatim: subscription.serviceName)
-                .font(.title2.bold())
-                .lineLimit(2)
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) {
-                    Countdown(days: Subscription.daysLeft(until: deadline), style: .largeTitle)
-                    Spacer()
-                    Text("\(deadline.formatted(.dateTime.month().day()))까지").font(.headline)
-                }
-                VStack(alignment: .leading) {
-                    Countdown(days: Subscription.daysLeft(until: deadline), style: .largeTitle)
-                    Text("\(deadline.formatted(.dateTime.month().day()))까지").font(.headline)
-                }
-            }
-        }
-        .foregroundStyle(.white)
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.hero, in: .rect(cornerRadius: 24))
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// 구독이 하나도 없을 때. 등록 방법 세 가지를 바로 고를 수 있게 한다.
 struct EmptyStateView: View {
     let importScreenshot: () -> Void
@@ -213,6 +183,7 @@ struct EmptyStateView: View {
                         Label("스크린샷에서 가져오기", systemImage: "text.viewfinder").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(Theme.prominent)
                     Button(action: showBackTap) {
                         Label("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap").frame(maxWidth: .infinity)
                     }
