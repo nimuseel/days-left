@@ -4,12 +4,13 @@ import SwiftUI
 struct ImportFlowView: View {
     let drafts: [Draft]
     var onDone: () -> Void = {}
+    var onSaved: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
     @State private var selected: Draft?
 
     var body: some View {
         if let draft = selected ?? (drafts.count == 1 ? drafts.first : nil) {
-            SubscriptionEditView(draft: draft, onDone: onDone)
+            SubscriptionEditView(draft: draft, onDone: onDone, onSaved: onSaved)
         } else {
             NavigationStack {
                 List(drafts) { draft in
@@ -21,7 +22,10 @@ struct ImportFlowView: View {
                         }
                     }
                     .foregroundStyle(.primary)
+                    .listRowBackground(Theme.card)
                 }
+                .scrollContentBackground(.hidden)
+                .background(AppBackground())
                 .navigationTitle("어떤 구독을 등록할까요?")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

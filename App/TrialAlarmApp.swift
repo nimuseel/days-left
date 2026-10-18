@@ -7,9 +7,36 @@ import UserNotifications
 struct TrialAlarmApp: App {
     @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
+    init() {
+        #if DEBUG
+        // 화면 확인·스토어 스크린샷용: `-seedSamples` 인자로 실행하면 샘플 구독으로 바꾼다
+        if CommandLine.arguments.contains("-seedSamples") { Self.seedSamples() }
+        #endif
+    }
+
+    #if DEBUG
+    @MainActor
+    private static func seedSamples() {
+        let context = SharedStore.container.mainContext
+        try? context.delete(model: Subscription.self)
+        let day = { (n: Int) in Calendar.current.date(byAdding: .day, value: n, to: .now)! }
+        // 마감: 웹은 갱신일 하루 전, App Store는 이틀 전 → 오늘·내일·이번 주·나중이 고루 보이게 배치
+        [Subscription(serviceName: "Spotify", kind: .trial, date: day(1), priceText: "$11.99", store: .web),
+         Subscription(serviceName: "Duolingo", kind: .trial, date: day(3), priceText: "$12.99", store: .appStore),
+         Subscription(serviceName: "Adobe Creative Cloud", kind: .renewal, cycle: .yearly, date: day(4), priceText: "$263.88", store: .web),
+         Subscription(serviceName: "ChatGPT Plus", kind: .trial, date: day(6), priceText: "$20.00", store: .web),
+         Subscription(serviceName: "Netflix", kind: .renewal, cycle: .monthly, date: day(19), priceText: "$15.49", store: .web),
+         Subscription(serviceName: "YouTube Premium", kind: .renewal, cycle: .yearly, date: day(41), priceText: "$139.99", store: .appStore),
+         Subscription(serviceName: "Canva", kind: .trial, date: day(12), store: .web, status: .cancelled)]
+            .forEach(context.insert)
+        try? context.save()
+    }
+    #endif
+
     var body: some Scene {
         WindowGroup {
-            SubscriptionListView()
+            RootView()
+                .fontDesign(.rounded)
         }
         .modelContainer(SharedStore.container)
     }

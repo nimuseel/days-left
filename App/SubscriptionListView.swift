@@ -1,84 +1,99 @@
-import PhotosUI
 import SwiftData
 import SwiftUI
 import TrialKit
 
 struct SubscriptionListView: View {
+    /// 빈 화면의 등록 버튼이 해당 탭으로 이동한다
+    let goTo: (AppTab) -> Void
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Query(sort: \Subscription.date) private var subscriptions: [Subscription]
 
     @State private var editing: Draft?
-    @State private var imported: ImportedDrafts?
-    @State private var showingPresets = false
     @State private var showingBackTapGuide = false
-    @State private var showingPhotoPicker = false
-    @State private var photo: PhotosPickerItem?
-    @State private var importFailed = false
 
     var body: some View {
         NavigationStack {
-            List {
-                let active = subscriptions.filter { $0.status != .cancelled }
-                let cancelled = subscriptions.filter { $0.status == .cancelled }
-                if !active.isEmpty {
-                    Section("진행 중") {
-                        ForEach(active) { row($0) }
+            ScrollViewReader { proxy in
+                List {
+                    let active = subscriptions.filter { $0.status != .cancelled }
+                    let groups = DayGroup.make(active)
+                    let today = groups.first { $0.id == 0 }?.items.count ?? 0
+                    let cancelled = subscriptions.filter { $0.status == .cancelled }
+
+                    if !subscriptions.isEmpty {
+                        // 색은 고정 배경이 아니라 함께 스크롤되는 "오늘" 패널에 둔다
+                        VStack(alignment: .leading, spacing: Metrics.stack) {
+                            Group {
+                                if today > 0 {
+                                    Text("오늘 해지할 구독 \(today)개").foregroundStyle(Theme.urgent)
+                                } else {
+                                    Text("이번 주 마감 \(groups.filter { (0...6).contains($0.id) }.reduce(0) { $0 + $1.items.count })개")
+                                        .foregroundStyle(Theme.dim)
+                                }
+                            }
+                            .font(.title3.weight(.bold))
+                            .padding(.horizontal, 6)
+
+                            WeekStrip(subscriptions: active) { day in
+                                withAnimation { proxy.scrollTo(day, anchor: .top) }
+                            }
+                        }
+                        .padding(Metrics.stack)
+                        .background(Theme.glow, in: .rect(cornerRadius: Metrics.panelRadius))
+                        .cardRow()
+
+                        if today == 0 {
+                            ClearTodayCard(next: active.filter { Subscription.daysLeft(until: $0.deadline) > 0 }
+                                .min { $0.deadline < $1.deadline })
+                                .cardRow()
+                        }
                     }
-                }
-                if !cancelled.isEmpty {
-                    Section("해지함") {
+
+                    // 구역 제목은 iOS가 작고 흐리게 바꾸므로 일반 행으로 둔다
+                    ForEach(groups) { group in
+                        sectionHeader(group.title).id(group.id)
+                        ForEach(group.items) { row($0) }
+                    }
+                    if !cancelled.isEmpty {
+                        sectionHeader(Text("해지함"))
                         ForEach(cancelled) { row($0) }
                     }
                 }
             }
+            // 큰 제목 대신 왼쪽 위 워드마크(Toss·Structured처럼 내용이 머리 역할을 하게 한다)
+            .navigationBarTitleDisplayMode(.inline)
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(AppBackground())
             .overlay {
                 if subscriptions.isEmpty {
-                    ContentUnavailableView("등록된 구독이 없어요", systemImage: "calendar.badge.clock",
-                                           description: Text("설정 › 구독 화면을 캡처해 공유하거나 직접 입력하세요."))
+                    EmptyStateView(importScreenshot: { goTo(.screenshot) },
+                                   showBackTap: { showingBackTapGuide = true },
+                                   enterManually: { goTo(.manual) })
+                        .background(AppBackground())
                 }
             }
-            .navigationTitle("Trial Alarm")
             .toolbar {
-                // 앱별 언어는 iOS 설정 › Trial Alarm › 언어에서 바꾼다. 앱 안에서 바꾸면 알림·단축어·공유 확장과 언어가 섞인다.
-                ToolbarItem(placement: .topBarLeading) {
+                wordmark
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    // 앱별 언어는 iOS 설정 › 앱 › 언어에서 바꾼다. 앱 안에서 바꾸면 알림·단축어·공유 확장과 언어가 섞인다.
                     Button("언어", systemImage: "globe") {
                         openURL(URL(string: UIApplication.openSettingsURLString)!)
                     }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        // 메뉴 안의 PhotosPicker는 메뉴가 닫히면서 함께 사라져 열리지 않는다. 버튼으로 띄운다.
-                        Button("스크린샷에서 가져오기", systemImage: "text.viewfinder") { showingPhotoPicker = true }
-                        Button("서비스 목록에서 고르기", systemImage: "list.bullet") { showingPresets = true }
-                        Button("직접 입력", systemImage: "square.and.pencil") { editing = Draft() }
-                        Divider()
-                        Button("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap") { showingBackTapGuide = true }
-                    } label: {
-                        Label("추가", systemImage: "plus")
-                    }
+                    Button("뒷면 탭으로 등록하는 방법", systemImage: "questionmark.circle") { showingBackTapGuide = true }
                 }
             }
-            .photosPicker(isPresented: $showingPhotoPicker, selection: $photo, matching: .images)
             .sheet(item: $editing) { SubscriptionEditView(draft: $0) }
-            .sheet(item: $imported) { ImportFlowView(drafts: $0.drafts) }
             .sheet(isPresented: $showingBackTapGuide) { BackTapGuideView() }
-            .sheet(isPresented: $showingPresets) {
-                PresetPicker { name in
-                    var draft = Draft()
-                    draft.serviceName = name
-                    editing = draft
-                }
+            #if DEBUG
+            // 화면 확인·스토어 스크린샷용: `-editFirst` 인자로 실행하면 첫 구독의 편집 화면을 연다
+            .task {
+                if CommandLine.arguments.contains("-editFirst"), let first = subscriptions.first { editing = Draft(first) }
             }
-            .alert("이미지를 읽지 못했어요", isPresented: $importFailed) {} message: {
-                Text("다른 스크린샷을 고르거나 직접 입력해 주세요.")
-            }
-            .onChange(of: photo) { _, item in
-                guard let item else { return }
-                photo = nil
-                Task { await importScreenshot(item) }
-            }
+            #endif
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 // 공유 확장이 같은 저장소에 쓴 내용을 다시 읽고 알림을 맞춘다
@@ -88,22 +103,28 @@ struct SubscriptionListView: View {
         }
     }
 
-    private func row(_ s: Subscription) -> some View {
-        Button { editing = Draft(s) } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(s.serviceName).font(.headline)
-                    let date = s.date.formatted(date: .abbreviated, time: .omitted)
-                    Group {
-                        if s.kind == .trial { Text("체험 종료 \(date)") } else { Text("갱신 \(date)") }
-                    }
-                    .font(.subheadline).foregroundStyle(.secondary)
-                }
-                Spacer()
-                DaysLeft(deadline: s.deadline)
-            }
+    /// iOS 26은 툴바 항목마다 유리 캡슐을 씌우므로, 로고처럼 보이도록 워드마크에서는 뺀다
+    @ToolbarContentBuilder
+    private var wordmark: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarLeading) { AppWordmark() }
+                .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarLeading) { AppWordmark() }
         }
-        .foregroundStyle(.primary)
+    }
+
+    private func sectionHeader(_ title: Text) -> some View {
+        title.font(.title3.bold())
+            .accessibilityAddTraits(.isHeader)
+            .listRowInsets(EdgeInsets(top: Metrics.stack + 6, leading: Metrics.screenMargin + 4, bottom: 2, trailing: Metrics.screenMargin + 4))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+
+    private func row(_ s: Subscription) -> some View {
+        TimelineRow(subscription: s, edit: { editing = Draft(s) }, cancel: { openURL(Reminders.cancelURL(for: s)) })
+        .cardRow()
         .swipeActions {
             Button("삭제", role: .destructive) { update { modelContext.delete(s) } }
             if s.status != .cancelled {
@@ -117,64 +138,23 @@ struct SubscriptionListView: View {
         try? modelContext.save()
         Task { await Reminders.reschedule(modelContext) }
     }
-
-    private func importScreenshot(_ item: PhotosPickerItem) async {
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else { throw TextRecognizer.Failure.unreadableImage }
-            let lines = try await Task.detached { try TextRecognizer.recognize(imageData: data) }.value
-            imported = ImportedDrafts(drafts: await Draft.imported(from: lines))
-        } catch {
-            importFailed = true
-        }
-    }
 }
 
-private struct ImportedDrafts: Identifiable {
-    let id = UUID()
-    let drafts: [Draft]
-}
-
-private struct DaysLeft: View {
-    let deadline: Date
+/// 오늘 탭 왼쪽 위의 앱 아이콘 + 이름(tools/make-icon.swift --mark로 만든 AppMark)
+private struct AppWordmark: View {
+    @ScaledMetric(relativeTo: .headline) private var iconSize = 28.0
 
     var body: some View {
-        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: deadline).day ?? 0
-        Group {
-            if days < 0 {
-                Text("마감 지남").foregroundStyle(.secondary)
-            } else {
-                Group {
-                    if days == 0 {
-                        Text("오늘까지").accessibilityLabel(Text("오늘까지 해지"))
-                    } else {
-                        Text("D-\(days)").accessibilityLabel(Text("해지 마감까지 \(days)일"))
-                    }
-                }
-                .foregroundStyle(days <= 3 ? .red : .primary)
-            }
+        HStack(spacing: 8) {
+            Image("AppMark")
+                .resizable()
+                .frame(width: iconSize, height: iconSize)
+                .accessibilityHidden(true)
+            Text("며칠남았지?").font(.headline.weight(.bold))
         }
-        .font(.subheadline.monospacedDigit().weight(.semibold))
-    }
-}
-
-private struct PresetPicker: View {
-    @Environment(\.dismiss) private var dismiss
-    let select: (String) -> Void
-
-    var body: some View {
-        NavigationStack {
-            List(Presets.services(), id: \.self) { name in
-                Button(name) {
-                    dismiss()
-                    select(name)
-                }
-                .foregroundStyle(.primary)
-            }
-            .navigationTitle("서비스 고르기")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("취소") { dismiss() } }
-            }
-        }
+        // 툴바는 왼쪽 항목에 최소 폭만 줘서 글자가 잘리므로 제 크기를 유지한다
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }

@@ -18,6 +18,14 @@ private var seoul: Calendar {
         == seoul.date(from: DateComponents(year: 2026, month: 11, day: 16))!)
 }
 
+@Test func daysLeftCountsWholeDays() {
+    let deadline = seoul.date(from: DateComponents(year: 2026, month: 11, day: 15))!
+    let at = { (d: Int, h: Int) in seoul.date(from: DateComponents(year: 2026, month: 11, day: d, hour: h))! }
+    #expect(Subscription.daysLeft(until: deadline, now: at(12, 23), calendar: seoul) == 3)
+    #expect(Subscription.daysLeft(until: deadline, now: at(15, 22), calendar: seoul) == 0)
+    #expect(Subscription.daysLeft(until: deadline, now: at(16, 1), calendar: seoul) == -1)
+}
+
 @Test func reminderOffsetsByKind() {
     #expect(Subscription.reminderOffsets(kind: .trial, cycle: nil) == [3, 0])
     #expect(Subscription.reminderOffsets(kind: .renewal, cycle: .yearly) == [14, 3, 0])

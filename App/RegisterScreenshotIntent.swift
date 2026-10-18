@@ -49,7 +49,7 @@ struct RegisterScreenshotIntent: AppIntent {
 struct TrialAlarmShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: RegisterScreenshotIntent(),
-                    phrases: ["\(.applicationName)에 스크린샷 등록"],
+                    phrases: ["\(.applicationName) 스크린샷 등록"],
                     shortTitle: "스크린샷 등록",
                     systemImageName: "text.viewfinder")
     }

@@ -1,4 +1,4 @@
-# Trial Alarm
+# 며칠남았지? (Trial Alarm)
 
 체험 종료와 구독 갱신 마감을 놓치지 않게 하는 iOS 앱. 계획은 [docs/PLAN.md](docs/PLAN.md).
 
@@ -8,6 +8,7 @@
 - `App/`: iOS 앱 (SwiftUI, iOS 17+)
 - `fixtures/`: 해석기 테스트 자료 ([fixtures/README.md](fixtures/README.md))
 - `tools/ocr-dump.swift`: 스크린샷 → OCR JSON
+- `tools/make-icon.swift`: 앱 아이콘과 오늘 탭 워드마크용 AppMark 생성(`--mark`), `tools/make-shortcut.py`: 뒷면 탭 단축어 생성
 
 ## 개발
 
@@ -18,3 +19,5 @@ open TrialAlarm.xcodeproj
 
 cd TrialKit && swift test      # 해석기 테스트
 ```
+
+디버그 빌드를 `-seedSamples` 인자로 실행하면 샘플 구독이 채워지고, `-editFirst`를 더하면 첫 구독의 편집 화면이, `-tab screenshot|services|manual`을 주면 해당 탭이 열린다(화면 확인·스토어 스크린샷용).

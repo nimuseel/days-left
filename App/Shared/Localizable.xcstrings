@@ -1,22 +1,6 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
-    "'이중 탭'에서 'Trial Alarm'을 골라요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose 'Trial Alarm' under 'Double Tap'."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「ダブルタップ」で「Trial Alarm」を選びます。"
-          }
-        }
-      }
-    },
     "%@" : {
       "localizations" : {
         "en" : {
@@ -51,6 +35,22 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@: %2$@까지 해지하세요"
+          }
+        }
+      }
+    },
+    "%@까지" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@まで"
           }
         }
       }
@@ -119,6 +119,38 @@
         }
       }
     },
+    "'%@' 추가" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add '%@'"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を追加"
+          }
+        }
+      }
+    },
+    "'이중 탭'에서 '%@' 단축어를 골라요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the '%@' shortcut under 'Double Tap'."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ダブルタップ」で「%@」ショートカットを選びます。"
+          }
+        }
+      }
+    },
     "1. 단축어 추가하기" : {
       "localizations" : {
         "en" : {
@@ -183,38 +215,6 @@
         }
       }
     },
-    "Trial Alarm" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trial Alarm"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trial Alarm"
-          }
-        }
-      }
-    },
-    "갱신 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renews %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更新 %@"
-          }
-        }
-      }
-    },
     "갱신일" : {
       "localizations" : {
         "en" : {
@@ -243,6 +243,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "支払い方法"
+          }
+        }
+      }
+    },
+    "곧 마감" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due Soon"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限間近"
           }
         }
       }
@@ -311,6 +327,22 @@
         }
       }
     },
+    "구독 화면 스크린샷 한 장이면 해지 마감 전에 알려 드려요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One screenshot of a subscription screen is all it takes. We'll remind you before the cancellation deadline."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスク画面のスクリーンショット1枚で、解約期限の前にお知らせします。"
+          }
+        }
+      }
+    },
     "구독 화면 스크린샷을 읽어 해지 마감 알림을 등록합니다." : {
       "localizations" : {
         "en" : {
@@ -375,6 +407,38 @@
         }
       }
     },
+    "나중에" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それ以降"
+          }
+        }
+      }
+    },
+    "내일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明日"
+          }
+        }
+      }
+    },
     "다른 스크린샷을 고르거나 직접 입력해 주세요." : {
       "localizations" : {
         "en" : {
@@ -387,6 +451,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "別のスクリーンショットを選ぶか、手動で入力してください。"
+          }
+        }
+      }
+    },
+    "다음 마감: %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %1$@, %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の期限：%1$@、%2$@"
           }
         }
       }
@@ -455,6 +535,34 @@
         }
       }
     },
+    "마감 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deadline"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deadlines"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限 %lld件"
+          }
+        }
+      }
+    },
     "마감 지남" : {
       "localizations" : {
         "en" : {
@@ -467,6 +575,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "期限切れ"
+          }
+        }
+      }
+    },
+    "며칠남았지?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days Left?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あと何日？"
           }
         }
       }
@@ -487,6 +611,22 @@
         }
       }
     },
+    "사진에서 고르기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose from Photos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真から選ぶ"
+          }
+        }
+      }
+    },
     "삭제" : {
       "localizations" : {
         "en" : {
@@ -503,34 +643,18 @@
         }
       }
     },
-    "서비스 고르기" : {
+    "서비스" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a Service"
+            "value" : "Services"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サービスを選択"
-          }
-        }
-      }
-    },
-    "서비스 목록에서 고르기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose from Services"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サービス一覧から選ぶ"
+            "value" : "サービス"
           }
         }
       }
@@ -551,6 +675,22 @@
         }
       }
     },
+    "서비스 이름 검색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search services"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービス名を検索"
+          }
+        }
+      }
+    },
     "서비스에 따라 미리 해지하면 체험이 바로 끝날 수 있어요." : {
       "localizations" : {
         "en" : {
@@ -567,18 +707,18 @@
         }
       }
     },
-    "설정 › 구독 화면을 캡처해 공유하거나 직접 입력하세요." : {
+    "설정 › 내 이름 › 구독을 열어요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take a screenshot of Settings › Subscriptions and share it, or enter one manually."
+            "value" : "Open Settings › your name › Subscriptions"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定 › サブスクリプション の画面をスクリーンショットして共有するか、手動で入力してください。"
+            "value" : "設定 › ユーザ名 › サブスクリプション を開きます"
           }
         }
       }
@@ -679,6 +819,22 @@
         }
       }
     },
+    "아래 버튼으로 그 스크린샷을 골라요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose that screenshot with the button below"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下のボタンでそのスクリーンショットを選びます"
+          }
+        }
+      }
+    },
     "어떤 구독을 등록할까요?" : {
       "localizations" : {
         "en" : {
@@ -723,6 +879,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "年額"
+          }
+        }
+      }
+    },
+    "오늘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
+          }
+        }
+      }
+    },
+    "오늘 해지할 구독 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld subscription to cancel today"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld subscriptions to cancel today"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日解約するサブスク %lld件"
           }
         }
       }
@@ -791,6 +991,22 @@
         }
       }
     },
+    "오늘은 해지할 구독이 없어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to cancel today"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日解約するサブスクはありません"
+          }
+        }
+      }
+    },
     "완료" : {
       "localizations" : {
         "en" : {
@@ -819,6 +1035,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月額"
+          }
+        }
+      }
+    },
+    "웹 결제 화면이나 결제 메일을 캡처해도 날짜와 금액을 찾아 드려요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshots of web checkout pages or billing emails work too. We'll find the date and price."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web決済画面や請求メールのスクリーンショットでも、日付と金額を見つけます。"
           }
         }
       }
@@ -935,6 +1167,50 @@
         }
       }
     },
+    "이번 주 마감 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deadline this week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deadlines this week"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今週の期限 %lld件"
+          }
+        }
+      }
+    },
+    "읽는 중…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取り中…"
+          }
+        }
+      }
+    },
     "저장" : {
       "localizations" : {
         "en" : {
@@ -1015,54 +1291,6 @@
         }
       }
     },
-    "진행 중" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "進行中"
-          }
-        }
-      }
-    },
-    "체험 종료 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trial ends %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "トライアル終了 %@"
-          }
-        }
-      }
-    },
-    "추가" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "追加"
-          }
-        }
-      }
-    },
     "취소" : {
       "localizations" : {
         "en" : {
@@ -1139,6 +1367,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解約済み"
+          }
+        }
+      }
+    },
+    "확인할 구독 화면을 캡처해요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a screenshot of the subscription"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認したいサブスクの画面をスクリーンショットします"
           }
         }
       }

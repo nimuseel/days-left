@@ -41,6 +41,11 @@ public final class Subscription {
         calendar.date(byAdding: .day, value: store == .appStore ? -2 : -1, to: calendar.startOfDay(for: date))!
     }
 
+    /// 오늘부터 마감일까지 남은 일수. 0이면 오늘이 마지막 날, 음수면 지났다.
+    public static func daysLeft(until deadline: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
+        calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: deadline).day ?? 0
+    }
+
     /// 알림을 보낼 날의 마감까지 남은 일수. 체험은 3일 전·당일, 연간 갱신은 14일 전·3일 전·당일.
     /// ponytail: 월간 갱신은 계획대로 기본 끔. 설정 화면이 생기면 켤 수 있게 한다.
     public static func reminderOffsets(kind: Kind, cycle: Cycle?) -> [Int] {

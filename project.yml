@@ -16,6 +16,7 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 targets:
   TrialAlarm:
     type: application
@@ -33,8 +34,10 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nimuseel.trialalarm
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Trial Alarm
+        INFOPLIST_KEY_CFBundleDisplayName: 며칠남았지?
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # 항상 어두운 화면(사용자 결정). 사진 선택기·공유 창 같은 시스템 화면까지 어둡게 맞춘다
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
   TrialShare:
     type: app-extension
@@ -51,9 +54,10 @@ targets:
     info:
       path: Share/Info.plist
       properties:
-        CFBundleDisplayName: Trial Alarm
+        CFBundleDisplayName: 며칠남았지?
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIUserInterfaceStyle: Dark
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController

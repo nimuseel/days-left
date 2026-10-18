@@ -6,12 +6,23 @@ struct SubscriptionEditView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State var draft: Draft
-    /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때 따로 알린다
+    /// 직접 입력 탭처럼 시트가 아닌 곳에 넣으면 취소 버튼을 숨긴다
+    var isEmbedded = false
+    /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때(저장·취소 모두) 따로 알린다
     var onDone: () -> Void = {}
+    /// 저장했을 때만 알린다(저장 후 오늘 탭으로 이동)
+    var onSaved: () -> Void = {}
 
     var body: some View {
         NavigationStack {
             Form {
+                // 입력하는 대로 목록에 보일 카드를 미리 보여 준다
+                SubscriptionCard(name: draft.serviceName, kind: draft.kind,
+                                 cycle: draft.kind == .renewal ? draft.cycle : nil, store: draft.store,
+                                 date: draft.date, price: draft.priceText.isEmpty ? nil : draft.priceText)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+
                 Section {
                     TextField("서비스 이름", text: $draft.serviceName)
                     Picker("종류", selection: $draft.kind) {
@@ -29,6 +40,7 @@ struct SubscriptionEditView: View {
                         Text("웹·카드").tag(Subscription.Store.web)
                     }
                 }
+                .listRowBackground(Theme.card)
 
                 Section {
                     DatePicker(draft.kind == .trial ? LocalizedStringKey("유료 전환일") : LocalizedStringKey("갱신일"),
@@ -46,6 +58,7 @@ struct SubscriptionEditView: View {
                         Text("\(deadline)까지 해지하세요. 서비스마다 결제 시각이 달라 전날까지 해지하는 게 안전해요.")
                     }
                 }
+                .listRowBackground(Theme.card)
 
                 Section("금액") {
                     TextField("금액 (선택)", text: $draft.priceText)
@@ -53,12 +66,18 @@ struct SubscriptionEditView: View {
                         CandidateChips(items: draft.priceCandidates, label: { $0 }) { draft.priceText = $0 }
                     }
                 }
+                .listRowBackground(Theme.card)
             }
-            .navigationTitle(draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))
+            .scrollContentBackground(.hidden)
+            .background(AppBackground())
+            .navigationTitle(isEmbedded ? LocalizedStringKey("직접 입력")
+                             : draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") { finish() }
+                if !isEmbedded {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("취소") { finish() }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장") { Task { await save() } }
@@ -73,6 +92,7 @@ struct SubscriptionEditView: View {
         try? modelContext.save()
         await Reminders.requestAuthorization()
         await Reminders.reschedule(modelContext)
+        onSaved()
         finish()
     }
 
