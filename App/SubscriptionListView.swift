@@ -27,22 +27,25 @@ struct SubscriptionListView: View {
                     let cancelled = subscriptions.filter { $0.status == .cancelled }
 
                     if !subscriptions.isEmpty {
-                        Group {
-                            if today > 0 {
-                                Text("오늘 해지할 구독 \(today)개").foregroundStyle(Theme.urgent)
-                            } else {
-                                Text("이번 주 마감 \(groups.filter { (0...6).contains($0.id) }.reduce(0) { $0 + $1.items.count })개")
-                                    .foregroundStyle(.secondary)
+                        // 색은 고정 배경이 아니라 함께 스크롤되는 "오늘" 패널에 둔다
+                        VStack(alignment: .leading, spacing: 14) {
+                            Group {
+                                if today > 0 {
+                                    Text("오늘 해지할 구독 \(today)개").foregroundStyle(Theme.urgent)
+                                } else {
+                                    Text("이번 주 마감 \(groups.filter { (0...6).contains($0.id) }.reduce(0) { $0 + $1.items.count })개")
+                                        .foregroundStyle(Theme.dim)
+                                }
+                            }
+                            .font(.title3.weight(.bold))
+                            .padding(.horizontal, 6)
+
+                            WeekStrip(subscriptions: active) { day in
+                                withAnimation { proxy.scrollTo(day, anchor: .top) }
                             }
                         }
-                        .font(.title3.weight(.semibold))
-                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 4, trailing: 20))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-
-                        WeekStrip(subscriptions: active) { day in
-                            withAnimation { proxy.scrollTo(day, anchor: .top) }
-                        }
+                        .padding(12)
+                        .background(Theme.glow, in: .rect(cornerRadius: 24))
                         .cardRow()
 
                         if today == 0 {
@@ -64,6 +67,8 @@ struct SubscriptionListView: View {
                 }
             }
             .navigationTitle(Date.now.formatted(.dateTime.month().day().weekday(.wide)))
+            // 스크롤하면 위쪽 바가 바탕과 같은 색이 되게 해 따로 떠 보이지 않게 한다
+            .toolbarBackground(Theme.canvas, for: .navigationBar)
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(AppBackground())
