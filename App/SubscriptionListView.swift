@@ -20,23 +20,30 @@ struct SubscriptionListView: View {
     var body: some View {
         NavigationStack {
             List {
-                let active = subscriptions.filter { $0.status != .cancelled }
+                // 결제 경로마다 마감이 달라 갱신일이 아니라 마감일 순으로 정렬한다
+                let active = subscriptions.filter { $0.status != .cancelled }.sorted { $0.deadline < $1.deadline }
+                let soon = active.filter { Subscription.daysLeft(until: $0.deadline) <= 7 }
+                let later = active.filter { Subscription.daysLeft(until: $0.deadline) > 7 }
                 let cancelled = subscriptions.filter { $0.status == .cancelled }
-                if !active.isEmpty {
-                    Section("진행 중") {
-                        ForEach(active) { row($0) }
-                    }
+
+                if let next = active.first(where: { Subscription.daysLeft(until: $0.deadline) >= 0 }) {
+                    Button { editing = Draft(next) } label: { NextDeadlineCard(subscription: next) }
+                        .buttonStyle(.plain)
+                        .cardRow()
                 }
-                if !cancelled.isEmpty {
-                    Section("해지함") {
-                        ForEach(cancelled) { row($0) }
-                    }
-                }
+                section("곧 마감", soon)
+                section("예정", later)
+                section("해지함", cancelled)
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(Color(.systemGroupedBackground))
             .overlay {
                 if subscriptions.isEmpty {
-                    ContentUnavailableView("등록된 구독이 없어요", systemImage: "calendar.badge.clock",
-                                           description: Text("설정 › 구독 화면을 캡처해 공유하거나 직접 입력하세요."))
+                    EmptyStateView(importScreenshot: { showingPhotoPicker = true },
+                                   showBackTap: { showingBackTapGuide = true },
+                                   enterManually: { editing = Draft() })
+                        .background(Color(.systemGroupedBackground))
                 }
             }
             .navigationTitle("Trial Alarm")
@@ -88,22 +95,21 @@ struct SubscriptionListView: View {
         }
     }
 
-    private func row(_ s: Subscription) -> some View {
-        Button { editing = Draft(s) } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(s.serviceName).font(.headline)
-                    let date = s.date.formatted(date: .abbreviated, time: .omitted)
-                    Group {
-                        if s.kind == .trial { Text("체험 종료 \(date)") } else { Text("갱신 \(date)") }
-                    }
-                    .font(.subheadline).foregroundStyle(.secondary)
-                }
-                Spacer()
-                DaysLeft(deadline: s.deadline)
+    @ViewBuilder
+    private func section(_ title: LocalizedStringKey, _ items: [Subscription]) -> some View {
+        if !items.isEmpty {
+            Section {
+                ForEach(items) { row($0) }
+            } header: {
+                Text(title).font(.headline).foregroundStyle(.primary).textCase(nil)
             }
         }
-        .foregroundStyle(.primary)
+    }
+
+    private func row(_ s: Subscription) -> some View {
+        Button { editing = Draft(s) } label: { SubscriptionCard(s) }
+        .buttonStyle(.plain)
+        .cardRow()
         .swipeActions {
             Button("삭제", role: .destructive) { update { modelContext.delete(s) } }
             if s.status != .cancelled {
@@ -132,29 +138,6 @@ struct SubscriptionListView: View {
 private struct ImportedDrafts: Identifiable {
     let id = UUID()
     let drafts: [Draft]
-}
-
-private struct DaysLeft: View {
-    let deadline: Date
-
-    var body: some View {
-        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: deadline).day ?? 0
-        Group {
-            if days < 0 {
-                Text("마감 지남").foregroundStyle(.secondary)
-            } else {
-                Group {
-                    if days == 0 {
-                        Text("오늘까지").accessibilityLabel(Text("오늘까지 해지"))
-                    } else {
-                        Text("D-\(days)").accessibilityLabel(Text("해지 마감까지 \(days)일"))
-                    }
-                }
-                .foregroundStyle(days <= 3 ? .red : .primary)
-            }
-        }
-        .font(.subheadline.monospacedDigit().weight(.semibold))
-    }
 }
 
 private struct PresetPicker: View {

@@ -2,9 +2,28 @@
   "sourceLanguage" : "ko",
   "strings" : {
     "${applicationName}에 스크린샷 등록" : {
+      "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Register a screenshot in ${applicationName}" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}でスクリーンショットを登録" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Register a screenshot in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName}でスクリーンショットを登録"
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "${applicationName}에 스크린샷 등록"
+            ]
+          }
+        }
       }
     }
   },

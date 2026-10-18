@@ -8,6 +8,7 @@
 - `App/`: iOS 앱 (SwiftUI, iOS 17+)
 - `fixtures/`: 해석기 테스트 자료 ([fixtures/README.md](fixtures/README.md))
 - `tools/ocr-dump.swift`: 스크린샷 → OCR JSON
+- `tools/make-icon.swift`: 앱 아이콘 생성, `tools/make-shortcut.py`: 뒷면 탭 단축어 생성
 
 ## 개발
 
@@ -18,3 +19,5 @@ open TrialAlarm.xcodeproj
 
 cd TrialKit && swift test      # 해석기 테스트
 ```
+
+디버그 빌드를 `-seedSamples` 인자로 실행하면 샘플 구독이 채워진다(화면 확인·스토어 스크린샷용).

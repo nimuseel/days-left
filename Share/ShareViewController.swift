@@ -21,6 +21,7 @@ final class ShareViewController: UIViewController {
             self?.extensionContext?.completeRequest(returningItems: nil)
         }
         .modelContainer(SharedStore.container)
+        .fontDesign(.rounded)
 
         let host = UIHostingController(rootView: root)
         addChild(host)

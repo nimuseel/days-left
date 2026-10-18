@@ -12,6 +12,13 @@ struct SubscriptionEditView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // 입력하는 대로 목록에 보일 카드를 미리 보여 준다
+                SubscriptionCard(name: draft.serviceName, kind: draft.kind,
+                                 cycle: draft.kind == .renewal ? draft.cycle : nil, store: draft.store,
+                                 date: draft.date, price: draft.priceText.isEmpty ? nil : draft.priceText)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+
                 Section {
                     TextField("서비스 이름", text: $draft.serviceName)
                     Picker("종류", selection: $draft.kind) {
