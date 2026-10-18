@@ -1,6 +1,7 @@
 import AppIntents
 import SwiftData
 import TrialKit
+import UserNotifications
 
 /// 단축어용: "스크린샷 찍기" 결과를 받아 앱을 열지 않고 등록한다. 뒷면 탭에 연결해 쓴다.
 struct RegisterScreenshotIntent: AppIntent {
@@ -42,7 +43,11 @@ struct RegisterScreenshotIntent: AppIntent {
             let deadline = Subscription.deadline(for: d.date, store: d.store).formatted(.dateTime.month().day())
             return String(localized: "\(d.serviceName): \(deadline)까지 해지하세요")
         }
-        return .result(dialog: "\(summary.joined(separator: "\n"))")
+        // 단축어는 권한 창을 띄울 수 없으므로, 알림이 꺼져 있으면 앱에서 켜도록 알린다
+        let status = await Reminders.authorizationStatus()
+        let allowed = status == .authorized || status == .provisional || status == .ephemeral
+        let warning = allowed ? "" : "\n" + String(localized: "알림이 꺼져 있어요. 앱을 열어 알림을 켜 주세요.")
+        return .result(dialog: "\(summary.joined(separator: "\n"))\(warning)")
     }
 }
 

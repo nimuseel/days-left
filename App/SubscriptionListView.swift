@@ -1,6 +1,7 @@
 import SwiftData
 import SwiftUI
 import TrialKit
+import UserNotifications
 
 struct SubscriptionListView: View {
     /// 빈 화면의 등록 버튼이 해당 탭으로 이동한다
@@ -12,7 +13,11 @@ struct SubscriptionListView: View {
     @Query(sort: \Subscription.date) private var subscriptions: [Subscription]
 
     @State private var editing: Draft?
-    @State private var showingBackTapGuide = false
+    @State private var showingSettings = false
+    @State private var notificationStatus: UNAuthorizationStatus?
+    @State private var pendingDelete: Subscription?
+    /// 해지 페이지에서 돌아왔을 때 "해지하셨나요?"를 물을 구독
+    @State private var cancelCheck: Subscription?
 
     var body: some View {
         NavigationStack {
@@ -24,6 +29,14 @@ struct SubscriptionListView: View {
                     let cancelled = subscriptions.filter { $0.status == .cancelled }
 
                     if !subscriptions.isEmpty {
+                        // 알림이 꺼져 있으면 알려 주지 않는 한 사용자는 알림이 올 거라 믿는다
+                        if notificationStatus == .denied {
+                            NotificationsOffBanner {
+                                openURL(URL(string: UIApplication.openSettingsURLString)!)
+                            }
+                            .cardRow()
+                        }
+
                         // 색은 고정 배경이 아니라 함께 스크롤되는 "오늘" 패널에 둔다
                         VStack(alignment: .leading, spacing: Metrics.stack) {
                             Group {
@@ -70,24 +83,35 @@ struct SubscriptionListView: View {
             .background(AppBackground())
             .overlay {
                 if subscriptions.isEmpty {
-                    EmptyStateView(importScreenshot: { goTo(.screenshot) },
-                                   showBackTap: { showingBackTapGuide = true },
-                                   enterManually: { goTo(.manual) })
+                    EmptyStateView(importScreenshot: { goTo(.screenshot) }, enterManually: { goTo(.manual) })
                         .background(AppBackground())
                 }
             }
             .toolbar {
                 wordmark
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    // 앱별 언어는 iOS 설정 › 앱 › 언어에서 바꾼다. 앱 안에서 바꾸면 알림·단축어·공유 확장과 언어가 섞인다.
-                    Button("언어", systemImage: "globe") {
-                        openURL(URL(string: UIApplication.openSettingsURLString)!)
-                    }
-                    Button("뒷면 탭으로 등록하는 방법", systemImage: "questionmark.circle") { showingBackTapGuide = true }
+                // 뒷면 탭 안내는 스크린샷 탭과 설정에만 둔다(여기저기 있으면 오히려 산만하다)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("설정", systemImage: "gearshape") { showingSettings = true }
                 }
             }
             .sheet(item: $editing) { SubscriptionEditView(draft: $0) }
-            .sheet(isPresented: $showingBackTapGuide) { BackTapGuideView() }
+            .sheet(isPresented: $showingSettings) { SettingsView() }
+            .confirmationDialog(Text("'\(pendingDelete?.serviceName ?? "")'을(를) 삭제할까요?"),
+                                isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+                                titleVisibility: .visible, presenting: pendingDelete) { s in
+                Button("삭제", role: .destructive) { update { modelContext.delete(s) } }
+            } message: { _ in
+                Text("알림도 함께 사라져요.")
+            }
+            .alert(Text("'\(cancelCheck?.serviceName ?? "")' 해지하셨나요?"),
+                   isPresented: Binding(get: { cancelCheck != nil }, set: { if !$0 { cancelCheck = nil } }),
+                   presenting: cancelCheck) { s in
+                Button("해지 완료로 표시") { update { s.status = .cancelled } }
+                Button("아직이요", role: .cancel) {}
+            } message: { _ in
+                Text("해지 완료로 표시하면 더 이상 알림을 보내지 않아요.")
+            }
+            .task { await refresh() }
             #if DEBUG
             // 화면 확인·스토어 스크린샷용: `-editFirst` 인자로 실행하면 첫 구독의 편집 화면을 연다
             .task {
@@ -98,7 +122,7 @@ struct SubscriptionListView: View {
                 guard phase == .active else { return }
                 // 공유 확장이 같은 저장소에 쓴 내용을 다시 읽고 알림을 맞춘다
                 modelContext.rollback()
-                Task { await Reminders.reschedule(modelContext) }
+                Task { await refresh() }
             }
         }
     }
@@ -122,11 +146,47 @@ struct SubscriptionListView: View {
             .listRowBackground(Color.clear)
     }
 
+    /// 앱을 열거나 돌아올 때: 알림 권한 확인(뒷면 탭·공유 창으로 먼저 등록하면 권한을 물을 기회가 없었다),
+    /// 해지 페이지에서 돌아왔는지 확인, 알림 다시 걸기(마감 지난 갱신 이월 포함)
+    private func refresh() async {
+        var status = await Reminders.authorizationStatus()
+        var shouldAsk = status == .notDetermined && !subscriptions.isEmpty
+        #if DEBUG
+        // 샘플 데이터로 화면·스토어 스크린샷을 찍을 때는 권한 창이 화면을 가리지 않게 한다
+        if CommandLine.arguments.contains("-seedSamples") { shouldAsk = false }
+        #endif
+        if shouldAsk {
+            await Reminders.requestAuthorization()
+            status = await Reminders.authorizationStatus()
+        }
+        notificationStatus = status
+        if let id = Reminders.takePendingCancelCheck(),
+           let s = subscriptions.first(where: { $0.uuid == id }), s.status != .cancelled {
+            cancelCheck = s
+        }
+        await Reminders.reschedule(modelContext)
+    }
+
     private func row(_ s: Subscription) -> some View {
-        TimelineRow(subscription: s, edit: { editing = Draft(s) }, cancel: { openURL(Reminders.cancelURL(for: s)) })
+        TimelineRow(subscription: s,
+                    edit: { editing = Draft(s) },
+                    cancel: { openURL(Reminders.cancelLink(for: s)) },
+                    resolveTrial: { cancelled in
+                        if cancelled {
+                            update { s.status = .cancelled }
+                        } else {
+                            // 유료로 전환됐으면 정기 갱신으로 바꾸고, 주기·금액을 확인하도록 편집 화면을 연다
+                            update {
+                                s.kind = .renewal
+                                s.cycle = .monthly
+                            }
+                            editing = Draft(s)
+                        }
+                    })
         .cardRow()
         .swipeActions {
-            Button("삭제", role: .destructive) { update { modelContext.delete(s) } }
+            // 실수로 지우지 않도록 확인을 거친다
+            Button("삭제", role: .destructive) { pendingDelete = s }
             if s.status != .cancelled {
                 Button("해지 완료") { update { s.status = .cancelled } }.tint(.green)
             }
@@ -134,7 +194,7 @@ struct SubscriptionListView: View {
     }
 
     private func update(_ change: () -> Void) {
-        change()
+        withAnimation { change() }
         try? modelContext.save()
         Task { await Reminders.reschedule(modelContext) }
     }
@@ -156,5 +216,29 @@ private struct AppWordmark: View {
         .fixedSize()
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// 알림 권한이 꺼져 있을 때 오늘 탭 맨 위에 보여 준다
+private struct NotificationsOffBanner: View {
+    let openSettings: () -> Void
+
+    var body: some View {
+        HStack(spacing: Metrics.stack) {
+            Image(systemName: "bell.slash.fill")
+                .font(.title3)
+                .foregroundStyle(Theme.urgent)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("알림이 꺼져 있어요").font(.headline)
+                Text("마감 전에 알려 드리려면 알림을 켜 주세요.").font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            Button("설정 열기", action: openSettings)
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+        }
+        .padding(Metrics.cardPadding)
+        .cardStyle()
     }
 }

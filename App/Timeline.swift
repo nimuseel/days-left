@@ -78,29 +78,49 @@ struct WeekStrip: View {
     }
 }
 
-/// 타임라인의 구독 한 줄. 오늘 마감이면 바로 해지하러 갈 수 있는 버튼을 붙인다.
-/// 버튼 안에 버튼을 넣으면 List에서 안쪽 버튼이 눌리지 않으므로, 편집 버튼과 해지 버튼을 나란히 둔다.
+/// 타임라인의 구독 한 줄. 3일 이내 마감이면 해지하러 갈 수 있는 버튼을, 끝난 체험이면 결과를 묻는 버튼을 붙인다.
+/// 버튼 안에 버튼을 넣으면 List에서 안쪽 버튼이 눌리지 않으므로, 편집 버튼과 다른 버튼을 나란히 둔다.
 struct TimelineRow: View {
     let subscription: Subscription
     let edit: () -> Void
     let cancel: () -> Void
+    /// 끝난 체험의 결과: true면 해지함, false면 유료로 계속 씀
+    let resolveTrial: (_ cancelled: Bool) -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let s = subscription
         let days = Subscription.daysLeft(until: s.deadline)
         let cancelled = s.status == .cancelled
+        // 체험이 끝났으면(유료 전환일이 지났으면) 해지 링크 대신 결과를 묻는다
+        let trialEnded = s.kind == .trial && !cancelled
+            && Calendar.current.startOfDay(for: s.date) < Calendar.current.startOfDay(for: .now)
         VStack(alignment: .leading, spacing: Metrics.stack) {
             Button(action: edit) { summary(s, days: days, cancelled: cancelled) }
                 .buttonStyle(.plain)
 
-            if !cancelled && days == 0 {
+            if trialEnded {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("체험이 끝났어요. 어떻게 됐나요?").font(.subheadline.weight(.semibold))
+                    HStack {
+                        Button("해지했어요") { resolveTrial(true) }
+                            .buttonStyle(.bordered)
+                        Button("유료로 쓰는 중") { resolveTrial(false) }
+                            .buttonStyle(.bordered)
+                    }
+                    .controlSize(.small)
+                }
+            } else if !cancelled && days <= 3 {
+                // 오늘이 마지막 날이면 강조, 1~3일 남았으면 보조 버튼
                 Button(action: cancel) {
                     Label("해지하러 가기", systemImage: "arrow.up.forward.app")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Theme.urgentAction)
+                .tint(days <= 0 ? Theme.urgentAction : Theme.urgentAction.opacity(0.25))
+                .foregroundStyle(days <= 0 ? Color.white : Theme.urgent)
             }
         }
         .padding(Metrics.cardPadding)
@@ -108,20 +128,31 @@ struct TimelineRow: View {
     }
 
     private func summary(_ s: Subscription, days: Int, cancelled: Bool) -> some View {
-            HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(cancelled ? Color.secondary.opacity(0.4) : Theme.urgencyFill(days))
-                    .frame(width: 4)
-                    .accessibilityHidden(true)
+        // 접근성 글자 크기에서는 가로로 놓으면 이름·금액이 좁아지므로 세로로 쌓는다
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.stack))
+                           : AnyLayout(HStackLayout(spacing: Metrics.stack))
+        return HStack(spacing: Metrics.stack) {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(cancelled ? Color.secondary.opacity(0.4) : Theme.urgencyFill(days))
+                .frame(width: 4)
+                .accessibilityHidden(true)
+            layout {
                 ServiceMonogram(name: s.serviceName)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: s.serviceName).font(.headline).lineLimit(2)
+                    Text(verbatim: s.serviceName).font(.headline).lineLimit(large ? nil : 2)
                     (kindText(s) + Text(verbatim: " · ") + Text(s.store == .appStore ? "App Store" : "웹·카드"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    if s.status == .kept {
+                        // 알림에서 "유지할게요"를 눌러 알림을 끈 구독
+                        Label("알림 끔", systemImage: "bell.slash")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.dim)
+                    }
                 }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 2) {
+                if !large { Spacer(minLength: 8) }
+                VStack(alignment: large ? .leading : .trailing, spacing: 2) {
                     if let price = s.priceText {
                         Text(verbatim: price).font(.subheadline.weight(.semibold)).monospacedDigit()
                     }
@@ -131,9 +162,10 @@ struct TimelineRow: View {
                     }
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .contentShape(.rect)
-            .accessibilityElement(children: .combine)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
     }
 
     private func kindText(_ s: Subscription) -> Text {

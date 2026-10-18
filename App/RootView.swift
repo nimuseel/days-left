@@ -34,6 +34,19 @@ struct RootView: View {
                 .tabItem { Label("직접 입력", systemImage: "square.and.pencil") }
                 .tag(AppTab.manual)
         }
+        .modifier(MinimizeTabBarOnScroll())
+    }
+}
+
+/// iOS 26: 아래로 스크롤하면 탭 바를 작은 캡슐로 접고, 위로 올리면 다시 펼친다.
+/// 탭 바 높이·글자 크기는 시스템이 정해 앱에서 줄일 수 없어서, 내용을 볼 때 덜 가리게 하는 공식 방법을 쓴다.
+private struct MinimizeTabBarOnScroll: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            content
+        }
     }
 }
 

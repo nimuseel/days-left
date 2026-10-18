@@ -29,7 +29,7 @@ private var seoul: Calendar {
 @Test func reminderOffsetsByKind() {
     #expect(Subscription.reminderOffsets(kind: .trial, cycle: nil) == [3, 0])
     #expect(Subscription.reminderOffsets(kind: .renewal, cycle: .yearly) == [14, 3, 0])
-    #expect(Subscription.reminderOffsets(kind: .renewal, cycle: .monthly) == [])
+    #expect(Subscription.reminderOffsets(kind: .renewal, cycle: .monthly) == [0])
 }
 
 @Test func remindersFireAtNineOnOffsetDays() {
@@ -40,6 +40,23 @@ private var seoul: Calendar {
         seoul.date(from: DateComponents(year: 2026, month: 11, day: 12, hour: 9))!,
         seoul.date(from: DateComponents(year: 2026, month: 11, day: 15, hour: 9))!,
     ])
+}
+
+@Test func reminderTimeIsConfigurable() {
+    let deadline = seoul.date(from: DateComponents(year: 2026, month: 11, day: 15))!
+    let dates = Subscription.reminderDates(deadline: deadline, offsets: [0], hour: 20, minute: 30, calendar: seoul)
+    #expect(dates.first?.date == seoul.date(from: DateComponents(year: 2026, month: 11, day: 15, hour: 20, minute: 30))!)
+}
+
+@Test func renewalsRollOverToNextCycle() {
+    let day = { (y: Int, m: Int, d: Int) in seoul.date(from: DateComponents(year: y, month: m, day: d))! }
+    let now = day(2026, 3, 10)
+    // 마감이 아직 안 지났으면 그대로
+    #expect(Subscription.rolledOver(date: day(2026, 3, 20), cycle: .monthly, store: .web, now: now, calendar: seoul) == day(2026, 3, 20))
+    // 1/31 월간 → 2/28 → 3/31: 짧은 달을 지나도 원래 날짜(31일)로 돌아온다
+    #expect(Subscription.rolledOver(date: day(2026, 1, 31), cycle: .monthly, store: .web, now: now, calendar: seoul) == day(2026, 3, 31))
+    // 연간은 해 단위로
+    #expect(Subscription.rolledOver(date: day(2025, 3, 1), cycle: .yearly, store: .appStore, now: now, calendar: seoul) == day(2027, 3, 1))
 }
 
 @Test func presetsFollowRegion() {

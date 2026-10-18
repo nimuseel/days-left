@@ -25,7 +25,8 @@ struct TrialAlarmApp: App {
          Subscription(serviceName: "Duolingo", kind: .trial, date: day(3), priceText: "$12.99", store: .appStore),
          Subscription(serviceName: "Adobe Creative Cloud", kind: .renewal, cycle: .yearly, date: day(4), priceText: "$263.88", store: .web),
          Subscription(serviceName: "ChatGPT Plus", kind: .trial, date: day(6), priceText: "$20.00", store: .web),
-         Subscription(serviceName: "Netflix", kind: .renewal, cycle: .monthly, date: day(19), priceText: "$15.49", store: .web),
+         Subscription(serviceName: "Netflix", kind: .renewal, cycle: .monthly, date: day(19), priceText: "$15.49", store: .web, status: .kept),
+         Subscription(serviceName: "Notion AI", kind: .trial, date: day(-2), priceText: "$10.00", store: .web),
          Subscription(serviceName: "YouTube Premium", kind: .renewal, cycle: .yearly, date: day(41), priceText: "$139.99", store: .appStore),
          Subscription(serviceName: "Canva", kind: .trial, date: day(12), store: .web, status: .cancelled)]
             .forEach(context.insert)
@@ -74,7 +75,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         guard let s = try? context.fetch(FetchDescriptor<Subscription>(predicate: #Predicate { $0.uuid == id })).first else { return }
         switch action {
         case Reminders.cancelAction:
-            await UIApplication.shared.open(Reminders.cancelURL(for: s))
+            await UIApplication.shared.open(Reminders.cancelLink(for: s))
         case Reminders.keepAction:
             s.status = .kept
             try? context.save()

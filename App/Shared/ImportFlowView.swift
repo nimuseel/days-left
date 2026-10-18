@@ -1,28 +1,34 @@
+import SwiftData
 import SwiftUI
 
-/// 가져온 초안이 하나면 바로 편집, 여러 개면 먼저 고르게 한다.
+/// 가져온 초안이 하나면 바로 편집하고, 여러 개(Apple 구독 목록 화면 등)면 골라서 한 번에 등록한다.
 struct ImportFlowView: View {
     let drafts: [Draft]
     var onDone: () -> Void = {}
     var onSaved: () -> Void = {}
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @State private var selected: Draft?
+    @State private var editing: Draft?
+    @State private var picked: Set<UUID>
+
+    init(drafts: [Draft], onDone: @escaping () -> Void = {}, onSaved: @escaping () -> Void = {}) {
+        self.drafts = drafts
+        self.onDone = onDone
+        self.onSaved = onSaved
+        _picked = State(initialValue: Set(drafts.map(\.id)))
+    }
 
     var body: some View {
-        if let draft = selected ?? (drafts.count == 1 ? drafts.first : nil) {
+        if let draft = editing ?? (drafts.count == 1 ? drafts.first : nil) {
             SubscriptionEditView(draft: draft, onDone: onDone, onSaved: onSaved)
         } else {
             NavigationStack {
-                List(drafts) { draft in
-                    Button { selected = draft } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(draft.serviceName).font(.headline)
-                            Text(draft.date.formatted(date: .abbreviated, time: .omitted))
-                                .font(.subheadline).foregroundStyle(.secondary)
-                        }
+                List {
+                    Section {
+                        ForEach(drafts) { draft in row(draft) }
+                    } footer: {
+                        Text("체크한 구독을 한 번에 등록해요. 날짜나 금액을 고치려면 '편집'을 누르세요.")
                     }
-                    .foregroundStyle(.primary)
-                    .listRowBackground(Theme.card)
                 }
                 .scrollContentBackground(.hidden)
                 .background(AppBackground())
@@ -35,8 +41,51 @@ struct ImportFlowView: View {
                             onDone()
                         }
                     }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("\(picked.count)개 등록") { Task { await saveAll() } }
+                            .disabled(picked.isEmpty)
+                    }
                 }
             }
         }
+    }
+
+    private func row(_ draft: Draft) -> some View {
+        let isPicked = picked.contains(draft.id)
+        return HStack(spacing: Metrics.stack) {
+            Button {
+                if isPicked { picked.remove(draft.id) } else { picked.insert(draft.id) }
+            } label: {
+                HStack(spacing: Metrics.stack) {
+                    Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(isPicked ? Color.accentColor : Color.secondary)
+                    ServiceMonogram(name: draft.serviceName)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: draft.serviceName).font(.headline)
+                        Text(draft.date.formatted(date: .abbreviated, time: .omitted))
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isPicked ? .isSelected : [])
+
+            Button("편집") { editing = draft }
+                .buttonStyle(.borderless)
+        }
+        .listRowBackground(Theme.card)
+    }
+
+    private func saveAll() async {
+        drafts.filter { picked.contains($0.id) }.forEach { $0.save(in: modelContext) }
+        try? modelContext.save()
+        await Reminders.requestAuthorization()
+        await Reminders.reschedule(modelContext)
+        onSaved()
+        dismiss()
+        onDone()
     }
 }

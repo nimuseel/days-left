@@ -216,10 +216,9 @@ struct IconBadge: View {
     }
 }
 
-/// 구독이 하나도 없을 때. 등록 방법 세 가지를 바로 고를 수 있게 한다.
+/// 구독이 하나도 없을 때. 처음 쓰는 사람이 바로 고를 등록 방법 두 가지만 보여 준다.
 struct EmptyStateView: View {
     let importScreenshot: () -> Void
-    let showBackTap: () -> Void
     let enterManually: () -> Void
     var body: some View {
         ScrollView {
@@ -235,12 +234,10 @@ struct EmptyStateView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Theme.prominent)
-                    Button(action: showBackTap) {
-                        Label("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap").frame(maxWidth: .infinity)
+                    Button(action: enterManually) {
+                        Label("직접 입력", systemImage: "square.and.pencil").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    Button("직접 입력", action: enterManually)
-                        .buttonStyle(.borderless)
                 }
                 .controlSize(.large)
                 .padding(.top, Metrics.stack)

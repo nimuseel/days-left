@@ -46,21 +46,35 @@ public final class Subscription {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: deadline).day ?? 0
     }
 
-    /// 알림을 보낼 날의 마감까지 남은 일수. 체험은 3일 전·당일, 연간 갱신은 14일 전·3일 전·당일.
-    /// ponytail: 월간 갱신은 계획대로 기본 끔. 설정 화면이 생기면 켤 수 있게 한다.
+    /// 알림을 보낼 날의 마감까지 남은 일수. 체험은 3일 전·당일, 연간 갱신은 14일 전·3일 전·당일, 월간 갱신은 당일.
+    /// 월간을 기본 끔으로 뒀더니 알림이 하나도 없다는 사실을 사용자가 알 수 없어서(사용성 검토) 당일 알림을 준다.
     public static func reminderOffsets(kind: Kind, cycle: Cycle?) -> [Int] {
         switch (kind, cycle) {
         case (.trial, _): [3, 0]
         case (.renewal, .yearly): [14, 3, 0]
-        case (.renewal, _): []
+        case (.renewal, _): [0]
         }
     }
 
-    /// 마감 n일 전 오전 9시
-    public static func reminderDates(deadline: Date, offsets: [Int], calendar: Calendar = .current) -> [(daysLeft: Int, date: Date)] {
+    /// 마감 n일 전, 지정한 시각(기본 오전 9시)
+    public static func reminderDates(deadline: Date, offsets: [Int], hour: Int = 9, minute: Int = 0,
+                                     calendar: Calendar = .current) -> [(daysLeft: Int, date: Date)] {
         offsets.map { days in
             let day = calendar.date(byAdding: .day, value: -days, to: deadline)!
-            return (days, calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day)!)
+            return (days, calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day)!)
         }
+    }
+
+    /// 해지 마감이 지난 갱신을 다음 주기로 넘긴 갱신일. 마감이 오늘 이후가 될 때까지 넘긴다.
+    /// 31일처럼 짧은 달을 지나면 날짜가 줄어드는 문제를 피하려고, 매번 원래 갱신일에서 n주기 뒤를 계산한다.
+    public static func rolledOver(date: Date, cycle: Cycle, store: Store, now: Date = .now,
+                                  calendar: Calendar = .current) -> Date {
+        var n = 0
+        var next = date
+        while daysLeft(until: deadline(for: next, store: store, calendar: calendar), now: now, calendar: calendar) < 0 {
+            n += 1
+            next = calendar.date(byAdding: cycle == .monthly ? .month : .year, value: n, to: date)!
+        }
+        return next
     }
 }
