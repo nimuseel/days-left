@@ -6,6 +6,7 @@ import TrialKit
 struct SubscriptionListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @Query(sort: \Subscription.date) private var subscriptions: [Subscription]
 
     @State private var editing: Draft?
@@ -40,15 +41,23 @@ struct SubscriptionListView: View {
             }
             .navigationTitle("Trial Alarm")
             .toolbar {
-                Menu {
-                    // 메뉴 안의 PhotosPicker는 메뉴가 닫히면서 함께 사라져 열리지 않는다. 버튼으로 띄운다.
-                    Button("스크린샷에서 가져오기", systemImage: "text.viewfinder") { showingPhotoPicker = true }
-                    Button("서비스 목록에서 고르기", systemImage: "list.bullet") { showingPresets = true }
-                    Button("직접 입력", systemImage: "square.and.pencil") { editing = Draft() }
-                    Divider()
-                    Button("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap") { showingBackTapGuide = true }
-                } label: {
-                    Label("추가", systemImage: "plus")
+                // 앱별 언어는 iOS 설정 › Trial Alarm › 언어에서 바꾼다. 앱 안에서 바꾸면 알림·단축어·공유 확장과 언어가 섞인다.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("언어", systemImage: "globe") {
+                        openURL(URL(string: UIApplication.openSettingsURLString)!)
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        // 메뉴 안의 PhotosPicker는 메뉴가 닫히면서 함께 사라져 열리지 않는다. 버튼으로 띄운다.
+                        Button("스크린샷에서 가져오기", systemImage: "text.viewfinder") { showingPhotoPicker = true }
+                        Button("서비스 목록에서 고르기", systemImage: "list.bullet") { showingPresets = true }
+                        Button("직접 입력", systemImage: "square.and.pencil") { editing = Draft() }
+                        Divider()
+                        Button("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap") { showingBackTapGuide = true }
+                    } label: {
+                        Label("추가", systemImage: "plus")
+                    }
                 }
             }
             .photosPicker(isPresented: $showingPhotoPicker, selection: $photo, matching: .images)
