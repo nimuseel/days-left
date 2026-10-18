@@ -2,45 +2,12 @@ import SwiftData
 import SwiftUI
 import TrialKit
 
-/// 저장 전 편집 중인 값. 스크린샷·프리셋·직접 입력이 모두 이 형태로 편집 화면에 들어온다.
-struct Draft: Identifiable {
-    let id = UUID()
-    var serviceName = ""
-    var kind: Subscription.Kind = .trial
-    var cycle: Subscription.Cycle = .monthly
-    var date = Calendar.current.date(byAdding: .day, value: 7, to: .now)!
-    var priceText = ""
-    var store: Subscription.Store = .web
-    var dateCandidates: [Date] = []
-    var priceCandidates: [String] = []
-    var existing: Subscription?
-
-    init() {}
-
-    init(_ subscription: Subscription) {
-        serviceName = subscription.serviceName
-        kind = subscription.kind
-        cycle = subscription.cycle ?? .monthly
-        date = subscription.date
-        priceText = subscription.priceText ?? ""
-        store = subscription.store
-        existing = subscription
-    }
-
-    init?(_ detected: DetectedSubscription) {
-        guard detected.kind != .expired, let date = Calendar.current.date(from: detected.date) else { return nil }
-        serviceName = detected.service
-        kind = detected.kind == .trial ? .trial : .renewal
-        self.date = date
-        priceText = detected.price ?? ""
-        store = .appStore
-    }
-}
-
 struct SubscriptionEditView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State var draft: Draft
+    /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때 따로 알린다
+    var onDone: () -> Void = {}
 
     var body: some View {
         NavigationStack {
@@ -72,7 +39,7 @@ struct SubscriptionEditView: View {
                         }
                     }
                 } footer: {
-                    Text("해지 마감: \(Subscription.deadline(for: draft.date).formatted(date: .long, time: .omitted)). Apple은 종료 24시간 전까지 해지하라고 안내해요.")
+                    Text("\(Subscription.deadline(for: draft.date).formatted(date: .long, time: .omitted))까지 해지하세요. Apple은 종료 24시간 전까지 해지하라고 안내하는데, 화면에는 시각이 나오지 않아 하루 여유를 뒀어요.")
                 }
 
                 Section("금액") {
@@ -85,16 +52,18 @@ struct SubscriptionEditView: View {
             .navigationTitle(draft.existing == nil ? "구독 추가" : "구독 편집")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("취소") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소") { finish() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장", action: save)
+                    Button("저장") { Task { await save() } }
                         .disabled(draft.serviceName.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
         }
     }
 
-    private func save() {
+    private func save() async {
         let name = draft.serviceName.trimmingCharacters(in: .whitespaces)
         let price = draft.priceText.isEmpty ? nil : draft.priceText
         let cycle = draft.kind == .renewal ? draft.cycle : nil
@@ -109,7 +78,15 @@ struct SubscriptionEditView: View {
             modelContext.insert(Subscription(serviceName: name, kind: draft.kind, cycle: cycle,
                                              date: draft.date, priceText: price, store: draft.store))
         }
+        try? modelContext.save()
+        await Reminders.requestAuthorization()
+        await Reminders.reschedule(modelContext)
+        finish()
+    }
+
+    private func finish() {
         dismiss()
+        onDone()
     }
 }
 

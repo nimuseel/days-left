@@ -8,6 +8,8 @@ public final class Subscription {
     public enum Store: String, Codable, CaseIterable, Sendable { case appStore, web }
     public enum Status: String, Codable, CaseIterable, Sendable { case active, cancelled, kept }
 
+    /// 알림 식별자에 쓰는 고정 ID
+    public var uuid = UUID()
     public var serviceName: String
     public var kind: Kind
     public var cycle: Cycle?
@@ -29,10 +31,30 @@ public final class Subscription {
         self.status = status
     }
 
-    /// 해지 마감. Apple은 종료 24시간 전까지 해지하라고 안내하고, 화면에는 날짜만 나오므로 그날 0시 기준으로 하루 앞당긴다.
+    /// 안전하게 해지할 수 있는 마지막 날(그날 0시).
     public var deadline: Date { Self.deadline(for: date) }
 
+    /// Apple은 종료 24시간 전까지 해지하라고 안내하는데, 화면에는 가입 시각 없이 날짜만 나온다.
+    /// 가입 시각이 0시였다면 종료 전날 0시가 실제 마감이므로, 그 전날 하루가 끝까지 안전한 마지막 날이다.
     public static func deadline(for date: Date, calendar: Calendar = .current) -> Date {
-        calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: date))!
+        calendar.date(byAdding: .day, value: -2, to: calendar.startOfDay(for: date))!
+    }
+
+    /// 알림을 보낼 날의 마감까지 남은 일수. 체험은 3일 전·당일, 연간 갱신은 14일 전·3일 전·당일.
+    /// ponytail: 월간 갱신은 계획대로 기본 끔. 설정 화면이 생기면 켤 수 있게 한다.
+    public static func reminderOffsets(kind: Kind, cycle: Cycle?) -> [Int] {
+        switch (kind, cycle) {
+        case (.trial, _): [3, 0]
+        case (.renewal, .yearly): [14, 3, 0]
+        case (.renewal, _): []
+        }
+    }
+
+    /// 마감 n일 전 오전 9시
+    public static func reminderDates(deadline: Date, offsets: [Int], calendar: Calendar = .current) -> [(daysLeft: Int, date: Date)] {
+        offsets.map { days in
+            let day = calendar.date(byAdding: .day, value: -days, to: deadline)!
+            return (days, calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day)!)
+        }
     }
 }

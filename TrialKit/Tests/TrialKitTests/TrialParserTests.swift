@@ -62,6 +62,19 @@ func notDates(_ text: String) {
     #expect(TrialParser.date(in: text, now: .now) == nil)
 }
 
+@Test func sharedTextKeepsLineOrder() {
+    // 공유 시트로 받은 Apple 구독 화면 텍스트도 이미지와 같은 규칙으로 읽힌다
+    let text = "Apple Arcade\nApple Arcade（月間）\n1か月無料\n更新：2019年10月19日\n¥600"
+    let detected = TrialParser.parseAppleSubscriptions(OCRLine.lines(fromText: text))
+    #expect(detected == [DetectedSubscription(service: "Apple Arcade", kind: .trial,
+                                              date: DateComponents(year: 2019, month: 10, day: 19), price: "¥600")])
+
+    let mail = "Your free trial of Canva Pro ends on Nov 17, 2026.\n\nYou'll be charged $14.99/month."
+    let c = TrialParser.candidates(OCRLine.lines(fromText: mail))
+    #expect(c.dates == [DateComponents(year: 2026, month: 11, day: 17)])
+    #expect(c.prices == ["$14.99"])
+}
+
 @Test func candidatesFromWebReceipt() {
     let lines = ["Your Adobe free trial", "Trial ends: Nov 17, 2026", "Then US$22.99/mo", "월 14,900원"]
         .enumerated().map { OCRLine(text: $1, y: 1 - Double($0) * 0.1) }
