@@ -119,6 +119,22 @@
         }
       }
     },
+    "'%@' 추가" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add '%@'"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を追加"
+          }
+        }
+      }
+    },
     "'이중 탭'에서 '%@' 단축어를 골라요." : {
       "localizations" : {
         "en" : {
@@ -195,23 +211,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "あと%lld日"
-          }
-        }
-      }
-    },
-    "Trial Alarm" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trial Alarm"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trial Alarm"
           }
         }
       }
@@ -612,6 +611,22 @@
         }
       }
     },
+    "사진에서 고르기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose from Photos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真から選ぶ"
+          }
+        }
+      }
+    },
     "삭제" : {
       "localizations" : {
         "en" : {
@@ -628,34 +643,18 @@
         }
       }
     },
-    "서비스 고르기" : {
+    "서비스" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a Service"
+            "value" : "Services"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サービスを選択"
-          }
-        }
-      }
-    },
-    "서비스 목록에서 고르기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose from Services"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サービス一覧から選ぶ"
+            "value" : "サービス"
           }
         }
       }
@@ -676,6 +675,22 @@
         }
       }
     },
+    "서비스 이름 검색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search services"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービス名を検索"
+          }
+        }
+      }
+    },
     "서비스에 따라 미리 해지하면 체험이 바로 끝날 수 있어요." : {
       "localizations" : {
         "en" : {
@@ -688,6 +703,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サービスによっては、早めに解約するとトライアルがすぐに終了する場合があります。"
+          }
+        }
+      }
+    },
+    "설정 › 내 이름 › 구독을 열어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings › your name › Subscriptions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 › ユーザ名 › サブスクリプション を開きます"
           }
         }
       }
@@ -784,6 +815,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スクリーンショットからサブスクを登録"
+          }
+        }
+      }
+    },
+    "아래 버튼으로 그 스크린샷을 골라요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose that screenshot with the button below"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下のボタンでそのスクリーンショットを選びます"
           }
         }
       }
@@ -992,6 +1039,22 @@
         }
       }
     },
+    "웹 결제 화면이나 결제 메일을 캡처해도 날짜와 금액을 찾아 드려요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshots of web checkout pages or billing emails work too. We'll find the date and price."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web決済画面や請求メールのスクリーンショットでも、日付と金額を見つけます。"
+          }
+        }
+      }
+    },
     "웹·카드" : {
       "localizations" : {
         "en" : {
@@ -1132,6 +1195,22 @@
         }
       }
     },
+    "읽는 중…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取り中…"
+          }
+        }
+      }
+    },
     "저장" : {
       "localizations" : {
         "en" : {
@@ -1212,22 +1291,6 @@
         }
       }
     },
-    "추가" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "追加"
-          }
-        }
-      }
-    },
     "취소" : {
       "localizations" : {
         "en" : {
@@ -1304,6 +1367,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解約済み"
+          }
+        }
+      }
+    },
+    "확인할 구독 화면을 캡처해요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a screenshot of the subscription"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認したいサブスクの画面をスクリーンショットします"
           }
         }
       }

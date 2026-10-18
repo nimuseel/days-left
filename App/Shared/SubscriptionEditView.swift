@@ -6,8 +6,12 @@ struct SubscriptionEditView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State var draft: Draft
-    /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때 따로 알린다
+    /// 직접 입력 탭처럼 시트가 아닌 곳에 넣으면 취소 버튼을 숨긴다
+    var isEmbedded = false
+    /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때(저장·취소 모두) 따로 알린다
     var onDone: () -> Void = {}
+    /// 저장했을 때만 알린다(저장 후 오늘 탭으로 이동)
+    var onSaved: () -> Void = {}
 
     var body: some View {
         NavigationStack {
@@ -66,11 +70,14 @@ struct SubscriptionEditView: View {
             }
             .scrollContentBackground(.hidden)
             .background(AppBackground())
-            .navigationTitle(draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))
+            .navigationTitle(isEmbedded ? LocalizedStringKey("직접 입력")
+                             : draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("취소") { finish() }
+                if !isEmbedded {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("취소") { finish() }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장") { Task { await save() } }
@@ -85,6 +92,7 @@ struct SubscriptionEditView: View {
         try? modelContext.save()
         await Reminders.requestAuthorization()
         await Reminders.reschedule(modelContext)
+        onSaved()
         finish()
     }
 

@@ -20,4 +20,4 @@ open TrialAlarm.xcodeproj
 cd TrialKit && swift test      # 해석기 테스트
 ```
 
-디버그 빌드를 `-seedSamples` 인자로 실행하면 샘플 구독이 채워지고, `-editFirst`를 더하면 첫 구독의 편집 화면이 열린다(화면 확인·스토어 스크린샷용).
+디버그 빌드를 `-seedSamples` 인자로 실행하면 샘플 구독이 채워지고, `-editFirst`를 더하면 첫 구독의 편집 화면이, `-tab screenshot|services|manual`을 주면 해당 탭이 열린다(화면 확인·스토어 스크린샷용).

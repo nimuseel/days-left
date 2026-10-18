@@ -1,21 +1,18 @@
-import PhotosUI
 import SwiftData
 import SwiftUI
 import TrialKit
 
 struct SubscriptionListView: View {
+    /// 빈 화면의 등록 버튼이 해당 탭으로 이동한다
+    let goTo: (AppTab) -> Void
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Query(sort: \Subscription.date) private var subscriptions: [Subscription]
 
     @State private var editing: Draft?
-    @State private var imported: ImportedDrafts?
-    @State private var showingPresets = false
     @State private var showingBackTapGuide = false
-    @State private var showingPhotoPicker = false
-    @State private var photo: PhotosPickerItem?
-    @State private var importFailed = false
 
     var body: some View {
         NavigationStack {
@@ -74,9 +71,9 @@ struct SubscriptionListView: View {
             .background(AppBackground())
             .overlay {
                 if subscriptions.isEmpty {
-                    EmptyStateView(importScreenshot: { showingPhotoPicker = true },
+                    EmptyStateView(importScreenshot: { goTo(.screenshot) },
                                    showBackTap: { showingBackTapGuide = true },
-                                   enterManually: { editing = Draft() })
+                                   enterManually: { goTo(.manual) })
                         .background(AppBackground())
                 }
             }
@@ -87,38 +84,13 @@ struct SubscriptionListView: View {
                         openURL(URL(string: UIApplication.openSettingsURLString)!)
                     }
                 }
+                // 등록 기능은 하단 탭으로 옮기고, 여기에는 뒷면 탭 안내만 둔다
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        // 메뉴 안의 PhotosPicker는 메뉴가 닫히면서 함께 사라져 열리지 않는다. 버튼으로 띄운다.
-                        Button("스크린샷에서 가져오기", systemImage: "text.viewfinder") { showingPhotoPicker = true }
-                        Button("서비스 목록에서 고르기", systemImage: "list.bullet") { showingPresets = true }
-                        Button("직접 입력", systemImage: "square.and.pencil") { editing = Draft() }
-                        Divider()
-                        Button("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap") { showingBackTapGuide = true }
-                    } label: {
-                        Label("추가", systemImage: "plus")
-                    }
+                    Button("뒷면 탭으로 등록하는 방법", systemImage: "questionmark.circle") { showingBackTapGuide = true }
                 }
             }
-            .photosPicker(isPresented: $showingPhotoPicker, selection: $photo, matching: .images)
             .sheet(item: $editing) { SubscriptionEditView(draft: $0) }
-            .sheet(item: $imported) { ImportFlowView(drafts: $0.drafts) }
             .sheet(isPresented: $showingBackTapGuide) { BackTapGuideView() }
-            .sheet(isPresented: $showingPresets) {
-                PresetPicker { name in
-                    var draft = Draft()
-                    draft.serviceName = name
-                    editing = draft
-                }
-            }
-            .alert("이미지를 읽지 못했어요", isPresented: $importFailed) {} message: {
-                Text("다른 스크린샷을 고르거나 직접 입력해 주세요.")
-            }
-            .onChange(of: photo) { _, item in
-                guard let item else { return }
-                photo = nil
-                Task { await importScreenshot(item) }
-            }
             #if DEBUG
             // 화면 확인·스토어 스크린샷용: `-editFirst` 인자로 실행하면 첫 구독의 편집 화면을 연다
             .task {
@@ -157,42 +129,5 @@ struct SubscriptionListView: View {
         change()
         try? modelContext.save()
         Task { await Reminders.reschedule(modelContext) }
-    }
-
-    private func importScreenshot(_ item: PhotosPickerItem) async {
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else { throw TextRecognizer.Failure.unreadableImage }
-            let lines = try await Task.detached { try TextRecognizer.recognize(imageData: data) }.value
-            imported = ImportedDrafts(drafts: await Draft.imported(from: lines))
-        } catch {
-            importFailed = true
-        }
-    }
-}
-
-private struct ImportedDrafts: Identifiable {
-    let id = UUID()
-    let drafts: [Draft]
-}
-
-private struct PresetPicker: View {
-    @Environment(\.dismiss) private var dismiss
-    let select: (String) -> Void
-
-    var body: some View {
-        NavigationStack {
-            List(Presets.services(), id: \.self) { name in
-                Button(name) {
-                    dismiss()
-                    select(name)
-                }
-                .foregroundStyle(.primary)
-            }
-            .navigationTitle("서비스 고르기")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("취소") { dismiss() } }
-            }
-        }
     }
 }

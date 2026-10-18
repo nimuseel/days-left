@@ -35,7 +35,7 @@ struct TrialAlarmApp: App {
 
     var body: some Scene {
         WindowGroup {
-            SubscriptionListView()
+            RootView()
                 .fontDesign(.rounded)
         }
         .modelContainer(SharedStore.container)
