@@ -58,6 +58,10 @@ struct SettingsView: View {
 
                 Section {
                     Button("뒷면 탭으로 등록하는 방법", systemImage: "hand.tap") { showingBackTapGuide = true }
+                } footer: {
+                    // 실제 서비스 앱 아이콘을 쓰므로 상표 고지(App Store 가이드라인 5.2)
+                    Text("서비스 이름과 아이콘은 각 소유자의 상표이며, 이 앱은 해당 서비스와 관련이 없어요.")
+                        .padding(.top, 24)
                 }
                 .listRowBackground(Theme.card)
             }

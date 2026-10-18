@@ -1,6 +1,6 @@
 import Foundation
 
-/// 서비스 분야. 로고 대신 분야별 기호(SF Symbols)와 색으로 서비스를 구별한다(상표·저작권·개인정보 문제를 피하려고 로고는 쓰지 않는다).
+/// 서비스 분야. 앱 아이콘이 없는 서비스는 분야별 기호(SF Symbols)와 색으로 구별한다.
 public enum ServiceCategory: String, CaseIterable, Codable, Sendable {
     case video, music, ai, cloud, education, reading, shopping, delivery, productivity, design,
          gaming, fitness, wellness, news, social, security, membership
@@ -81,7 +81,7 @@ public enum Presets {
     ]
 
     static let global: [Entry] = [
-        ("Netflix", .video), ("Disney+", .video), ("Hulu", .video), ("Max", .video), ("Paramount+", .video), ("Peacock", .video),
+        ("Netflix", .video), ("Disney+", .video), ("Hulu", .video), ("HBO Max", .video), ("Paramount+", .video), ("Peacock", .video),
         ("Apple TV+", .video), ("Amazon Prime", .membership), ("YouTube Premium", .video), ("YouTube TV", .video), ("Crunchyroll", .video),
         ("Spotify", .music), ("Apple Music", .music), ("Amazon Music Unlimited", .music), ("Tidal", .music), ("SiriusXM", .music),
         ("Audible", .reading), ("Kindle Unlimited", .reading), ("Scribd", .reading),
@@ -121,6 +121,45 @@ public enum Presets {
         }
         let lower = trimmed.lowercased()
         return keywords.first { pair in pair.words.contains { lower.contains($0) } }?.category
+    }
+
+    /// 프리셋 이름 → 앱에 넣은 실제 앱 아이콘(App/Shared/Logos.xcassets, tools/fetch-logos.py로 받는다).
+    /// 대표 앱이 없는 서비스(iCloud+, Apple One, Microsoft 365, Adobe 등)는 넣지 않고 분야 기호를 쓴다
+    static let logos: [String: String] = [
+        // 한국
+        "쿠팡 와우": "coupang", "배민클럽": "baemin", "요기패스X": "yogiyo", "네이버플러스 멤버십": "naver", "컬리멤버스": "kurly",
+        "유튜브 프리미엄": "youtube", "넷플릭스": "netflix", "티빙": "tving", "웨이브": "wavve", "쿠팡플레이": "coupangplay",
+        "디즈니+": "disneyplus", "왓챠": "watcha", "라프텔": "laftel", "애플 TV+": "appletv",
+        "멜론": "melon", "지니뮤직": "genie", "플로": "flo", "벅스": "bugs", "스포티파이": "spotify", "애플 뮤직": "applemusic",
+        "밀리의 서재": "millie", "리디 셀렉트": "ridi", "윌라": "welaaa", "예스24 북클럽": "yes24",
+        "카카오 이모티콘 플러스": "kakaotalk", "클래스101+": "class101", "듀오링고": "duolingo", "스픽": "speak", "말해보카": "malhaevoca",
+        "노션": "notion", "캔바": "canva", "구글 원": "googleone", "네이버 MYBOX": "mybox", "드롭박스": "dropbox",
+        "X 프리미엄": "x", "링크드인 프리미엄": "linkedin", "디스코드 니트로": "discord", "닌텐도 스위치 온라인": "nso",
+        // 일본
+        "Amazonプライム": "amazon", "楽天プレミアム": "rakuten", "出前館": "demaecan", "U-NEXT": "unext",
+        "ABEMAプレミアム": "abema", "DMM TV": "dmmtv", "dアニメストア": "danime", "Leminoプレミアム": "lemino", "FODプレミアム": "fod",
+        "TELASA": "telasa", "DAZN": "dazn", "LINE MUSIC": "linemusic", "AWA": "awa", "楽天マガジン": "rakutenmagazine",
+        "dマガジン": "dmagazine", "LINEスタンプ プレミアム": "line", "スタディサプリ": "studysapuri",
+        // 여러 지역 공통
+        "Netflix": "netflix", "YouTube Premium": "youtube", "Hulu": "hulu", "Disney+": "disneyplus", "Apple TV+": "appletv",
+        "HBO Max": "hbomax", "Paramount+": "paramount", "Peacock": "peacock", "Amazon Prime": "amazon", "YouTube TV": "youtubetv",
+        "Crunchyroll": "crunchyroll", "Spotify": "spotify", "Apple Music": "applemusic", "Amazon Music Unlimited": "amazonmusic",
+        "Tidal": "tidal", "SiriusXM": "siriusxm", "Audible": "audible", "Kindle Unlimited": "kindle", "Scribd": "scribd",
+        "ChatGPT Plus": "chatgpt", "Claude Pro": "claude", "Gemini Advanced": "gemini", "Copilot Pro": "copilot",
+        "Perplexity Pro": "perplexity", "Notion": "notion", "Evernote": "evernote", "Todoist": "todoist", "Canva": "canva",
+        "Figma": "figma", "Google One": "googleone", "Dropbox": "dropbox", "1Password": "onepassword", "NordVPN": "nordvpn",
+        "ExpressVPN": "expressvpn", "Duolingo": "duolingo", "Babbel": "babbel", "MasterClass": "masterclass",
+        "Coursera Plus": "coursera", "Headspace": "headspace", "Calm": "calm", "Strava": "strava", "Peloton": "peloton",
+        "Fitbit Premium": "fitbit", "The New York Times": "nyt", "The Washington Post": "wapo", "Medium": "medium",
+        "LinkedIn Premium": "linkedin", "X Premium": "x", "Discord Nitro": "discord", "Nintendo Switch Online": "nso",
+        "PlayStation Plus": "playstation", "Xbox Game Pass": "xbox", "Uber One": "uber", "DoorDash DashPass": "doordash",
+        "Instacart+": "instacart", "Walmart+": "walmart",
+    ]
+
+    /// 프리셋 이름과 같으면(대소문자 무시) 그 서비스의 앱 아이콘 에셋 이름
+    public static func logo(for name: String) -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        return logos.first { $0.key.caseInsensitiveCompare(trimmed) == .orderedSame }?.value
     }
 
     static let keywords: [(category: ServiceCategory, words: [String])] = [

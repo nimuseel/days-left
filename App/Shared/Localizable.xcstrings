@@ -563,18 +563,18 @@
         }
       }
     },
-    "기본 아이콘은 서비스 이름으로 분야를 찾아 정해요." : {
+    "기본 아이콘은 서비스 이름으로 정해요. 알려진 서비스는 앱 아이콘을, 그 밖에는 분야 기호를 써요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The default icon is chosen from the service's category based on its name."
+            "value" : "The default icon comes from the service name: the app icon for known services, otherwise a category symbol."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デフォルトのアイコンは、サービス名からカテゴリを判断して決めます。"
+            "value" : "標準のアイコンはサービス名で決まります。よく知られたサービスはアプリのアイコン、それ以外は分野の記号を使います。"
           }
         }
       }
@@ -1163,6 +1163,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サービス名を検索"
+          }
+        }
+      }
+    },
+    "서비스 이름과 아이콘은 각 소유자의 상표이며, 이 앱은 해당 서비스와 관련이 없어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service names and icons are trademarks of their respective owners. This app is not affiliated with those services."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービス名とアイコンは各所有者の商標です。このアプリは各サービスと提携していません。"
           }
         }
       }

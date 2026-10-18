@@ -87,6 +87,18 @@ func categoryForName(_ name: String, _ expected: ServiceCategory) {
     #expect(Presets.category(for: "Zzyzx") == nil)
 }
 
+@Test func presetLogosMatchPresetsAndAssets() throws {
+    let names = Set((Presets.korea + Presets.japan + Presets.global).map(\.name))
+    // 테스트 파일에서 저장소 루트를 찾아 앱 에셋 폴더를 확인한다(이름을 잘못 쓰면 앱에서 빈 아이콘이 나온다)
+    let assets = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../App/Shared/Logos.xcassets")
+    for (name, logo) in Presets.logos {
+        #expect(names.contains(name), "\(name)는 프리셋에 없다")
+        #expect(FileManager.default.fileExists(atPath: assets.appending(path: "\(logo).imageset").path), "\(logo)")
+    }
+    #expect(Presets.logo(for: "netflix ") == "netflix")  // 대소문자·공백 무시
+    #expect(Presets.logo(for: "iCloud+") == nil)        // 대표 앱이 없으면 분야 기호
+}
+
 @Test func iconChoiceRoundTrip() {
     for choice in [ServiceIconChoice.symbol("music.note"), .text("🍿"), .text("A")] {
         #expect(ServiceIconChoice(encoded: choice.encoded) == choice)

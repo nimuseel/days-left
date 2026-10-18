@@ -96,6 +96,7 @@ struct SubscriptionListView: View {
             // 화면 확인·스토어 스크린샷용: `-editFirst` 인자로 실행하면 첫 구독의 편집 화면을 연다
             .task {
                 if CommandLine.arguments.contains("-editFirst"), let first = subscriptions.first { editing = Draft(first) }
+                if CommandLine.arguments.contains("-settings") { showingSettings = true }
             }
             #endif
             .onChange(of: scenePhase) { _, phase in

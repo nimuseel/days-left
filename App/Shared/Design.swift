@@ -72,7 +72,8 @@ enum Theme {
     }
 }
 
-/// 서비스 아이콘. 사용자가 고른 아이콘 → 분야 기호 → 첫 글자 순으로 정한다(서비스 로고는 상표·저작권 때문에 쓰지 않는다)
+/// 서비스 아이콘. 사용자가 고른 아이콘·색 → 프리셋 서비스의 실제 앱 아이콘 → 분야 기호 → 첫 글자 순으로 정한다.
+/// 앱 아이콘은 앱에 넣어 둔 것만 쓰고(인터넷 요청 없음) 변형하지 않는다. 상표 고지는 설정 화면에 있다
 struct ServiceIcon: View {
     let name: String
     var icon: String? = nil
@@ -82,10 +83,25 @@ struct ServiceIcon: View {
 
     var body: some View {
         let side = size * scale
+        if icon == nil, colorIndex == nil, let logo = Presets.logo(for: name) {
+            Image(logo)
+                .resizable()
+                .frame(width: side, height: side)
+                .clipShape(.rect(cornerRadius: side * 0.225, style: .continuous))
+                .overlay {  // 어두운 아이콘이 배경에 묻히지 않게 옅은 테두리
+                    RoundedRectangle(cornerRadius: side * 0.225, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: 0.5)
+                }
+                .accessibilityHidden(true)
+        } else {
+            symbolIcon(side: side)
+        }
+    }
+
+    private func symbolIcon(side: CGFloat) -> some View {
         let category = Presets.category(for: name)
         // hashValue는 실행마다 달라지므로 문자 코드 합으로 정한다(같은 이름은 늘 같은 색)
         let index = colorIndex ?? category?.colorIndex ?? name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
-        Group {
+        return Group {
             switch ServiceIconChoice(encoded: icon) {
             case .symbol(let symbol):
                 Image(systemName: symbol).font(.system(size: side * 0.42, weight: .semibold))

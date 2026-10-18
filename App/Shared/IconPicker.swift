@@ -1,7 +1,7 @@
 import SwiftUI
 import TrialKit
 
-/// 서비스 아이콘 고르기: 기호, 이모지·글자, 색. 아무것도 고르지 않으면 이름으로 정한 분야 기호를 쓴다
+/// 서비스 아이콘 고르기: 기호, 이모지·글자, 색. 아무것도 고르지 않으면 앱 아이콘(프리셋 서비스) 또는 분야 기호를 쓴다
 struct IconPicker: View {
     let name: String
     @Binding var icon: String?
@@ -82,7 +82,7 @@ struct IconPicker: View {
                         text = ""
                     }
                 } footer: {
-                    Text("기본 아이콘은 서비스 이름으로 분야를 찾아 정해요.")
+                    Text("기본 아이콘은 서비스 이름으로 정해요. 알려진 서비스는 앱 아이콘을, 그 밖에는 분야 기호를 써요.")
                 }
                 .listRowBackground(Theme.card)
             }
