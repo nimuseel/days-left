@@ -3,31 +3,48 @@ import TrialKit
 
 /// 화면 공통 디자인 요소. 색은 Colors.xcassets(밝은·어두운 모드, 대비 4.5:1 이상)에 있다.
 enum Theme {
-    /// 주요 색은 인디고(AccentColor 4F46E5 / A5A0FF). 긴급 빨강·임박 주황과 겹치지 않아 빨강이 "정말 급한 것"에만 쓰인다.
-    /// 바탕은 레퍼런스(Structured, Toss, Things)처럼 거의 무채색(F6F6FB / 0F0F15), 색은 "오늘" 패널(Glow)과 강조 요소에만 쓴다.
-    /// 바탕·카드·패널 위 긴급 글자와 흐린 글자는 모두 4.5:1 이상. 패널 위 임박 주황(4.43:1)은 점(그래픽, 기준 3:1)에만 쓴다
-    static let canvas = Color("Canvas")
-    static let card = Color("Card")
-    /// "오늘" 패널 바탕(ECEBFE / 1F1C3D)
+    /// 팔레트 https://colorhunt.co/palette/fcf8e8d4e2d4ecb390df7861 (크림·세이지·피치·테라코타) 기준.
+    /// 팔레트 색은 밝아서 글자로 쓰면 대비가 부족하다(테라코타 2.8:1, 피치 1.7:1).
+    /// 그래서 원래 색은 면·막대·점에, 같은 계열을 진하게 만든 색은 글자와 흰 글씨 버튼에 쓴다. 글자는 모두 4.5:1 이상.
+    static let canvas = Color("Canvas")      // FCF8E8 크림 / 16140F
+    static let card = Color("Card")          // FFFFFF / 23201A
+    /// "오늘" 패널 바탕: D4E2D4 세이지 / 25302A
     static let glow = Color("Glow")
-    /// 패널 위 흐린 글자. 기본 글자색 60%면 밝은 5.5:1, 어두운 6.4:1
+    /// 패널 위 흐린 글자. 기본 글자색 60%면 밝은 5.2:1, 어두운 6.0:1
     static let dim = Color.primary.opacity(0.6)
-    static let urgent = Color("Urgent")
-    static let soon = Color("Soon")
-    /// 흰 글씨 대비 6.3:1 이상
-    static let hero = LinearGradient(colors: [rgb(0x4F46E5), rgb(0x3B30C4)], startPoint: .topLeading, endPoint: .bottomTrailing)
-    /// 흰 글씨를 올리는 강조 버튼 배경. 어두운 모드의 AccentColor(밝은 인디고)는 흰 글씨 대비가 낮아 두 모드 모두 이 색을 쓴다(6.3:1)
-    static let prominent = rgb(0x4F46E5)
-    /// 첫 글자 아이콘 색. 모두 흰 글씨 대비 4.5:1 이상
-    static let monogram = [0xC4361B, 0xB25000, 0x2E7D32, 0x1565C0, 0x6A1B9A, 0x00838F, 0xAD1457, 0x4E5BA6].map(rgb)
 
-    /// 남은 날에 따른 강조 색. 색만으로 구분하지 않도록 D-n 글자와 "곧 마감" 칩을 함께 보여 준다.
+    /// 다가오는 마감(3일 이내). 글자 A9402B / F2957F, 면·점·막대는 팔레트 테라코타 DF7861
+    static let urgent = Color("Urgent")
+    static let urgentFill = Color("UrgentFill")
+    /// 일주일 이내 마감. 글자 80531F / F0C29E, 면·점·막대는 팔레트 피치 ECB390
+    static let soon = Color("Soon")
+    static let soonFill = Color("SoonFill")
+
+    /// 주요 색(진한 세이지). 오늘 표시·주요 버튼, 흰 글씨 7.0:1
+    static let prominent = rgb(0x3A6247)
+    static let hero = LinearGradient(colors: [rgb(0x3A6247), rgb(0x2E4F39)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    /// 오늘 마감의 "해지하러 가기" 버튼. 다가오는 마감 계열(진한 테라코타), 흰 글씨 6.1:1
+    static let urgentAction = rgb(0xA9402B)
+    /// 첫 글자 아이콘 색. 팔레트에 어울리는 흙빛 계열, 모두 흰 글씨 대비 5.8:1 이상
+    static let monogram = [0xA9402B, 0x3A6247, 0x80531F, 0x2F5D73, 0x6B4E7A, 0x5B6B2F, 0x8C3B57, 0x3F4F75].map(rgb)
+
+    /// 남은 날에 따른 글자 색. 색만으로 구분하지 않도록 D-n 글자와 "곧 마감" 칩을 함께 보여 준다.
     static func urgency(_ days: Int) -> Color {
         switch days {
         case ..<0: .secondary
         case ...3: urgent
         case ...7: soon
         default: .primary
+        }
+    }
+
+    /// 남은 날에 따른 면·점·막대 색
+    static func urgencyFill(_ days: Int) -> Color {
+        switch days {
+        case ..<0: .secondary.opacity(0.4)
+        case ...3: urgentFill
+        case ...7: soonFill
+        default: .accentColor
         }
     }
 

@@ -53,7 +53,7 @@ struct WeekStrip: View {
                         }
                     }
                     .frame(height: 6)
-                    .foregroundStyle(offset == 0 ? Color.white : Theme.urgency(offset))
+                    .foregroundStyle(offset == 0 ? Color.white : Theme.urgencyFill(offset))
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .padding(.vertical, 10)
@@ -100,7 +100,7 @@ struct TimelineRow: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Theme.prominent)
+                .tint(Theme.urgentAction)
             }
         }
         .padding(14)
@@ -110,7 +110,7 @@ struct TimelineRow: View {
     private func summary(_ s: Subscription, days: Int, cancelled: Bool) -> some View {
             HStack(spacing: 12) {
                 RoundedRectangle(cornerRadius: 2)
-                    .fill(cancelled ? Color.secondary.opacity(0.4) : days > 7 ? Color.accentColor : Theme.urgency(days))
+                    .fill(cancelled ? Color.secondary.opacity(0.4) : Theme.urgencyFill(days))
                     .frame(width: 4)
                     .accessibilityHidden(true)
                 ServiceMonogram(name: s.serviceName)
