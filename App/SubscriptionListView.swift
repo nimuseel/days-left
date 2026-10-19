@@ -22,6 +22,7 @@ struct SubscriptionListView: View {
     @State private var showingSettings = false
     @State private var notificationStatus: UNAuthorizationStatus?
     @State private var pendingDelete: Subscription?
+    @State private var anchors = AnchorFrames()
     /// 해지 페이지에서 돌아왔을 때 "해지하셨나요?"를 물을 구독
     @State private var cancelCheck: Subscription?
 
@@ -55,6 +56,17 @@ struct SubscriptionListView: View {
                         case .list: listView(active: active, cancelled: cancelled)
                         }
                     }
+                }
+                // 확인 창은 지우려는 항목 자리에서 띄운다. 화면 전체에 붙이면 iOS 26에서 엉뚱한 곳에 뜨고,
+                // 항목에 붙이면 밀기 버튼이 닫히며 항목이 다시 그려질 때 함께 닫힌다
+                .confirmationDialog(Text("'\(pendingDelete?.serviceName ?? "")'을(를) 삭제할까요?"),
+                                    isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+                                    anchor: pendingDelete.flatMap { anchors.frames[$0.uuid] }) {
+                    if let s = pendingDelete {
+                        Button("삭제", role: .destructive) { update { modelContext.delete(s) } }
+                    }
+                } message: {
+                    Text("알림도 함께 사라져요.")
                 }
             }
             // 큰 제목 대신 왼쪽 위 워드마크(Toss·Structured처럼 내용이 머리 역할을 하게 한다)
@@ -264,15 +276,8 @@ struct SubscriptionListView: View {
                     },
                     alwaysShowsCountdown: alwaysShowsCountdown,
                     showsActions: showsActions)
+        .recordAnchor(s.uuid, in: anchors)
         .cardRow()
-        // 확인 창은 지우려는 그 항목에 붙인다(화면 전체에 붙이면 iOS 26에서 엉뚱한 위치에 뜬다)
-        .confirmationDialog(Text("'\(s.serviceName)'을(를) 삭제할까요?"),
-                            isPresented: Binding(get: { pendingDelete?.uuid == s.uuid }, set: { if !$0 { pendingDelete = nil } }),
-                            titleVisibility: .visible) {
-            Button("삭제", role: .destructive) { update { modelContext.delete(s) } }
-        } message: {
-            Text("알림도 함께 사라져요.")
-        }
         .swipeActions {
             // 실수로 지우지 않도록 확인을 거친다
             Button("삭제", role: .destructive) { pendingDelete = s }
