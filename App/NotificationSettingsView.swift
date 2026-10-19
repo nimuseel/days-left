@@ -14,10 +14,10 @@ struct NotificationSettingsView: View {
     @State private var offsets: [String: [Int]]
 
     /// 종류마다 고를 수 있는 시점. 월간은 다음 결제까지 한 달이라 일주일 전까지만 둔다
-    private static let kinds: [(title: LocalizedStringKey, kind: Subscription.Kind, cycle: Subscription.Cycle?, choices: [Int])] = [
-        ("무료 체험", .trial, nil, [7, 3, 1, 0]),
-        ("월간 갱신", .renewal, .monthly, [7, 3, 1, 0]),
-        ("연간 갱신", .renewal, .yearly, [30, 14, 7, 3, 1, 0]),
+    private static let kinds: [(title: LocalizedStringKey, icon: String, kind: Subscription.Kind, cycle: Subscription.Cycle?, choices: [Int])] = [
+        ("무료 체험", "gift", .trial, nil, [7, 3, 1, 0]),
+        ("월간 갱신", "arrow.clockwise", .renewal, .monthly, [7, 3, 1, 0]),
+        ("연간 갱신", "calendar", .renewal, .yearly, [30, 14, 7, 3, 1, 0]),
     ]
 
     init() {
@@ -67,10 +67,19 @@ struct NotificationSettingsView: View {
             ForEach(Self.kinds.indices, id: \.self) { i in
                 let item = Self.kinds[i]
                 let key = Reminders.offsetsKey(kind: item.kind, cycle: item.cycle)
-                Section(item.title) {
+                Section {
                     ForEach(item.choices, id: \.self) { days in
                         choice(days, key: key)
                     }
+                } header: {
+                    // 기본 머리글(작은 회색 대문자)은 잘 안 보여 본문 굵기로 키운다
+                    Label(item.title, systemImage: item.icon)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                        .textCase(nil)
+                        .accessibilityAddTraits(.isHeader)
+                } footer: {
+                    if offsets[key, default: []].count == 1 { Text("하나는 남겨 둬야 해요.") }
                 }
                 .disabled(!enabled)
                 .listRowBackground(Theme.card)
@@ -99,16 +108,27 @@ struct NotificationSettingsView: View {
             Reminders.defaults.set(offsets[key], forKey: key)
             Task { await Reminders.reschedule(modelContext) }
         } label: {
-            HStack {
-                days == 0 ? Text("마감일") : Text("마감 \(days)일 전")
-                Spacer()
-                if isOn { Image(systemName: "checkmark").foregroundStyle(Theme.prominent) }
-            }
-            .foregroundStyle(.primary)
-            .contentShape(.rect)
+            OffsetRow(days: days, isOn: isOn)
         }
         // 하나는 남겨 둔다(알림이 하나도 없다는 걸 사용자가 알기 어렵다)
         .disabled(isOn && selected.count == 1)
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// 알림 시점 한 줄. 글자색을 고정하면 비활성화돼도 눌리는 것처럼 보여서, 비활성화되면 흐리게 그린다
+private struct OffsetRow: View {
+    let days: Int
+    let isOn: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        HStack {
+            days == 0 ? Text("마감일") : Text("마감 \(days)일 전")
+            Spacer()
+            if isOn { Image(systemName: "checkmark").foregroundStyle(isEnabled ? Theme.prominent : Color.secondary) }
+        }
+        .foregroundStyle(isEnabled ? .primary : .secondary)
+        .contentShape(.rect)
     }
 }

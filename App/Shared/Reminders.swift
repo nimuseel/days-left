@@ -77,6 +77,17 @@ enum Reminders {
     /// 저장된 구독 전체로 알림을 다시 건다. 앱과 공유 확장이 같은 저장소를 보므로 어디서 불러도 결과가 같다.
     @MainActor
     static func reschedule(_ context: ModelContext) async {
+        // 설정을 연달아 바꾸면 여러 번 겹쳐 불린다. 지우고 다시 거는 중간에 섞이면 옛 알림이 남으므로 차례로 돌린다
+        let previous = running
+        let task = Task { await previous?.value; await scheduleAll(context) }
+        running = task
+        await task.value
+    }
+
+    @MainActor private static var running: Task<Void, Never>?
+
+    @MainActor
+    private static func scheduleAll(_ context: ModelContext) async {
         rollOverRenewals(context)
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
