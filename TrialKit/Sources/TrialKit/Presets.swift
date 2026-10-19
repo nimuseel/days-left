@@ -49,56 +49,56 @@ public enum Presets {
     typealias Entry = (name: String, category: ServiceCategory)
 
     static let korea: [Entry] = [
-        ("쿠팡 와우", .membership), ("배민클럽", .delivery), ("요기패스X", .delivery), ("네이버플러스 멤버십", .membership),
-        ("컬리멤버스", .membership), ("우주패스", .membership),
-        ("유튜브 프리미엄", .video), ("넷플릭스", .video), ("티빙", .video), ("웨이브", .video), ("쿠팡플레이", .video),
-        ("디즈니+", .video), ("왓챠", .video), ("라프텔", .video), ("애플 TV+", .video),
+        ("쿠팡", .membership), ("배달의민족", .delivery), ("요기요", .delivery), ("네이버", .membership),
+        ("컬리", .membership), ("T 우주", .membership),
+        ("유튜브", .video), ("넷플릭스", .video), ("티빙", .video), ("웨이브", .video), ("쿠팡플레이", .video),
+        ("디즈니+", .video), ("왓챠", .video), ("라프텔", .video), ("애플 TV", .video),
         ("멜론", .music), ("지니뮤직", .music), ("플로", .music), ("벅스", .music), ("스포티파이", .music), ("애플 뮤직", .music),
-        ("밀리의 서재", .reading), ("리디 셀렉트", .reading), ("윌라", .reading), ("예스24 북클럽", .reading),
-        ("카카오 이모티콘 플러스", .social),
-        ("클래스101+", .education), ("듀오링고", .education), ("스픽", .education), ("말해보카", .education),
-        ("ChatGPT Plus", .ai), ("Claude Pro", .ai), ("Gemini Advanced", .ai), ("Copilot Pro", .ai), ("Perplexity Pro", .ai),
+        ("밀리의 서재", .reading), ("리디", .reading), ("윌라", .reading), ("예스24", .reading),
+        ("카카오톡", .social),
+        ("클래스101", .education), ("듀오링고", .education), ("스픽", .education), ("말해보카", .education),
+        ("ChatGPT", .ai), ("Claude", .ai), ("Gemini", .ai), ("Copilot", .ai), ("Perplexity", .ai),
         ("노션", .productivity), ("Microsoft 365", .productivity), ("어도비", .design), ("캔바", .design),
-        ("구글 원", .cloud), ("iCloud+", .cloud), ("네이버 MYBOX", .cloud), ("드롭박스", .cloud),
-        ("X 프리미엄", .social), ("링크드인 프리미엄", .social), ("디스코드 니트로", .social),
+        ("구글 원", .cloud), ("iCloud", .cloud), ("네이버 MYBOX", .cloud), ("드롭박스", .cloud),
+        ("X", .social), ("링크드인", .social), ("디스코드", .social),
         ("닌텐도 스위치 온라인", .gaming), ("PlayStation Plus", .gaming), ("Xbox Game Pass", .gaming), ("Apple Arcade", .gaming),
         ("Apple One", .membership), ("NordVPN", .security),
     ]
 
     static let japan: [Entry] = [
-        ("Amazonプライム", .membership), ("楽天プレミアム", .membership), ("Uber One", .delivery), ("出前館", .delivery),
-        ("U-NEXT", .video), ("Netflix", .video), ("YouTube Premium", .video), ("Hulu", .video), ("Disney+", .video),
-        ("ABEMAプレミアム", .video), ("DMM TV", .video), ("dアニメストア", .video), ("Leminoプレミアム", .video),
-        ("FODプレミアム", .video), ("TELASA", .video), ("DAZN", .video), ("Apple TV+", .video),
-        ("Spotify", .music), ("Apple Music", .music), ("LINE MUSIC", .music), ("AWA", .music), ("Amazon Music Unlimited", .music),
+        ("Amazonプライム", .membership), ("楽天市場", .membership), ("Uber", .delivery), ("出前館", .delivery),
+        ("U-NEXT", .video), ("Netflix", .video), ("YouTube", .video), ("Hulu", .video), ("Disney+", .video),
+        ("ABEMA", .video), ("DMM TV", .video), ("dアニメストア", .video), ("Lemino", .video),
+        ("FOD", .video), ("TELASA", .video), ("DAZN", .video), ("Apple TV", .video),
+        ("Spotify", .music), ("Apple Music", .music), ("LINE MUSIC", .music), ("AWA", .music), ("Amazon Music", .music),
         ("Kindle Unlimited", .reading), ("Audible", .reading), ("楽天マガジン", .reading), ("dマガジン", .reading),
-        ("LINEスタンプ プレミアム", .social), ("X Premium", .social),
+        ("LINE", .social), ("X", .social),
         ("スタディサプリ", .education), ("Duolingo", .education),
-        ("ChatGPT Plus", .ai), ("Claude Pro", .ai), ("Gemini Advanced", .ai),
+        ("ChatGPT", .ai), ("Claude", .ai), ("Gemini", .ai),
         ("Notion", .productivity), ("Microsoft 365", .productivity), ("Adobe", .design), ("Canva", .design),
-        ("Google One", .cloud), ("iCloud+", .cloud),
+        ("Google One", .cloud), ("iCloud", .cloud),
         ("Nintendo Switch Online", .gaming), ("PlayStation Plus", .gaming), ("Xbox Game Pass", .gaming), ("Apple Arcade", .gaming),
     ]
 
     static let global: [Entry] = [
         ("Netflix", .video), ("Disney+", .video), ("Hulu", .video), ("HBO Max", .video), ("Paramount+", .video), ("Peacock", .video),
-        ("Apple TV+", .video), ("Amazon Prime", .membership), ("YouTube Premium", .video), ("YouTube TV", .video), ("Crunchyroll", .video),
-        ("Spotify", .music), ("Apple Music", .music), ("Amazon Music Unlimited", .music), ("Tidal", .music), ("SiriusXM", .music),
+        ("Apple TV", .video), ("Amazon Prime", .membership), ("YouTube", .video), ("YouTube TV", .video), ("Crunchyroll", .video),
+        ("Spotify", .music), ("Apple Music", .music), ("Amazon Music", .music), ("Tidal", .music), ("SiriusXM", .music),
         ("Audible", .reading), ("Kindle Unlimited", .reading), ("Scribd", .reading),
-        ("ChatGPT Plus", .ai), ("Claude Pro", .ai), ("Gemini Advanced", .ai), ("Copilot Pro", .ai),
-        ("Perplexity Pro", .ai), ("Midjourney", .ai),
+        ("ChatGPT", .ai), ("Claude", .ai), ("Gemini", .ai), ("Copilot", .ai),
+        ("Perplexity", .ai), ("Midjourney", .ai),
         ("Notion", .productivity), ("Microsoft 365", .productivity), ("Evernote", .productivity), ("Todoist", .productivity),
         ("Adobe Creative Cloud", .design), ("Canva", .design), ("Figma", .design),
-        ("Google One", .cloud), ("iCloud+", .cloud), ("Dropbox", .cloud),
+        ("Google One", .cloud), ("iCloud", .cloud), ("Dropbox", .cloud),
         ("1Password", .security), ("NordVPN", .security), ("ExpressVPN", .security),
-        ("Duolingo", .education), ("Babbel", .education), ("MasterClass", .education), ("Coursera Plus", .education),
+        ("Duolingo", .education), ("Babbel", .education), ("MasterClass", .education), ("Coursera", .education),
         ("Headspace", .wellness), ("Calm", .wellness),
-        ("Strava", .fitness), ("Peloton", .fitness), ("Fitbit Premium", .fitness),
+        ("Strava", .fitness), ("Peloton", .fitness), ("Fitbit", .fitness),
         ("The New York Times", .news), ("The Washington Post", .news), ("Medium", .news),
-        ("LinkedIn Premium", .social), ("X Premium", .social), ("Discord Nitro", .social),
+        ("LinkedIn", .social), ("X", .social), ("Discord", .social),
         ("Xbox Game Pass", .gaming), ("PlayStation Plus", .gaming), ("Nintendo Switch Online", .gaming), ("Apple Arcade", .gaming),
-        ("Apple One", .membership), ("DoorDash DashPass", .delivery), ("Uber One", .delivery),
-        ("Instacart+", .delivery), ("Walmart+", .membership),
+        ("Apple One", .membership), ("DoorDash", .delivery), ("Uber", .delivery),
+        ("Instacart", .delivery), ("Walmart", .membership),
     ]
 
     static func entries(region: String?) -> [Entry] {
@@ -113,13 +113,12 @@ public enum Presets {
         entries(region: region).map(\.name)
     }
 
-    /// 프리셋에 있으면 그 분야, 없으면 이름의 키워드로 추측한다(모르면 nil → 첫 글자 아이콘)
+    /// 프리셋(플랜 이름 포함)에 있으면 그 분야, 없으면 이름의 키워드로 추측한다(모르면 nil → 첫 글자 아이콘)
     public static func category(for name: String) -> ServiceCategory? {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
-        for entry in korea + japan + global where entry.name.caseInsensitiveCompare(trimmed) == .orderedSame {
+        if let preset = presetName(for: name), let entry = (korea + japan + global).first(where: { $0.name == preset }) {
             return entry.category
         }
-        let lower = trimmed.lowercased()
+        let lower = name.trimmingCharacters(in: .whitespaces).lowercased()
         return keywords.first { pair in pair.words.contains { lower.contains($0) } }?.category
     }
 
@@ -127,40 +126,56 @@ public enum Presets {
     /// 대표 앱이 없는 서비스(iCloud+, Apple One, Microsoft 365, Adobe 등)는 넣지 않고 분야 기호를 쓴다
     static let logos: [String: String] = [
         // 한국
-        "쿠팡 와우": "coupang", "배민클럽": "baemin", "요기패스X": "yogiyo", "네이버플러스 멤버십": "naver", "컬리멤버스": "kurly",
-        "유튜브 프리미엄": "youtube", "넷플릭스": "netflix", "티빙": "tving", "웨이브": "wavve", "쿠팡플레이": "coupangplay",
-        "디즈니+": "disneyplus", "왓챠": "watcha", "라프텔": "laftel", "애플 TV+": "appletv",
+        "쿠팡": "coupang", "배달의민족": "baemin", "요기요": "yogiyo", "네이버": "naver", "컬리": "kurly",
+        "유튜브": "youtube", "넷플릭스": "netflix", "티빙": "tving", "웨이브": "wavve", "쿠팡플레이": "coupangplay",
+        "디즈니+": "disneyplus", "왓챠": "watcha", "라프텔": "laftel", "애플 TV": "appletv",
         "멜론": "melon", "지니뮤직": "genie", "플로": "flo", "벅스": "bugs", "스포티파이": "spotify", "애플 뮤직": "applemusic",
-        "밀리의 서재": "millie", "리디 셀렉트": "ridi", "윌라": "welaaa", "예스24 북클럽": "yes24",
-        "카카오 이모티콘 플러스": "kakaotalk", "클래스101+": "class101", "듀오링고": "duolingo", "스픽": "speak", "말해보카": "malhaevoca",
+        "밀리의 서재": "millie", "리디": "ridi", "윌라": "welaaa", "예스24": "yes24",
+        "카카오톡": "kakaotalk", "클래스101": "class101", "듀오링고": "duolingo", "스픽": "speak", "말해보카": "malhaevoca",
         "노션": "notion", "캔바": "canva", "구글 원": "googleone", "네이버 MYBOX": "mybox", "드롭박스": "dropbox",
-        "X 프리미엄": "x", "링크드인 프리미엄": "linkedin", "디스코드 니트로": "discord", "닌텐도 스위치 온라인": "nso",
+        "링크드인": "linkedin", "디스코드": "discord", "닌텐도 스위치 온라인": "nso",
         // 일본
-        "Amazonプライム": "amazon", "楽天プレミアム": "rakuten", "出前館": "demaecan", "U-NEXT": "unext",
-        "ABEMAプレミアム": "abema", "DMM TV": "dmmtv", "dアニメストア": "danime", "Leminoプレミアム": "lemino", "FODプレミアム": "fod",
+        "Amazonプライム": "amazon", "楽天市場": "rakuten", "出前館": "demaecan", "U-NEXT": "unext",
+        "ABEMA": "abema", "DMM TV": "dmmtv", "dアニメストア": "danime", "Lemino": "lemino", "FOD": "fod",
         "TELASA": "telasa", "DAZN": "dazn", "LINE MUSIC": "linemusic", "AWA": "awa", "楽天マガジン": "rakutenmagazine",
-        "dマガジン": "dmagazine", "LINEスタンプ プレミアム": "line", "スタディサプリ": "studysapuri",
+        "dマガジン": "dmagazine", "LINE": "line", "スタディサプリ": "studysapuri",
         // 여러 지역 공통
-        "Netflix": "netflix", "YouTube Premium": "youtube", "Hulu": "hulu", "Disney+": "disneyplus", "Apple TV+": "appletv",
+        "Netflix": "netflix", "YouTube": "youtube", "Hulu": "hulu", "Disney+": "disneyplus", "Apple TV": "appletv",
         "HBO Max": "hbomax", "Paramount+": "paramount", "Peacock": "peacock", "Amazon Prime": "amazon", "YouTube TV": "youtubetv",
-        "Crunchyroll": "crunchyroll", "Spotify": "spotify", "Apple Music": "applemusic", "Amazon Music Unlimited": "amazonmusic",
+        "Crunchyroll": "crunchyroll", "Spotify": "spotify", "Apple Music": "applemusic", "Amazon Music": "amazonmusic",
         "Tidal": "tidal", "SiriusXM": "siriusxm", "Audible": "audible", "Kindle Unlimited": "kindle", "Scribd": "scribd",
-        "ChatGPT Plus": "chatgpt", "Claude Pro": "claude", "Gemini Advanced": "gemini", "Copilot Pro": "copilot",
-        "Perplexity Pro": "perplexity", "Notion": "notion", "Evernote": "evernote", "Todoist": "todoist", "Canva": "canva",
+        "ChatGPT": "chatgpt", "Claude": "claude", "Gemini": "gemini", "Copilot": "copilot",
+        "Perplexity": "perplexity", "Notion": "notion", "Evernote": "evernote", "Todoist": "todoist", "Canva": "canva",
         "Figma": "figma", "Google One": "googleone", "Dropbox": "dropbox", "1Password": "onepassword", "NordVPN": "nordvpn",
         "ExpressVPN": "expressvpn", "Duolingo": "duolingo", "Babbel": "babbel", "MasterClass": "masterclass",
-        "Coursera Plus": "coursera", "Headspace": "headspace", "Calm": "calm", "Strava": "strava", "Peloton": "peloton",
-        "Fitbit Premium": "fitbit", "The New York Times": "nyt", "The Washington Post": "wapo", "Medium": "medium",
-        "LinkedIn Premium": "linkedin", "X Premium": "x", "Discord Nitro": "discord", "Nintendo Switch Online": "nso",
-        "PlayStation Plus": "playstation", "Xbox Game Pass": "xbox", "Uber One": "uber", "DoorDash DashPass": "doordash",
-        "Instacart+": "instacart", "Walmart+": "walmart",
+        "Coursera": "coursera", "Headspace": "headspace", "Calm": "calm", "Strava": "strava", "Peloton": "peloton",
+        "Fitbit": "fitbit", "The New York Times": "nyt", "The Washington Post": "wapo", "Medium": "medium",
+        "LinkedIn": "linkedin", "X": "x", "Discord": "discord", "Nintendo Switch Online": "nso",
+        "PlayStation Plus": "playstation", "Xbox Game Pass": "xbox", "Uber": "uber", "DoorDash": "doordash",
+        "Instacart": "instacart", "Walmart": "walmart",
     ]
 
-    /// 프리셋 이름과 같으면(대소문자 무시) 그 서비스의 앱 아이콘 에셋 이름
+    /// 그 서비스의 앱 아이콘 에셋 이름(프리셋이 아니거나 대표 앱이 없으면 nil)
     public static func logo(for name: String) -> String? {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
-        return logos.first { $0.key.caseInsensitiveCompare(trimmed) == .orderedSame }?.value
+        presetName(for: name).flatMap { logos[$0] }
     }
+
+    /// 프리셋은 서비스 이름만 둔다. 스크린샷·영수증에서 읽은 "ChatGPT Plus", "ABEMAプレミアム"처럼 플랜이 붙은 이름은
+    /// 끝의 플랜 단어를 떼어 가며 프리셋을 찾는다(대소문자 무시). "Disney+"처럼 이름 자체에 붙은 것은 먼저 그대로 찾는다
+    static func presetName(for name: String) -> String? {
+        var candidate = name.trimmingCharacters(in: .whitespaces)
+        while !candidate.isEmpty {
+            if let hit = allNames.first(where: { $0.caseInsensitiveCompare(candidate) == .orderedSame }) { return hit }
+            let lower = candidate.lowercased()
+            guard let word = planWords.first(where: { lower.hasSuffix($0) }) else { return nil }
+            candidate = String(candidate.dropLast(word.count)).trimmingCharacters(in: .whitespaces)
+        }
+        return nil
+    }
+
+    static let allNames = (korea + japan + global).map(\.name)
+    static let planWords = [" plus", " pro", " max", " premium", " advanced", " ultra", " nitro", " unlimited", " lite",
+                            " membership", "+", " 플러스", " 프리미엄", " 멤버십", "プレミアム", "プラス"]
 
     static let keywords: [(category: ServiceCategory, words: [String])] = [
         (.ai, ["gpt", "claude", "gemini", "copilot", "perplexity", "ai ", " ai"]),

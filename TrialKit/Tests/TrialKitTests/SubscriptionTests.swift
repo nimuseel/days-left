@@ -60,7 +60,7 @@ private var seoul: Calendar {
 }
 
 @Test func presetsFollowRegion() {
-    #expect(Presets.services(region: "KR").first == "쿠팡 와우")
+    #expect(Presets.services(region: "KR").first == "쿠팡")
     #expect(Presets.services(region: "JP").first == "Amazonプライム")
     #expect(Presets.services(region: "US") == Presets.global.map(\.name))
     #expect(Presets.services(region: nil) == Presets.global.map(\.name))
@@ -97,6 +97,26 @@ func categoryForName(_ name: String, _ expected: ServiceCategory) {
     }
     #expect(Presets.logo(for: "netflix ") == "netflix")  // 대소문자·공백 무시
     #expect(Presets.logo(for: "iCloud+") == nil)        // 대표 앱이 없으면 분야 기호
+}
+
+/// 프리셋은 서비스 이름만 두고, 읽어 온 이름의 플랜 단어는 떼어서 찾는다
+@Test(arguments: [
+    ("ChatGPT Plus", "ChatGPT"), ("Claude Max", "Claude"), ("Gemini Advanced", "Gemini"), ("YouTube Premium", "YouTube"),
+    ("유튜브 프리미엄", "유튜브"), ("ABEMAプレミアム", "ABEMA"), ("Amazon Music Unlimited", "Amazon Music"), ("Apple TV+", "Apple TV"),
+    ("Disney+", "Disney+"),            // 이름 자체에 붙은 +는 그대로
+    ("Kindle Unlimited", "Kindle Unlimited"), ("PlayStation Plus", "PlayStation Plus"),  // 서비스 이름인 것은 그대로
+])
+func presetNameDropsPlan(_ name: String, _ expected: String) {
+    #expect(Presets.presetName(for: name) == expected)
+}
+
+@Test func presetsHaveNoPlanNames() {
+    let keep: Set = ["Disney+", "디즈니+", "Paramount+", "HBO Max", "Kindle Unlimited", "PlayStation Plus"]
+    for name in Presets.allNames where !keep.contains(name) {
+        #expect(!Presets.planWords.contains { name.lowercased().hasSuffix($0) }, "\(name)")
+    }
+    #expect(Presets.presetName(for: "YouTube Music Premium") == nil)  // YouTube로 잘못 묶지 않는다
+    #expect(Presets.category(for: "YouTube Music Premium") == .music)
 }
 
 @Test func iconChoiceRoundTrip() {

@@ -104,7 +104,7 @@ enum DeviceTestSamples {
     private static var items: [Subscription] {
         let day = { (n: Int) in Calendar.current.date(byAdding: .day, value: n, to: .now)! }
         return [
-            Subscription(serviceName: "쿠팡 와우", kind: .renewal, cycle: .monthly, date: day(1), priceText: "₩7,890", store: .web),
+            Subscription(serviceName: "쿠팡", kind: .renewal, cycle: .monthly, date: day(1), priceText: "₩7,890", store: .web),
             Subscription(serviceName: "티빙", kind: .trial, date: day(3), priceText: "₩13,900", store: .appStore),
             Subscription(serviceName: "넷플릭스", kind: .renewal, cycle: .monthly, date: day(4), priceText: "₩17,000", store: .web),
             Subscription(serviceName: "밀리의 서재", kind: .trial, date: day(8), priceText: "₩9,900", store: .web),

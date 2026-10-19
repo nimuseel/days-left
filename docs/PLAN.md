@@ -28,7 +28,7 @@ App Store 결제와 웹·카드 결제를 모두 다루고, 한국어·영어·�
 ### 현지화
 - UI, 알림 문구, 프리셋 목록, App Store 소개를 ko / en / ja로 만든다.
 - 날짜·통화는 `Locale.current`로 해석한다. OCR 첫 언어는 기기 언어로 둔다(Vision은 한중일 언어를 섞어 읽지 못함).
-- 프리셋은 지역별로 다르게 둔다. 예: ko는 쿠팡 와우·배민클럽·X 프리미엄, en은 Adobe·Duolingo·Canva, ja는 Amazon 프라임·Adobe.
+- 프리셋은 지역별로 다르게 둔다. 예: ko는 쿠팡·배달의민족·X, en은 Adobe·Duolingo·Canva, ja는 Amazon 프라임·Adobe.
 
 ### 나중으로 미룬 것
 Screen Time 사용량 분석, Live Activity, iCloud 동기화, 위젯
