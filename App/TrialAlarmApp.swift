@@ -21,16 +21,44 @@ struct TrialAlarmApp: App {
         let context = SharedStore.container.mainContext
         try? context.delete(model: Subscription.self)
         let day = { (n: Int) in Calendar.current.date(byAdding: .day, value: n, to: .now)! }
-        // 마감: 웹은 갱신일 하루 전, App Store는 이틀 전 → 오늘·내일·이번 주·나중이 고루 보이게 배치
-        [Subscription(serviceName: "Spotify", kind: .trial, date: day(1), priceText: "$11.99", store: .web),
-         Subscription(serviceName: "Duolingo", kind: .trial, date: day(3), priceText: "$12.99", store: .appStore),
-         Subscription(serviceName: "Adobe Creative Cloud", kind: .renewal, cycle: .yearly, date: day(4), priceText: "$263.88", store: .web),
-         Subscription(serviceName: "ChatGPT Plus", kind: .trial, date: day(6), priceText: "$20.00", store: .web),
-         Subscription(serviceName: "Netflix", kind: .renewal, cycle: .monthly, date: day(19), priceText: "$15.49", store: .web, status: .kept),
-         Subscription(serviceName: "Notion AI", kind: .trial, date: day(-2), priceText: "$10.00", store: .web),
-         Subscription(serviceName: "YouTube Premium", kind: .renewal, cycle: .yearly, date: day(41), priceText: "$139.99", store: .appStore),
-         Subscription(serviceName: "Canva", kind: .trial, date: day(12), store: .web, status: .cancelled)]
-            .forEach(context.insert)
+        // 마감: 웹은 갱신일 하루 전, App Store는 이틀 전 → 오늘·내일·이번 주·나중이 고루 보이게 배치.
+        // 스토어 스크린샷이 지역마다 자연스럽도록 그 지역에서 많이 쓰는 서비스·통화로 채운다(-AppleLocale로 고른다)
+        let samples: [(String, Subscription.Kind, Subscription.Cycle?, Int, String?, Subscription.Store, Subscription.Status)] =
+            switch Locale.current.region?.identifier {
+            case "KR": [
+                ("티빙", .trial, nil, 1, "₩13,900", .appStore, .active),
+                ("밀리의 서재", .trial, nil, 3, "₩9,900", .web, .active),
+                ("어도비", .renewal, .yearly, 4, "₩283,800", .web, .active),
+                ("ChatGPT", .trial, nil, 6, "₩29,000", .appStore, .active),
+                ("쿠팡", .renewal, .monthly, 9, "₩7,890", .web, .active),
+                ("넷플릭스", .renewal, .monthly, 19, "₩17,000", .web, .kept),
+                ("Microsoft 365", .renewal, .yearly, 41, "₩119,000", .appStore, .active),
+                ("듀오링고", .trial, nil, 12, nil, .appStore, .cancelled),
+            ]
+            case "JP": [
+                ("U-NEXT", .trial, nil, 1, "¥2,189", .web, .active),
+                ("Kindle Unlimited", .trial, nil, 3, "¥980", .web, .active),
+                ("Adobe", .renewal, .yearly, 4, "¥86,880", .web, .active),
+                ("ChatGPT", .trial, nil, 6, "¥3,000", .appStore, .active),
+                ("Amazonプライム", .renewal, .monthly, 9, "¥600", .web, .active),
+                ("Netflix", .renewal, .monthly, 19, "¥1,590", .web, .kept),
+                ("Microsoft 365", .renewal, .yearly, 41, "¥14,900", .appStore, .active),
+                ("Duolingo", .trial, nil, 12, nil, .appStore, .cancelled),
+            ]
+            default: [
+                ("Spotify", .trial, nil, 1, "$11.99", .web, .active),
+                ("Duolingo", .trial, nil, 3, "$12.99", .appStore, .active),
+                ("Adobe Creative Cloud", .renewal, .yearly, 4, "$263.88", .web, .active),
+                ("ChatGPT Plus", .trial, nil, 6, "$20.00", .web, .active),
+                ("Amazon Prime", .renewal, .monthly, 9, "$14.99", .web, .active),
+                ("Netflix", .renewal, .monthly, 19, "$15.49", .web, .kept),
+                ("YouTube Premium", .renewal, .yearly, 41, "$139.99", .appStore, .active),
+                ("Canva", .trial, nil, 12, nil, .web, .cancelled),
+            ]
+            }
+        samples.forEach { name, kind, cycle, days, price, store, status in
+            context.insert(Subscription(serviceName: name, kind: kind, cycle: cycle, date: day(days), priceText: price, store: store, status: status))
+        }
         try? context.save()
     }
     #endif
