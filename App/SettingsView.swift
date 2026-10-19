@@ -11,13 +11,15 @@ struct SettingsView: View {
     @State private var status: UNAuthorizationStatus?
     @State private var time: Date
     @State private var showingBackTapGuide = false
-    #if DEBUG
-    @State private var replayingOnboarding = false
-    #endif
     @AppStorage(Reminders.enabledKey, store: Reminders.defaults) private var enabled = true
     @State private var showingContactAddress = false
 
     private static let contactEmail = "l08c0739@gmail.com"
+
+    #if DEBUG
+    /// 디버그: 설정을 닫은 뒤 온보딩을 다시 띄운다
+    @State private var replayingOnboarding = false
+    #endif
 
     /// 답변에 필요한 앱·iOS 버전과 언어를 본문에 미리 채운 문의 메일
     private static var contactURL: URL {
