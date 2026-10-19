@@ -8,6 +8,7 @@ struct SubscriptionEditView: View {
     @Environment(\.openURL) private var openURL
     @State var draft: Draft
     @State private var confirmingDelete = false
+    @State private var anchors = AnchorFrames()
     @State private var showingIconPicker = false
     /// 직접 입력 탭처럼 시트가 아닌 곳에 넣으면 취소 버튼을 숨긴다
     var isEmbedded = false
@@ -119,11 +120,21 @@ struct SubscriptionEditView: View {
                             Button("알림 다시 켜기", systemImage: "bell") { change(s) { $0.status = .active } }
                         }
                         Button("삭제", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                            .recordAnchor("delete", in: anchors)
                     } footer: {
                         if s.status == .kept { Text("알림에서 '유지할게요'를 눌러 알림을 끈 구독이에요.") }
                     }
                     .listRowBackground(Theme.card)
                 }
+            }
+            // 확인 창은 삭제 버튼 자리에서 띄운다(버튼에 붙이면 눌림 표시가 풀리며 칸이 다시 그려질 때 함께 닫힌다)
+            .confirmationDialog(Text("'\(draft.serviceName)'을(를) 삭제할까요?"), isPresented: $confirmingDelete,
+                                anchor: anchors.frames["delete"]) {
+                Button("삭제", role: .destructive) {
+                    if let s = draft.existing { change(s) { modelContext.delete($0) } }
+                }
+            } message: {
+                Text("알림도 함께 사라져요.")
             }
             .scrollContentBackground(.hidden)
             .background(AppBackground())
@@ -149,13 +160,6 @@ struct SubscriptionEditView: View {
             // 화면 확인용: `-editFirst -iconPicker`로 아이콘 고르기까지 연다
             .task { if CommandLine.arguments.contains("-iconPicker") { showingIconPicker = true } }
             #endif
-            .confirmationDialog(Text("'\(draft.serviceName)'을(를) 삭제할까요?"), isPresented: $confirmingDelete, titleVisibility: .visible) {
-                Button("삭제", role: .destructive) {
-                    if let s = draft.existing { change(s) { modelContext.delete($0) } }
-                }
-            } message: {
-                Text("알림도 함께 사라져요.")
-            }
         }
     }
 

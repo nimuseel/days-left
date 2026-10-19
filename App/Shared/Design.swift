@@ -355,3 +355,39 @@ extension View {
             .listRowInsets(EdgeInsets(top: 6, leading: Metrics.screenMargin, bottom: 6, trailing: Metrics.screenMargin))
     }
 }
+
+/// 목록·폼 칸 안에 붙인 확인 창은 칸이 다시 그려질 때(밀기 버튼이 닫히거나 눌림 표시가 풀릴 때) 바로 닫힌다.
+/// 그래서 칸의 위치만 기억해 두고, 확인 창은 칸 밖 같은 자리의 빈 뷰에 붙여 그 칸에서 뜨게 한다.
+/// 위치가 바뀔 때마다 화면을 다시 그리지 않도록 관찰하지 않는 저장소에 둔다.
+@MainActor
+final class AnchorFrames {
+    var frames: [AnyHashable: CGRect] = [:]
+}
+
+extension View {
+    /// 이 뷰의 화면 위치를 기록한다
+    func recordAnchor(_ id: AnyHashable, in store: AnchorFrames) -> some View {
+        onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { store.frames[id] = $0 }
+    }
+
+    /// rect(화면 좌표) 자리에서 뜨는 확인 창. 목록·폼 자체에 붙인다
+    func confirmationDialog<A: View, M: View>(_ title: Text, isPresented: Binding<Bool>, anchor rect: CGRect?,
+                                              @ViewBuilder actions: () -> A, @ViewBuilder message: () -> M) -> some View {
+        let actions = actions(), message = message()
+        return overlay {
+            GeometryReader { proxy in
+                // 화면마다 안전 영역·시트 구조가 달라 기준점이 어긋나므로, 덮개 자신의 화면 위치를 빼서 같은 자리에 놓는다.
+                // offset은 그리는 위치만 옮겨 확인 창이 원래 자리를 가리키므로 position으로 실제 위치를 옮긴다
+                let origin = proxy.frame(in: .global).origin
+                let r = rect ?? CGRect(x: origin.x, y: origin.y, width: 1, height: 1)
+                // 확인 창은 크기를 정한 빈 뷰에 먼저 붙인다(position 뒤에 붙이면 영역 전체를 가리킨다)
+                Color.clear
+                    .frame(width: r.width, height: r.height)
+                    .confirmationDialog(title, isPresented: isPresented, titleVisibility: .visible) { actions } message: { message }
+                    .position(x: r.midX - origin.x, y: r.midY - origin.y)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
