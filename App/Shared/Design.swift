@@ -99,8 +99,9 @@ struct ServiceIcon: View {
 
     private func symbolIcon(side: CGFloat) -> some View {
         let category = Presets.category(for: name)
-        // hashValue는 실행마다 달라지므로 문자 코드 합으로 정한다(같은 이름은 늘 같은 색)
-        let index = colorIndex ?? category?.colorIndex ?? name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        // 분야를 모르는 이름은 중립색으로 둔다(이름 글자로 색을 정하면 입력할 때마다 색이 바뀌어 눈이 아프다)
+        let background = colorIndex.map { Theme.monogram[$0 % Theme.monogram.count] }
+            ?? category.map { Theme.monogram[$0.colorIndex] } ?? Color(.systemGray2)
         return Group {
             switch ServiceIconChoice(encoded: icon) {
             case .symbol(let symbol):
@@ -118,7 +119,8 @@ struct ServiceIcon: View {
         }
         .foregroundStyle(.white)
         .frame(width: side, height: side)
-        .background(Theme.monogram[index % Theme.monogram.count], in: .rect(cornerRadius: side * 0.28))
+        .background(background, in: .rect(cornerRadius: side * 0.28))
+        .animation(.easeInOut(duration: 0.25), value: category)
         .accessibilityHidden(true)
     }
 }
