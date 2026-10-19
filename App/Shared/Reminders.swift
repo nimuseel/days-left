@@ -111,7 +111,9 @@ enum Reminders {
         // 마지막 한 자리는 "앱을 열어 주세요" 알림에 남긴다
         let upcoming = candidates.prefix(pendingLimit - 1)
 
-        for item in upcoming {
+        // 구독 객체는 기다리기(await) 전에 모두 읽어 요청으로 만들어 둔다. 기다리는 사이 앱 복귀 시 rollback이나
+        // 삭제로 객체가 저장소에서 떨어지면, 그 뒤에 kind 등을 읽는 순간 SwiftData가 앱을 종료시킨다
+        var requests = upcoming.map { item in
             let s = item.subscription
             let content = UNMutableNotificationContent()
             content.title = s.serviceName
@@ -121,22 +123,24 @@ enum Reminders {
             content.userInfo = ["uuid": s.uuid.uuidString]
             let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
             // 주기마다 남은 일수가 같으므로 날짜로 구별한다
-            let request = UNNotificationRequest(identifier: "\(s.uuid.uuidString)-\(Int(item.date.timeIntervalSince1970))", content: content,
-                                                trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
-            try? await center.add(request)
+            return UNNotificationRequest(identifier: "\(s.uuid.uuidString)-\(Int(item.date.timeIntervalSince1970))", content: content,
+                                         trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
         }
 
         // 걸지 못한 알림이 남았으면, 그 첫 알림 하루 전에 앱을 열어 다시 채우도록 알린다
-        if candidates.count > upcoming.count {
-            let date = Calendar.current.date(byAdding: .day, value: -1, to: candidates[upcoming.count].date)!
-            guard date > .now else { return }
+        if candidates.count > upcoming.count,
+           let date = Calendar.current.date(byAdding: .day, value: -1, to: candidates[upcoming.count].date), date > .now {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "알림을 이어서 받으려면 앱을 열어 주세요")
             content.body = String(localized: "다음 마감 알림을 미리 예약해 둘게요. 한 번 열기만 하면 돼요.")
             content.sound = .default
             let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
-            try? await center.add(UNNotificationRequest(identifier: "refill", content: content,
-                                                        trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
+            requests.append(UNNotificationRequest(identifier: "refill", content: content,
+                                                  trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
+        }
+
+        for request in requests {
+            try? await center.add(request)
         }
     }
 
