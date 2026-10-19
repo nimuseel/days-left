@@ -179,7 +179,7 @@ struct OnboardingView: View {
                     .buttonStyle(.bordered)
                 Button { manual = Draft() } label: { Text("직접 입력").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered)
-                Button("나중에 할게요") { step = .notify }
+                Button { step = .notify } label: { secondaryLabel("나중에 할게요") }
                     .buttonStyle(.borderless)
             case .notify:
                 Button {
@@ -194,10 +194,15 @@ struct OnboardingView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.prominent)
                 // 타임라인 구역 제목 "나중에"(그 이후)와 뜻이 달라 별도 문구를 쓴다
-                Button("나중에 켤게요", action: finish)
+                Button(action: finish) { secondaryLabel("나중에 켤게요") }
                     .buttonStyle(.borderless)
             }
         }
+    }
+
+    /// 글자만 있는 버튼은 위 버튼에 붙어 보이고 누르기도 어려워, 44pt 높이의 전체 폭으로 둔다(위아래에 여백이 생긴다)
+    private func secondaryLabel(_ title: LocalizedStringKey) -> some View {
+        Text(title).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
     }
 
     private func read(_ item: PhotosPickerItem) async {
