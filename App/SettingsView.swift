@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var status: UNAuthorizationStatus?
     @State private var time: Date
     @State private var showingBackTapGuide = false
+    @AppStorage(Reminders.enabledKey, store: Reminders.defaults) private var enabled = true
 
     init() {
         let t = Reminders.reminderTime
@@ -21,15 +22,21 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent {
-                        switch status {
-                        case .denied: Text("꺼짐").foregroundStyle(Theme.urgent)
-                        case .notDetermined: Text("아직 허용 안 함")
-                        case .none: EmptyView()
-                        default: Text("켜짐")
+                    switch status {
+                    case .denied, .notDetermined, .none:
+                        LabeledContent {
+                            switch status {
+                            case .denied: Text("꺼짐").foregroundStyle(Theme.urgent)
+                            case .notDetermined: Text("아직 허용 안 함")
+                            default: EmptyView()
+                            }
+                        } label: {
+                            Label("알림", systemImage: "bell")
                         }
-                    } label: {
-                        Label("알림", systemImage: "bell")
+                    default:
+                        // iOS에서 허용한 뒤에는 앱 안에서 켜고 끈다
+                        Toggle(isOn: $enabled) { Label("알림", systemImage: "bell") }
+                            .tint(Theme.prominent)
                     }
                     if status == .denied {
                         Button("설정에서 알림 켜기") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
@@ -42,10 +49,11 @@ struct SettingsView: View {
                         }
                     }
                     DatePicker("알림 시각", selection: $time, displayedComponents: .hourAndMinute)
+                        .disabled(!enabled)
                 } header: {
                     Text("알림")
                 } footer: {
-                    Text("마감 알림을 이 시각에 보내요.")
+                    enabled ? Text("마감 알림을 이 시각에 보내요.") : Text("마감 알림을 보내지 않아요. 등록한 구독은 그대로 남아 있어요.")
                 }
                 .listRowBackground(Theme.card)
 
@@ -92,6 +100,7 @@ struct SettingsView: View {
                 Reminders.defaults.set(parts.minute, forKey: Reminders.minuteKey)
                 Task { await Reminders.reschedule(modelContext) }
             }
+            .onChange(of: enabled) { Task { await Reminders.reschedule(modelContext) } }
         }
     }
 }
