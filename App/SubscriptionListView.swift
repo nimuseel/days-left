@@ -98,6 +98,12 @@ struct SubscriptionListView: View {
             .task {
                 if CommandLine.arguments.contains("-editFirst"), let first = subscriptions.first { editing = Draft(first) }
                 if CommandLine.arguments.contains("-settings") { showingSettings = true }
+                // `-testSamples add|remove`: 설정의 디버그 버튼과 같은 동작(시뮬레이터 확인용)
+                switch UserDefaults.standard.string(forKey: "testSamples") {
+                case "add": DeviceTestSamples.add(modelContext)
+                case "remove": DeviceTestSamples.remove(modelContext)
+                default: break
+                }
             }
             #endif
             .onChange(of: scenePhase) { _, phase in
