@@ -12,6 +12,11 @@ struct SettingsView: View {
 
     private static let contactEmail = "l08c0739@gmail.com"
 
+    #if DEBUG
+    /// 디버그: 설정을 닫은 뒤 온보딩을 다시 띄운다
+    @State private var replayingOnboarding = false
+    #endif
+
     /// 답변에 필요한 앱·iOS 버전과 언어를 본문에 미리 채운 문의 메일
     private static var contactURL: URL {
         let info = Bundle.main.infoDictionary ?? [:]
@@ -58,6 +63,10 @@ struct SettingsView: View {
                 Section {
                     Button { DeviceTestSamples.add(modelContext) } label: { Text(verbatim: "테스트 구독 추가") }
                     Button(role: .destructive) { DeviceTestSamples.remove(modelContext) } label: { Text(verbatim: "테스트 구독 지우기") }
+                    Button {
+                        replayingOnboarding = true
+                        dismiss()
+                    } label: { Text(verbatim: "온보딩 다시 보기") }
                 } header: {
                     Text(verbatim: "디버그")
                 }
@@ -81,6 +90,10 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("완료") { dismiss() } }
             }
             .sheet(isPresented: $showingBackTapGuide) { BackTapGuideView() }
+            #if DEBUG
+            // 설정 시트가 떠 있으면 온보딩(전체 화면)을 띄울 수 없어, 시트가 닫힌 뒤에 다시 보이게 한다
+            .onDisappear { if replayingOnboarding { UserDefaults.standard.set(false, forKey: OnboardingView.doneKey) } }
+            #endif
             .alert("메일 앱을 열 수 없어요", isPresented: $showingContactAddress) {
                 Button("주소 복사") { UIPasteboard.general.string = Self.contactEmail }
                 Button("닫기", role: .cancel) {}
