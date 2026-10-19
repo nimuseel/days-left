@@ -12,6 +12,26 @@ struct SettingsView: View {
     @State private var time: Date
     @State private var showingBackTapGuide = false
     @AppStorage(Reminders.enabledKey, store: Reminders.defaults) private var enabled = true
+    @State private var showingContactAddress = false
+
+    private static let contactEmail = "l08c0739@gmail.com"
+
+    /// 답변에 필요한 앱·iOS 버전과 언어를 본문에 미리 채운 문의 메일
+    private static var contactURL: URL {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let name = Bundle.main.localizedInfoDictionary?["CFBundleDisplayName"] as? String ?? info["CFBundleDisplayName"] as? String ?? ""
+        let version = "\(info["CFBundleShortVersionString"] ?? "") (\(info["CFBundleVersion"] ?? ""))"
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = contactEmail
+        components.queryItems = [
+            URLQueryItem(name: "subject", value: String(localized: "\(name) 문의")),
+            URLQueryItem(name: "body", value: "\n\n---\nApp \(version) · iOS \(UIDevice.current.systemVersion) · \(Locale.current.identifier)"),
+        ]
+        // 앱 이름의 "?"를 일부 메일 앱이 구분자로 읽으므로 인코딩한다
+        components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "?", with: "%3F")
+        return components.url!
+    }
 
     init() {
         let t = Reminders.reminderTime
@@ -65,6 +85,14 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Theme.card)
 
+                Section {
+                    // 기본 메일 앱(Gmail 등 사용자가 고른 앱)을 연다. 메일 앱이 없으면 주소를 보여 주고 복사하게 한다
+                    Button("개발자에게 문의하기", systemImage: "envelope") {
+                        openURL(Self.contactURL) { accepted in if !accepted { showingContactAddress = true } }
+                    }
+                }
+                .listRowBackground(Theme.card)
+
                 #if DEBUG
                 // 실기기 확인용(디버그 빌드에만 보임). 기존 구독은 건드리지 않고 추가·삭제한다
                 Section {
@@ -93,6 +121,12 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("완료") { dismiss() } }
             }
             .sheet(isPresented: $showingBackTapGuide) { BackTapGuideView() }
+            .alert("메일 앱을 열 수 없어요", isPresented: $showingContactAddress) {
+                Button("주소 복사") { UIPasteboard.general.string = Self.contactEmail }
+                Button("닫기", role: .cancel) {}
+            } message: {
+                Text("쓰시는 메일 앱에서 아래 주소로 보내 주세요.\n\(Self.contactEmail)")
+            }
             .task { status = await Reminders.authorizationStatus() }
             .onChange(of: time) { _, new in
                 let parts = Calendar.current.dateComponents([.hour, .minute], from: new)

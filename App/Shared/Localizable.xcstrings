@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
+    "%@ 문의" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Feedback"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@へのお問い合わせ"
+          }
+        }
+      }
+    },
     "%@%@" : {
       "localizations" : {
         "en" : {
@@ -319,6 +335,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ブラウン"
+          }
+        }
+      }
+    },
+    "개발자에게 문의하기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact the Developer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開発者に問い合わせる"
           }
         }
       }
@@ -787,6 +819,22 @@
         }
       }
     },
+    "닫기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
+          }
+        }
+      }
+    },
     "뒷면 탭으로 등록" : {
       "localizations" : {
         "en" : {
@@ -987,6 +1035,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "期限切れ"
+          }
+        }
+      }
+    },
+    "메일 앱을 열 수 없어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Open Mail"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールアプリを開けません"
           }
         }
       }
@@ -1499,6 +1563,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "はじめる"
+          }
+        }
+      }
+    },
+    "쓰시는 메일 앱에서 아래 주소로 보내 주세요.\n%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please send your message to this address from your mail app.\n%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お使いのメールアプリから下記のアドレスへお送りください。\n%@"
           }
         }
       }
@@ -2339,6 +2419,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請求サイクル"
+          }
+        }
+      }
+    },
+    "주소 복사" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Address"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスをコピー"
           }
         }
       }
