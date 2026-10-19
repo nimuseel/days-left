@@ -26,6 +26,19 @@ enum Reminders {
         (defaults.object(forKey: hourKey) as? Int ?? 9, defaults.object(forKey: minuteKey) as? Int ?? 0)
     }
 
+    /// 종류별 알림 시점(마감 n일 전, 큰 수부터). 알림 설정에서 바꾸며 기본은 Subscription.reminderOffsets
+    static func offsets(kind: Subscription.Kind, cycle: Subscription.Cycle?) -> [Int] {
+        defaults.array(forKey: offsetsKey(kind: kind, cycle: cycle)) as? [Int] ?? Subscription.reminderOffsets(kind: kind, cycle: cycle)
+    }
+
+    static func offsetsKey(kind: Subscription.Kind, cycle: Subscription.Cycle?) -> String {
+        switch (kind, cycle) {
+        case (.trial, _): "offsetsTrial"
+        case (.renewal, .yearly): "offsetsYearly"
+        case (.renewal, _): "offsetsMonthly"
+        }
+    }
+
     static func requestAuthorization() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
     }
@@ -77,7 +90,7 @@ enum Reminders {
             .flatMap { s in
                 Subscription.cycleDates(from: s.date, cycle: s.kind == .renewal ? s.cycle : nil, count: pendingLimit).flatMap { date in
                     Subscription.reminderDates(deadline: Subscription.deadline(for: date, store: s.store),
-                                               offsets: Subscription.reminderOffsets(kind: s.kind, cycle: s.cycle),
+                                               offsets: offsets(kind: s.kind, cycle: s.cycle),
                                                hour: time.hour, minute: time.minute)
                         .map { (subscription: s, daysLeft: $0.daysLeft, date: $0.date) }
                 }

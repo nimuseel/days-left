@@ -240,7 +240,7 @@ private struct NotificationPreview: View {
         // 실제로 처음 오는 알림(월간 갱신은 마감일 하나뿐이라 "3일 남음"을 보여 주면 틀린다)
         let days = subscription.map { s in
             let left = Subscription.daysLeft(until: s.deadline)
-            return Subscription.reminderOffsets(kind: s.kind, cycle: s.cycle).first { $0 <= left } ?? 0
+            return Reminders.offsets(kind: s.kind, cycle: s.cycle).first { $0 <= left } ?? 0
         } ?? 3
         let t = Reminders.reminderTime
         let time = Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: .now)!

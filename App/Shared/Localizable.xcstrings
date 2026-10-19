@@ -943,6 +943,34 @@
         }
       }
     },
+    "마감 %lld일 전" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Day Before"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Days Before"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限の%lld日前"
+          }
+        }
+      }
+    },
     "마감 가까운 순" : {
       "localizations" : {
         "en" : {
@@ -1051,6 +1079,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "期限切れ"
+          }
+        }
+      }
+    },
+    "마감일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the Deadline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限日"
           }
         }
       }
@@ -1919,6 +1963,22 @@
         }
       }
     },
+    "연간 갱신" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly Renewals"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年額の更新"
+          }
+        }
+      }
+    },
     "오늘" : {
       "localizations" : {
         "en" : {
@@ -2087,6 +2147,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月額"
+          }
+        }
+      }
+    },
+    "월간 갱신" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly Renewals"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月額の更新"
           }
         }
       }
