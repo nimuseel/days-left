@@ -15,6 +15,7 @@ struct SubscriptionListView: View {
     @State private var editing: Draft?
     @AppStorage("homeMode") private var mode = HomeMode.timeline
     @AppStorage("homeListSort") private var listSort = ListSort.deadline
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var calendarMonth = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: .now))!
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
     @AppStorage(OnboardingView.doneKey) private var onboardingDone = false
@@ -222,9 +223,12 @@ struct SubscriptionListView: View {
         case .deadline: active.sorted { $0.deadline < $1.deadline }
         case .name: active.sorted { $0.serviceName.localizedStandardCompare($1.serviceName) == .orderedAscending }
         }
-        HStack {
+        // 큰 글자에서는 제목과 정렬 메뉴가 겹치므로 세로로 쌓는다
+        let header = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                  : AnyLayout(HStackLayout())
+        header {
             Text("진행 중 \(active.count)개").font(.title3.bold()).accessibilityAddTraits(.isHeader)
-            Spacer()
+            Spacer(minLength: 0)
             Picker("정렬", selection: $listSort) {
                 Text("마감 가까운 순").tag(ListSort.deadline)
                 Text("이름순").tag(ListSort.name)

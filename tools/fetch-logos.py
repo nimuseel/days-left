@@ -12,6 +12,7 @@
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -63,7 +64,6 @@ LOGOS = {
 }
 
 OUT = "App/Shared/Logos.xcassets"
-PIXELS = 180  # 60pt @3x. 화면에서는 44pt 이하로 줄여 쓴다
 
 
 def search(country: str, term: str) -> list[dict]:
@@ -79,6 +79,20 @@ def search(country: str, term: str) -> list[dict]:
                 raise
             time.sleep(30 * (attempt + 1))
     raise RuntimeError(f"rate limited: {term}")
+
+
+def install(logo_id: str, raw: str) -> None:
+    """512px JPEG 원본을 그대로 넣는다(다시 압축하거나 줄이지 않음). 3x로 두면 170pt까지 선명해서
+    아이콘 고르기 미리보기(72pt)와 큰 글자 크기(@ScaledMetric)에서도 흐려지지 않는다"""
+    if subprocess.run(["sips", "-g", "pixelWidth", raw], capture_output=True, text=True).stdout.split()[-1] != "512":
+        raise RuntimeError(f"{logo_id}: 512px가 아니다")
+    folder = f"{OUT}/{logo_id}.imageset"
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder)
+    shutil.copy(raw, f"{folder}/{logo_id}.jpg")
+    with open(f"{folder}/Contents.json", "w") as f:
+        json.dump({"images": [{"filename": f"{logo_id}.jpg", "idiom": "universal", "scale": "3x"}],
+                   "info": {"author": "xcode", "version": 1}}, f, indent=2)
 
 
 def main(tmp: str) -> None:
@@ -98,13 +112,7 @@ def main(tmp: str) -> None:
             continue
         raw = os.path.join(tmp, f"{logo_id}.img")
         urllib.request.urlretrieve(pick["artworkUrl512"], raw)
-        folder = f"{OUT}/{logo_id}.imageset"
-        os.makedirs(folder, exist_ok=True)
-        subprocess.run(["sips", "-s", "format", "png", "-Z", str(PIXELS), raw, "--out", f"{folder}/{logo_id}.png"],
-                       check=True, capture_output=True)
-        with open(f"{folder}/Contents.json", "w") as f:
-            json.dump({"images": [{"filename": f"{logo_id}.png", "idiom": "universal", "scale": "3x"}],
-                       "info": {"author": "xcode", "version": 1}}, f, indent=2)
+        install(logo_id, raw)
         report[logo_id] = {"app": pick["trackName"], "seller": pick.get("sellerName"), "bundleId": pick.get("bundleId")}
         print(f"ok   {logo_id}: {pick['trackName']} — {pick.get('sellerName')}", flush=True)
         with open(report_path, "w") as f:  # 중간에 끊겨도 받은 것까지 남긴다
