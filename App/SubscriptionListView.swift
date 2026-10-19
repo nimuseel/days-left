@@ -163,7 +163,6 @@ struct SubscriptionListView: View {
         let groups = DayGroup.make(active)
         let today = groups.first { $0.id == 0 }?.items.count ?? 0
 
-        // 색은 고정 배경이 아니라 함께 스크롤되는 "오늘" 패널에 둔다
         VStack(alignment: .leading, spacing: Metrics.stack) {
             Group {
                 if today > 0 {
@@ -181,7 +180,7 @@ struct SubscriptionListView: View {
             }
         }
         .padding(Metrics.stack)
-        .background(Theme.glow, in: .rect(cornerRadius: Metrics.panelRadius))
+        .cardStyle(cornerRadius: Metrics.panelRadius)
         .cardRow()
 
         if today == 0 {

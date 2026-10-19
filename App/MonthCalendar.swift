@@ -12,6 +12,9 @@ struct MonthCalendar: View {
     @Binding var month: Date
     @Binding var selected: Date
 
+    /// 넘기는 방향(다음 달이면 오른쪽에서 밀려 들어온다)
+    @State private var forward = true
+
     private var calendar: Calendar { .current }
 
     var body: some View {
@@ -47,7 +50,19 @@ struct MonthCalendar: View {
                     }
                 }
             }
+            .id(month)
+            .transition(.push(from: forward ? .trailing : .leading))
         }
+        .clipped()
+        .contentShape(.rect)
+        // 좌우로 밀어 달을 넘긴다. 세로 스크롤과 날짜 누르기를 막지 않도록 함께 받는다(버튼으로도 넘길 수 있다)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24).onEnded { value in
+                let dx = value.translation.width
+                guard abs(dx) > 50, abs(dx) > abs(value.translation.height) * 1.5 else { return }
+                shift(dx < 0 ? 1 : -1)
+            }
+        )
         .padding(Metrics.stack)
         // 세이지 판(Glow) 위에서는 흐린 숫자가 탁해 보여, 구독 카드와 같은 중립 바탕 + 테두리로 둔다
         .cardStyle(cornerRadius: Metrics.panelRadius)
@@ -103,6 +118,7 @@ struct MonthCalendar: View {
     }
 
     private func shift(_ months: Int) {
-        withAnimation { month = calendar.date(byAdding: .month, value: months, to: month)! }
+        forward = months > 0
+        withAnimation(.snappy) { month = calendar.date(byAdding: .month, value: months, to: month)! }
     }
 }
