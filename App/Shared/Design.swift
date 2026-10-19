@@ -391,3 +391,46 @@ extension View {
         }
     }
 }
+
+extension View {
+    /// 입력하는 동안 키보드 바로 위 오른쪽에 내리기 버튼을 둔다. 막대만큼 내용이 올라가 입력 칸을 가리지 않는다.
+    /// iOS 26은 Apple이 권한 safeAreaBar(스크롤 가장자리 효과 포함), 이전은 safeAreaInset
+    @ViewBuilder
+    func keyboardDismissBar(isShown: Bool, dismiss: @escaping () -> Void) -> some View {
+        let bar = Group {
+            if isShown {
+                HStack {
+                    Spacer()
+                    KeyboardDismissButton(action: dismiss)
+                }
+                .padding(.horizontal, Metrics.screenMargin)
+                .padding(.bottom, 8)
+            }
+        }
+        if #available(iOS 26.0, *) {
+            safeAreaBar(edge: .bottom) { bar }
+        } else {
+            safeAreaInset(edge: .bottom) { bar }
+        }
+    }
+}
+
+/// iOS 26 기본 앱처럼 '완료'를 체크 표시 원형 버튼으로 그린다
+private struct KeyboardDismissButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        let button = Button(action: action) {
+            Image(systemName: "checkmark").font(.body.weight(.semibold))
+        }
+        .controlSize(.large)
+        .buttonBorderShape(.circle)
+        .tint(Theme.prominent)
+        .accessibilityLabel(Text("키보드 내리기"))
+        if #available(iOS 26.0, *) {
+            button.buttonStyle(.glassProminent)
+        } else {
+            button.buttonStyle(.borderedProminent)
+        }
+    }
+}

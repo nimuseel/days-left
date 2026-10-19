@@ -10,6 +10,9 @@ struct SubscriptionEditView: View {
     @State private var confirmingDelete = false
     @State private var anchors = AnchorFrames()
     @State private var showingIconPicker = false
+    /// 입력 중인 칸. 그 칸을 키보드 위로 올리고, 입력하는 동안 키보드 내리기 버튼을 보인다
+    @FocusState private var typing: Field?
+    private enum Field { case name, amount }
     /// 직접 입력 탭처럼 시트가 아닌 곳에 넣으면 취소 버튼을 숨긴다
     var isEmbedded = false
     /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때(저장·취소 모두) 따로 알린다
@@ -21,11 +24,12 @@ struct SubscriptionEditView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { scroll in
             Form {
                 // 입력하는 대로 목록에 보일 카드를 미리 보여 준다
                 SubscriptionCard(name: draft.serviceName, kind: draft.kind,
                                  cycle: draft.kind == .renewal ? draft.cycle : nil, store: draft.store,
-                                 date: draft.date, price: draft.priceText.isEmpty ? nil : draft.priceText,
+                                 date: draft.date, price: draft.priceText,
                                  icon: draft.icon, colorIndex: draft.colorIndex)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
@@ -51,6 +55,9 @@ struct SubscriptionEditView: View {
 
                 Section {
                     TextField("서비스 이름", text: $draft.serviceName)
+                        .focused($typing, equals: .name)
+                        .submitLabel(.done)
+                        .id(Field.name)
                     Button { showingIconPicker = true } label: {
                         LabeledContent("아이콘") {
                             ServiceIcon(name: draft.serviceName, icon: draft.icon, colorIndex: draft.colorIndex, size: 30)
@@ -97,7 +104,28 @@ struct SubscriptionEditView: View {
                 .listRowBackground(Theme.card)
 
                 Section("금액") {
-                    TextField("금액 (선택)", text: $draft.priceText)
+                    HStack {
+                        // 웹 결제는 다른 통화(US$ 등)로 결제하기도 해서 고를 수 있게 한다
+                        Picker("통화", selection: $draft.currency) {
+                            ForEach(Price.currencies(), id: \.self) { code in
+                                Text(verbatim: "\(code) \(Price.symbol(for: code))")
+                            }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .fixedSize()
+                        TextField("금액 (선택)", text: $draft.amountInput)
+                            .keyboardType(Price.hasDecimals(draft.currency) ? .decimalPad : .numberPad)
+                            // 오른쪽 정렬이면 iOS 26에서 키보드 위에 떠 있는 내리기 버튼이 숫자를 가린다
+                            .focused($typing, equals: .amount)
+                    }
+                    .id(Field.amount)
+                    // 숫자만 남기고 통화 규칙대로 자릿수 구분을 넣는다(붙여 넣은 글자도 걸러진다)
+                    .onChange(of: draft.amountInput) { _, new in
+                        let formatted = Price.formatInput(new, currency: draft.currency)
+                        if formatted != new { draft.amountInput = formatted }
+                    }
+                    .onChange(of: draft.currency) { draft.amountInput = Price.formatInput(draft.amountInput, currency: draft.currency) }
                     if !draft.priceCandidates.isEmpty {
                         CandidateChips(items: draft.priceCandidates, label: { $0 }) { draft.priceText = $0 }
                     }
@@ -138,9 +166,21 @@ struct SubscriptionEditView: View {
             }
             .scrollContentBackground(.hidden)
             .background(AppBackground())
+            // Form은 칸이 키보드에 겨우 걸치는 데까지만 올려서, 입력 중인 칸을 가운데로 올린다
+            .onChange(of: typing) { _, field in
+                guard let field else { return }
+                withAnimation { scroll.scrollTo(field, anchor: .center) }
+            }
+            // iOS 26의 키보드 툴바(.keyboard)는 내용 위에 투명하게 떠서 입력 칸을 가리고 그 아래 터치도 막는다
+            // (Apple 포럼 thread 846059·797250). Apple이 권한 대로 입력 중에만 아래쪽 막대로 두어 내용이 그 위로 올라오게 한다
+            // 서비스 이름 칸은 키보드의 완료 키로 닫히므로, 완료 키가 없는 금액(숫자 키패드)에만 둔다
+            .keyboardDismissBar(isShown: typing == .amount) { typing = nil }
+            }
             .navigationTitle(isEmbedded ? LocalizedStringKey("직접 입력")
                              : draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))
             .navigationBarTitleDisplayMode(.inline)
+            // 목록을 끌어내려도 키보드가 내려간다
+            .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 if !isEmbedded {
                     ToolbarItem(placement: .cancellationAction) {

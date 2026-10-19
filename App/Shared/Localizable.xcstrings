@@ -2724,6 +2724,22 @@
         }
       }
     },
+    "키보드 내리기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Keyboard"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードを閉じる"
+          }
+        }
+      }
+    },
     "타임라인" : {
       "localizations" : {
         "en" : {
@@ -2752,6 +2768,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "テラコッタ"
+          }
+        }
+      }
+    },
+    "통화" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currency"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通貨"
           }
         }
       }
