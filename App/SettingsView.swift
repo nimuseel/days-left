@@ -11,6 +11,9 @@ struct SettingsView: View {
     @State private var status: UNAuthorizationStatus?
     @State private var time: Date
     @State private var showingBackTapGuide = false
+    #if DEBUG
+    @State private var replayingOnboarding = false
+    #endif
     @AppStorage(Reminders.enabledKey, store: Reminders.defaults) private var enabled = true
     @State private var showingContactAddress = false
 
@@ -98,6 +101,10 @@ struct SettingsView: View {
                 Section {
                     Button { DeviceTestSamples.add(modelContext) } label: { Text(verbatim: "테스트 구독 추가") }
                     Button(role: .destructive) { DeviceTestSamples.remove(modelContext) } label: { Text(verbatim: "테스트 구독 지우기") }
+                    Button {
+                        replayingOnboarding = true
+                        dismiss()
+                    } label: { Text(verbatim: "온보딩 다시 보기") }
                 } header: {
                     Text(verbatim: "디버그")
                 }
@@ -121,6 +128,10 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("완료") { dismiss() } }
             }
             .sheet(isPresented: $showingBackTapGuide) { BackTapGuideView() }
+            #if DEBUG
+            // 설정 시트가 떠 있으면 온보딩(전체 화면)을 띄울 수 없어, 시트가 닫힌 뒤에 다시 보이게 한다
+            .onDisappear { if replayingOnboarding { UserDefaults.standard.set(false, forKey: OnboardingView.doneKey) } }
+            #endif
             .alert("메일 앱을 열 수 없어요", isPresented: $showingContactAddress) {
                 Button("주소 복사") { UIPasteboard.general.string = Self.contactEmail }
                 Button("닫기", role: .cancel) {}
