@@ -4,6 +4,8 @@ import TrialKit
 /// 서비스 탭: 지역별 자주 쓰는 웹 결제 서비스 목록. 고르면 이름이 채워진 등록 화면이 열린다.
 struct PresetListView: View {
     let onSaved: () -> Void
+    /// 온보딩에서는 다음 단계에서 이유를 보여 준 뒤 권한을 묻는다
+    var asksNotificationPermission = true
 
     @State private var query = ""
     @State private var editing: Draft?
@@ -29,7 +31,9 @@ struct PresetListView: View {
             .navigationBarTitleDisplayMode(.inline)
             // 기본값은 목록을 당겨야 검색창이 보이므로 항상 보이게 고정한다
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("서비스 이름 검색"))
-            .sheet(item: $editing) { SubscriptionEditView(draft: $0, onSaved: onSaved) }
+            .sheet(item: $editing) {
+                SubscriptionEditView(draft: $0, onSaved: onSaved, asksNotificationPermission: asksNotificationPermission)
+            }
         }
     }
 

@@ -17,6 +17,7 @@ struct OnboardingView: View {
     @State private var photo: PhotosPickerItem?
     @State private var imported: ImportedDrafts?
     @State private var manual: Draft?
+    @State private var pickingService = false
     @State private var reading = false
     @State private var importFailed = false
 
@@ -79,6 +80,9 @@ struct OnboardingView: View {
         .sheet(item: $manual) {
             SubscriptionEditView(draft: $0, onSaved: { step = .notify }, asksNotificationPermission: false)
         }
+        .sheet(isPresented: $pickingService) {
+            PresetListView(onSaved: { pickingService = false; step = .notify }, asksNotificationPermission: false)
+        }
         .alert("이미지를 읽지 못했어요", isPresented: $importFailed) {} message: {
             Text("다른 스크린샷을 고르거나 직접 입력해 주세요.")
         }
@@ -97,7 +101,7 @@ struct OnboardingView: View {
             }
             VStack(alignment: .leading, spacing: Metrics.section) {
                 benefit("text.viewfinder", "스크린샷 한 장으로 등록", "구독 화면을 캡처하면 날짜와 금액을 읽어요.")
-                benefit("bell.badge", "해지 마감 전에 알림", "체험은 3일 전과 마감일, 연간 갱신은 2주 전부터 알려요.")
+                benefit("bell.badge", "해지 마감 전에 알림", "체험은 3일 전, 연간 갱신은 2주 전부터, 월간 갱신은 마감일에 알려요.")
                 benefit("lock.shield", "기기 안에서만 처리", "스크린샷과 구독 정보는 서버로 보내지 않아요.")
             }
         }
@@ -170,6 +174,9 @@ struct OnboardingView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.prominent)
                 .disabled(reading)
+                // 웹 결제 구독(넷플릭스 등)은 캡처할 화면이 마땅치 않아 이름만 고르는 길도 둔다
+                Button { pickingService = true } label: { Text("서비스에서 고르기").frame(maxWidth: .infinity) }
+                    .buttonStyle(.bordered)
                 Button { manual = Draft() } label: { Text("직접 입력").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered)
                 Button("나중에 할게요") { step = .notify }
@@ -230,7 +237,11 @@ private struct NotificationPreview: View {
         let name = subscription?.serviceName ?? "Netflix"
         let kind = subscription?.kind ?? .trial
         let price = subscription == nil ? "$15.49" : subscription?.priceText
-        let days = subscription.map { min(Subscription.daysLeft(until: $0.deadline), 3) } ?? 3
+        // 실제로 처음 오는 알림(월간 갱신은 마감일 하나뿐이라 "3일 남음"을 보여 주면 틀린다)
+        let days = subscription.map { s in
+            let left = Subscription.daysLeft(until: s.deadline)
+            return Subscription.reminderOffsets(kind: s.kind, cycle: s.cycle).first { $0 <= left } ?? 0
+        } ?? 3
         let t = Reminders.reminderTime
         let time = Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: .now)!
         HStack(alignment: .top, spacing: Metrics.stack) {
