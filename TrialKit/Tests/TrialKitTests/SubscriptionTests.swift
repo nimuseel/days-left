@@ -59,6 +59,16 @@ private var seoul: Calendar {
     #expect(Subscription.rolledOver(date: day(2025, 3, 1), cycle: .yearly, store: .appStore, now: now, calendar: seoul) == day(2027, 3, 1))
 }
 
+@Test func cycleDatesForPrescheduling() {
+    let day = { (y: Int, m: Int, d: Int) in seoul.date(from: DateComponents(year: y, month: m, day: d))! }
+    // 짧은 달을 지나도 31일로 돌아온다
+    #expect(Subscription.cycleDates(from: day(2026, 1, 31), cycle: .monthly, count: 3, calendar: seoul)
+        == [day(2026, 1, 31), day(2026, 2, 28), day(2026, 3, 31)])
+    #expect(Subscription.cycleDates(from: day(2026, 3, 1), cycle: .yearly, count: 2, calendar: seoul) == [day(2026, 3, 1), day(2027, 3, 1)])
+    // 주기가 없으면(체험) 이번 것만
+    #expect(Subscription.cycleDates(from: day(2026, 3, 1), cycle: nil, count: 5, calendar: seoul) == [day(2026, 3, 1)])
+}
+
 @Test func presetsFollowRegion() {
     #expect(Presets.services(region: "KR").first == "쿠팡")
     #expect(Presets.services(region: "JP").first == "Amazonプライム")

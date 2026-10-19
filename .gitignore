@@ -9,3 +9,4 @@ Share/TrialShare.entitlements
 Share/Info.plist
 build/
 __pycache__/
+App/Info.plist

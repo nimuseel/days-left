@@ -71,16 +71,21 @@ enum Reminders {
 
         let time = reminderTime
         let subscriptions = (try? context.fetch(FetchDescriptor<Subscription>())) ?? []
-        let upcoming = subscriptions
+        // 갱신은 다음 주기들까지 미리 건다(앱을 열지 않아도 이어서 오게). 한도를 넘는 만큼은 아래에서 잘린다
+        let candidates = subscriptions
             .filter { $0.status == .active }
             .flatMap { s in
-                Subscription.reminderDates(deadline: s.deadline, offsets: Subscription.reminderOffsets(kind: s.kind, cycle: s.cycle),
-                                           hour: time.hour, minute: time.minute)
-                    .map { (subscription: s, daysLeft: $0.daysLeft, date: $0.date) }
+                Subscription.cycleDates(from: s.date, cycle: s.kind == .renewal ? s.cycle : nil, count: pendingLimit).flatMap { date in
+                    Subscription.reminderDates(deadline: Subscription.deadline(for: date, store: s.store),
+                                               offsets: Subscription.reminderOffsets(kind: s.kind, cycle: s.cycle),
+                                               hour: time.hour, minute: time.minute)
+                        .map { (subscription: s, daysLeft: $0.daysLeft, date: $0.date) }
+                }
             }
             .filter { $0.date > .now }
             .sorted { $0.date < $1.date }
-            .prefix(pendingLimit)
+        // 마지막 한 자리는 "앱을 열어 주세요" 알림에 남긴다
+        let upcoming = candidates.prefix(pendingLimit - 1)
 
         for item in upcoming {
             let s = item.subscription
@@ -91,9 +96,23 @@ enum Reminders {
             content.categoryIdentifier = category
             content.userInfo = ["uuid": s.uuid.uuidString]
             let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
-            let request = UNNotificationRequest(identifier: "\(s.uuid.uuidString)-\(item.daysLeft)", content: content,
+            // 주기마다 남은 일수가 같으므로 날짜로 구별한다
+            let request = UNNotificationRequest(identifier: "\(s.uuid.uuidString)-\(Int(item.date.timeIntervalSince1970))", content: content,
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
             try? await center.add(request)
+        }
+
+        // 걸지 못한 알림이 남았으면, 그 첫 알림 하루 전에 앱을 열어 다시 채우도록 알린다
+        if candidates.count > upcoming.count {
+            let date = Calendar.current.date(byAdding: .day, value: -1, to: candidates[upcoming.count].date)!
+            guard date > .now else { return }
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "알림을 이어서 받으려면 앱을 열어 주세요")
+            content.body = String(localized: "다음 마감 알림을 미리 예약해 둘게요. 한 번 열기만 하면 돼요.")
+            content.sound = .default
+            let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            try? await center.add(UNNotificationRequest(identifier: "refill", content: content,
+                                                        trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
         }
     }
 
