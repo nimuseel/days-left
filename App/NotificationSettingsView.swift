@@ -89,7 +89,13 @@ struct NotificationSettingsView: View {
         .background(AppBackground())
         .navigationTitle("알림")
         .navigationBarTitleDisplayMode(.inline)
-        .task { status = await Reminders.authorizationStatus() }
+        .task {
+            status = await Reminders.authorizationStatus()
+            #if DEBUG
+            // 스토어 스크린샷용: 시뮬레이터는 알림 권한을 미리 줄 수 없어 허용된 화면으로 보여 준다
+            if CommandLine.arguments.contains("-seedSamples") { status = .authorized }
+            #endif
+        }
         .onChange(of: time) { _, new in
             let parts = Calendar.current.dateComponents([.hour, .minute], from: new)
             Reminders.defaults.set(parts.hour, forKey: Reminders.hourKey)

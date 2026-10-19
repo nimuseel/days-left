@@ -26,32 +26,32 @@ struct TrialAlarmApp: App {
         let samples: [(String, Subscription.Kind, Subscription.Cycle?, Int, String?, Subscription.Store, Subscription.Status)] =
             switch Locale.current.region?.identifier {
             case "KR": [
-                ("티빙", .trial, nil, 1, "₩13,900", .appStore, .active),
-                ("밀리의 서재", .trial, nil, 3, "₩9,900", .web, .active),
+                ("밀리의 서재", .trial, nil, 1, "₩9,900", .web, .active),
+                ("티빙", .trial, nil, 4, "₩13,900", .appStore, .active),
                 ("어도비", .renewal, .yearly, 4, "₩283,800", .web, .active),
-                ("ChatGPT", .trial, nil, 6, "₩29,000", .appStore, .active),
+                ("ChatGPT", .trial, nil, 8, "₩29,000", .appStore, .active),
                 ("쿠팡", .renewal, .monthly, 9, "₩7,890", .web, .active),
-                ("넷플릭스", .renewal, .monthly, 19, "₩17,000", .web, .kept),
+                ("넷플릭스", .renewal, .monthly, 19, "₩17,000", .web, .active),
                 ("Microsoft 365", .renewal, .yearly, 41, "₩119,000", .appStore, .active),
                 ("듀오링고", .trial, nil, 12, nil, .appStore, .cancelled),
             ]
             case "JP": [
-                ("U-NEXT", .trial, nil, 1, "¥2,189", .web, .active),
-                ("Kindle Unlimited", .trial, nil, 3, "¥980", .web, .active),
+                ("Kindle Unlimited", .trial, nil, 1, "¥980", .web, .active),
+                ("U-NEXT", .trial, nil, 4, "¥2,189", .appStore, .active),
                 ("Adobe", .renewal, .yearly, 4, "¥86,880", .web, .active),
-                ("ChatGPT", .trial, nil, 6, "¥3,000", .appStore, .active),
+                ("ChatGPT", .trial, nil, 8, "¥3,000", .appStore, .active),
                 ("Amazonプライム", .renewal, .monthly, 9, "¥600", .web, .active),
-                ("Netflix", .renewal, .monthly, 19, "¥1,590", .web, .kept),
+                ("Netflix", .renewal, .monthly, 19, "¥1,590", .web, .active),
                 ("Microsoft 365", .renewal, .yearly, 41, "¥14,900", .appStore, .active),
                 ("Duolingo", .trial, nil, 12, nil, .appStore, .cancelled),
             ]
             default: [
-                ("Spotify", .trial, nil, 1, "$11.99", .web, .active),
-                ("Duolingo", .trial, nil, 3, "$12.99", .appStore, .active),
+                ("Duolingo", .trial, nil, 1, "$12.99", .web, .active),
+                ("Spotify", .trial, nil, 4, "$11.99", .appStore, .active),
                 ("Adobe Creative Cloud", .renewal, .yearly, 4, "$263.88", .web, .active),
-                ("ChatGPT Plus", .trial, nil, 6, "$20.00", .web, .active),
+                ("ChatGPT Plus", .trial, nil, 8, "$20.00", .appStore, .active),
                 ("Amazon Prime", .renewal, .monthly, 9, "$14.99", .web, .active),
-                ("Netflix", .renewal, .monthly, 19, "$15.49", .web, .kept),
+                ("Netflix", .renewal, .monthly, 19, "$15.49", .web, .active),
                 ("YouTube Premium", .renewal, .yearly, 41, "$139.99", .appStore, .active),
                 ("Canva", .trial, nil, 12, nil, .web, .cancelled),
             ]

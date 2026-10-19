@@ -1,5 +1,5 @@
 #!/bin/zsh
-# App Store 스크린샷 촬영(6.9" iPhone): 언어마다 그 지역 샘플 구독(-seedSamples)으로 화면을 열어 찍는다.
+# App Store 스크린샷 촬영(6.9" iPhone에서 찍어 6.9"·6.3" 둘 다 합성): 언어마다 그 지역 샘플 구독(-seedSamples)으로 화면을 열어 찍는다.
 # 먼저 디버그 빌드: xcodebuild -scheme TrialAlarm -destination "id=$UDID" -derivedDataPath build/dd build
 # 찍은 뒤 문구 합성: python3 tools/compose-screenshots.py
 set -euo pipefail
@@ -33,5 +33,5 @@ for lang locale in ko ko_KR en en_US ja ja_JP; do
     shoot $lang $locale 2-calendar -homeMode calendar
     shoot $lang $locale 3-screenshot -homeMode timeline -tab screenshot
     shoot $lang $locale 4-services -homeMode timeline -tab services
-    shoot $lang $locale 5-list -homeMode list
+    shoot $lang $locale 5-notifications -homeMode timeline -settings -notificationSettings
 done

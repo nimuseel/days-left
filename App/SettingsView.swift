@@ -15,6 +15,8 @@ struct SettingsView: View {
     #if DEBUG
     /// 디버그: 설정을 닫은 뒤 온보딩을 다시 띄운다
     @State private var replayingOnboarding = false
+    /// 화면 확인·스토어 스크린샷용: `-settings -notificationSettings`로 알림 설정까지 연다
+    @State private var showingNotifications = CommandLine.arguments.contains("-notificationSettings")
     #endif
 
     /// 답변에 필요한 앱·iOS 버전과 언어를 본문에 미리 채운 문의 메일
@@ -91,6 +93,7 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingBackTapGuide) { BackTapGuideView() }
             #if DEBUG
+            .navigationDestination(isPresented: $showingNotifications) { NotificationSettingsView() }
             // 설정 시트가 떠 있으면 온보딩(전체 화면)을 띄울 수 없어, 시트가 닫힌 뒤에 다시 보이게 한다
             .onDisappear { if replayingOnboarding { UserDefaults.standard.set(false, forKey: OnboardingView.doneKey) } }
             #endif
