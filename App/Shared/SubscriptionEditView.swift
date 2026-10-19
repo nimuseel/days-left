@@ -173,7 +173,8 @@ struct SubscriptionEditView: View {
             }
             // iOS 26의 키보드 툴바(.keyboard)는 내용 위에 투명하게 떠서 입력 칸을 가리고 그 아래 터치도 막는다
             // (Apple 포럼 thread 846059·797250). Apple이 권한 대로 입력 중에만 아래쪽 막대로 두어 내용이 그 위로 올라오게 한다
-            .keyboardDismissBar(isShown: typing != nil) { typing = nil }
+            // 서비스 이름 칸은 키보드의 완료 키로 닫히므로, 완료 키가 없는 금액(숫자 키패드)에만 둔다
+            .keyboardDismissBar(isShown: typing == .amount) { typing = nil }
             }
             .navigationTitle(isEmbedded ? LocalizedStringKey("직접 입력")
                              : draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))
