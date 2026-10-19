@@ -1,12 +1,12 @@
-name: TrialAlarm
+name: DaysLeft
 options:
   bundleIdPrefix: com.nimuseel
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: ko
 packages:
-  TrialKit:
-    path: TrialKit
+  DaysLeftKit:
+    path: DaysLeftKit
 settings:
   base:
     DEVELOPMENT_TEAM: Q57XL3X3S5
@@ -18,47 +18,47 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 targets:
-  TrialAlarm:
+  DaysLeft:
     type: application
     platform: iOS
     sources:
       - path: App
     dependencies:
-      - package: TrialKit
-      - target: TrialShare
+      - package: DaysLeftKit
+      - target: DaysLeftShare
     entitlements:
-      path: App/TrialAlarm.entitlements
+      path: App/DaysLeft.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.nimuseel.trialalarm]
-    # 백그라운드 새로고침으로 알림을 다시 채운다(TrialAlarmApp.refreshTaskID). 나머지 키는 GENERATE_INFOPLIST_FILE이 채운다
+        com.apple.security.application-groups: [group.com.nimuseel.daysleft]
+    # 백그라운드 새로고침으로 알림을 다시 채운다(DaysLeftApp.refreshTaskID). 나머지 키는 GENERATE_INFOPLIST_FILE이 채운다
     info:
       path: App/Info.plist
       properties:
         UIBackgroundModes: [fetch]
-        BGTaskSchedulerPermittedIdentifiers: [com.nimuseel.trialalarm.refresh]
+        BGTaskSchedulerPermittedIdentifiers: [com.nimuseel.daysleft.refresh]
         # 자체 암호화를 쓰지 않는다(HTTPS 외 통신도 없음). 업로드마다 수출 규정 질문을 건너뛴다
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.nimuseel.trialalarm
+        PRODUCT_BUNDLE_IDENTIFIER: com.nimuseel.daysleft
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: 며칠남았지?
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         # 항상 어두운 화면(사용자 결정). 사진 선택기·공유 창 같은 시스템 화면까지 어둡게 맞춘다
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-  TrialShare:
+  DaysLeftShare:
     type: app-extension
     platform: iOS
     sources:
       - path: Share
       - path: App/Shared
     dependencies:
-      - package: TrialKit
+      - package: DaysLeftKit
     entitlements:
-      path: Share/TrialShare.entitlements
+      path: Share/DaysLeftShare.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.nimuseel.trialalarm]
+        com.apple.security.application-groups: [group.com.nimuseel.daysleft]
     info:
       path: Share/Info.plist
       properties:
@@ -75,4 +75,4 @@ targets:
               NSExtensionActivationSupportsText: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.nimuseel.trialalarm.share
+        PRODUCT_BUNDLE_IDENTIFIER: com.nimuseel.daysleft.share

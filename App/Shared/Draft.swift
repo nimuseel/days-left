@@ -1,6 +1,6 @@
 import Foundation
 import SwiftData
-import TrialKit
+import DaysLeftKit
 
 /// 저장 전 편집 중인 값. 스크린샷·텍스트·프리셋·직접 입력이 모두 이 형태로 편집 화면에 들어온다.
 struct Draft: Identifiable {

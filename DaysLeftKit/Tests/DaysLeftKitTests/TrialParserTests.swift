@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import TrialKit
+@testable import DaysLeftKit
 
 private let fixtures = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

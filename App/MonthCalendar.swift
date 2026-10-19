@@ -1,5 +1,5 @@
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 
 /// 오늘 탭 위쪽 보기 전환
 enum HomeMode: String, CaseIterable {

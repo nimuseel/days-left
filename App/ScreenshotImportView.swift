@@ -1,6 +1,6 @@
 import PhotosUI
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 
 /// 스크린샷 탭: 캡처 방법을 안내하고, 고른 스크린샷을 읽어 등록 화면을 띄운다.
 struct ScreenshotImportView: View {

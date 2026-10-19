@@ -1,9 +1,9 @@
 import SwiftData
-import TrialKit
+import DaysLeftKit
 
 /// 앱과 공유 확장이 함께 쓰는 저장소(App Group)
 enum SharedStore {
-    static let appGroup = "group.com.nimuseel.trialalarm"
+    static let appGroup = "group.com.nimuseel.daysleft"
 
     static let container: ModelContainer = {
         do {

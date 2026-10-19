@@ -1,6 +1,6 @@
 import SwiftData
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 import UserNotifications
 
 /// 알림 설정: 켜기/끄기·시각, 구독 종류별 알림 시점

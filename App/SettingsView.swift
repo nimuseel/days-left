@@ -1,6 +1,6 @@
 import SwiftData
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 
 /// 설정: 알림 설정으로 가는 길, 앱 언어, 문의, 뒷면 탭 안내
 struct SettingsView: View {

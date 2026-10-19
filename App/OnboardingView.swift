@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftData
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 
 /// 처음 실행할 때 한 번 보여 주는 온보딩(3단계).
 /// HIG: 짧게, 건너뛸 수 있게, 설명보다 직접 해 보게. 알림 권한은 방금 등록한 구독으로 알림 미리보기를 보여 준 뒤 묻는다.
