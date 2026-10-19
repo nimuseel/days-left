@@ -1867,18 +1867,18 @@
         }
       }
     },
-    "알림을 켜야 결제되기 전에 놓치지 않아요. 알림 시각은 설정에서 바꿀 수 있어요." : {
+    "알림을 켜야 결제되기 전에 놓치지 않아요. 알림 시각과 며칠 전에 알릴지는 설정에서 바꿀 수 있어요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn on notifications so you never miss a deadline. You can change the time in Settings."
+            "value" : "Turn on notifications so you never miss a deadline. You can change the time and how many days ahead in Settings."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通知をオンにすると、請求前の期限を逃しません。通知時刻は設定で変更できます。"
+            "value" : "通知をオンにすると、請求前の期限を逃しません。通知時刻と何日前に知らせるかは設定で変更できます。"
           }
         }
       }
