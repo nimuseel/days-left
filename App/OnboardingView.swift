@@ -239,9 +239,15 @@ private struct NotificationPreview: View {
     let subscription: Subscription?
 
     var body: some View {
-        let name = subscription?.serviceName ?? "Netflix"
+        // 예시는 지역 통화로(한국에서 "$15.49"가 보이지 않게)
+        let example = switch Price.defaultCurrency() {
+        case "KRW": (name: "넷플릭스", price: "₩17,000")
+        case "JPY": (name: "Netflix", price: "¥1,590")
+        default: (name: "Netflix", price: "$15.49")
+        }
+        let name = subscription?.serviceName ?? example.name
         let kind = subscription?.kind ?? .trial
-        let price = subscription == nil ? "$15.49" : subscription?.priceText
+        let price = subscription == nil ? example.price : subscription?.priceText
         // 실제로 처음 오는 알림(월간 갱신은 마감일 하나뿐이라 "3일 남음"을 보여 주면 틀린다)
         let days = subscription.map { s in
             let left = Subscription.daysLeft(until: s.deadline)

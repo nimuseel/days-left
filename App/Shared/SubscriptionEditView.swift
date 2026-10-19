@@ -25,7 +25,7 @@ struct SubscriptionEditView: View {
                 // 입력하는 대로 목록에 보일 카드를 미리 보여 준다
                 SubscriptionCard(name: draft.serviceName, kind: draft.kind,
                                  cycle: draft.kind == .renewal ? draft.cycle : nil, store: draft.store,
-                                 date: draft.date, price: draft.priceText.isEmpty ? nil : draft.priceText,
+                                 date: draft.date, price: draft.priceText,
                                  icon: draft.icon, colorIndex: draft.colorIndex)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
@@ -97,7 +97,26 @@ struct SubscriptionEditView: View {
                 .listRowBackground(Theme.card)
 
                 Section("금액") {
-                    TextField("금액 (선택)", text: $draft.priceText)
+                    HStack {
+                        // 웹 결제는 다른 통화(US$ 등)로 결제하기도 해서 고를 수 있게 한다
+                        Picker("통화", selection: $draft.currency) {
+                            ForEach(Price.currencies(), id: \.self) { code in
+                                Text(verbatim: "\(code) \(Price.symbol(for: code))")
+                            }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .fixedSize()
+                        TextField("금액 (선택)", text: $draft.amountInput)
+                            .keyboardType(Price.hasDecimals(draft.currency) ? .decimalPad : .numberPad)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    // 숫자만 남기고 통화 규칙대로 자릿수 구분을 넣는다(붙여 넣은 글자도 걸러진다)
+                    .onChange(of: draft.amountInput) { _, new in
+                        let formatted = Price.formatInput(new, currency: draft.currency)
+                        if formatted != new { draft.amountInput = formatted }
+                    }
+                    .onChange(of: draft.currency) { draft.amountInput = Price.formatInput(draft.amountInput, currency: draft.currency) }
                     if !draft.priceCandidates.isEmpty {
                         CandidateChips(items: draft.priceCandidates, label: { $0 }) { draft.priceText = $0 }
                     }

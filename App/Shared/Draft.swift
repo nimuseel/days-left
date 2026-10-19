@@ -12,7 +12,9 @@ struct Draft: Identifiable {
     var kind: Subscription.Kind = .trial
     var cycle: Subscription.Cycle = .monthly
     var date = Calendar.current.date(byAdding: .day, value: 7, to: .now)!
-    var priceText = ""
+    /// 금액은 통화와 숫자 입력("13,900")을 따로 받고, 저장할 때 통화 서식("₩13,900")으로 합친다
+    var currency = Price.defaultCurrency()
+    var amountInput = ""
     var store: Subscription.Store = .web
     var dateCandidates: [Date] = []
     var priceCandidates: [String] = []
@@ -23,12 +25,21 @@ struct Draft: Identifiable {
 
     init() {}
 
+    /// 저장·미리보기용 금액 문구. 넣을 때는 읽은 원문("US$20.00", "1,500円")에서 통화와 숫자를 나눈다
+    var priceText: String? {
+        get { Price.text(input: amountInput, currency: currency) }
+        set {
+            let parsed = Price.parse(newValue ?? "")
+            (currency, amountInput) = (parsed.currency, parsed.input)
+        }
+    }
+
     init(_ subscription: Subscription) {
         serviceName = subscription.serviceName
         kind = subscription.kind
         cycle = subscription.cycle ?? .monthly
         date = subscription.date
-        priceText = subscription.priceText ?? ""
+        priceText = subscription.priceText
         store = subscription.store
         icon = subscription.icon
         colorIndex = subscription.colorIndex
@@ -40,7 +51,7 @@ struct Draft: Identifiable {
         serviceName = detected.service
         kind = detected.kind == .trial ? .trial : .renewal
         self.date = date
-        priceText = detected.price ?? ""
+        priceText = detected.price
         cycle = detected.cycle ?? .monthly
         store = .appStore
     }
@@ -49,7 +60,7 @@ struct Draft: Identifiable {
     @MainActor
     func save(in context: ModelContext) {
         let name = serviceName.trimmingCharacters(in: .whitespaces)
-        let price = priceText.isEmpty ? nil : priceText
+        let price = priceText
         let cycle = kind == .renewal ? cycle : nil
         if let s = existing {
             s.serviceName = name

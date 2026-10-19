@@ -2756,6 +2756,22 @@
         }
       }
     },
+    "통화" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currency"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通貨"
+          }
+        }
+      }
+    },
     "편집" : {
       "localizations" : {
         "en" : {
