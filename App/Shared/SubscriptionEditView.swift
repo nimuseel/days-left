@@ -119,6 +119,13 @@ struct SubscriptionEditView: View {
                             Button("알림 다시 켜기", systemImage: "bell") { change(s) { $0.status = .active } }
                         }
                         Button("삭제", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                            // 확인 창은 누른 버튼에서 뜨도록 버튼에 붙인다(화면 전체에 붙이면 가운데에 떠서 버튼과 이어지지 않는다)
+                            .confirmationDialog(Text("'\(draft.serviceName)'을(를) 삭제할까요?"), isPresented: $confirmingDelete,
+                                                titleVisibility: .visible) {
+                                Button("삭제", role: .destructive) { change(s) { modelContext.delete($0) } }
+                            } message: {
+                                Text("알림도 함께 사라져요.")
+                            }
                     } footer: {
                         if s.status == .kept { Text("알림에서 '유지할게요'를 눌러 알림을 끈 구독이에요.") }
                     }
@@ -149,13 +156,6 @@ struct SubscriptionEditView: View {
             // 화면 확인용: `-editFirst -iconPicker`로 아이콘 고르기까지 연다
             .task { if CommandLine.arguments.contains("-iconPicker") { showingIconPicker = true } }
             #endif
-            .confirmationDialog(Text("'\(draft.serviceName)'을(를) 삭제할까요?"), isPresented: $confirmingDelete, titleVisibility: .visible) {
-                Button("삭제", role: .destructive) {
-                    if let s = draft.existing { change(s) { modelContext.delete($0) } }
-                }
-            } message: {
-                Text("알림도 함께 사라져요.")
-            }
         }
     }
 

@@ -77,13 +77,6 @@ struct SubscriptionListView: View {
             }
             .sheet(item: $editing) { SubscriptionEditView(draft: $0) }
             .sheet(isPresented: $showingSettings) { SettingsView() }
-            .confirmationDialog(Text("'\(pendingDelete?.serviceName ?? "")'을(를) 삭제할까요?"),
-                                isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
-                                titleVisibility: .visible, presenting: pendingDelete) { s in
-                Button("삭제", role: .destructive) { update { modelContext.delete(s) } }
-            } message: { _ in
-                Text("알림도 함께 사라져요.")
-            }
             .alert(Text("'\(cancelCheck?.serviceName ?? "")' 해지하셨나요?"),
                    isPresented: Binding(get: { cancelCheck != nil }, set: { if !$0 { cancelCheck = nil } }),
                    presenting: cancelCheck) { s in
@@ -272,6 +265,14 @@ struct SubscriptionListView: View {
                     alwaysShowsCountdown: alwaysShowsCountdown,
                     showsActions: showsActions)
         .cardRow()
+        // 확인 창은 지우려는 그 항목에 붙인다(화면 전체에 붙이면 iOS 26에서 엉뚱한 위치에 뜬다)
+        .confirmationDialog(Text("'\(s.serviceName)'을(를) 삭제할까요?"),
+                            isPresented: Binding(get: { pendingDelete?.uuid == s.uuid }, set: { if !$0 { pendingDelete = nil } }),
+                            titleVisibility: .visible) {
+            Button("삭제", role: .destructive) { update { modelContext.delete(s) } }
+        } message: {
+            Text("알림도 함께 사라져요.")
+        }
         .swipeActions {
             // 실수로 지우지 않도록 확인을 거친다
             Button("삭제", role: .destructive) { pendingDelete = s }
