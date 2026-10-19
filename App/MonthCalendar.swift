@@ -49,7 +49,8 @@ struct MonthCalendar: View {
             }
         }
         .padding(Metrics.stack)
-        .background(Theme.glow, in: .rect(cornerRadius: Metrics.panelRadius))
+        // 세이지 판(Glow) 위에서는 흐린 숫자가 탁해 보여, 구독 카드와 같은 중립 바탕 + 테두리로 둔다
+        .cardStyle(cornerRadius: Metrics.panelRadius)
     }
 
     private func cell(_ day: Date, items: [Subscription]) -> some View {
