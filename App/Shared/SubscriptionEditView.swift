@@ -171,10 +171,12 @@ struct SubscriptionEditView: View {
                         Button("취소") { finish() }
                     }
                 }
-                // 숫자 키패드에는 완료 키가 없어 키보드 위에 닫기 버튼을 둔다
+                // 숫자 키패드에는 완료 키가 없어 키보드 위에 내리기 버튼을 둔다.
+                // 글자("완료")는 iOS 26 유리 캡슐 안에서 혼자 떠 보이고 '저장'과 헷갈려, 시스템의 키보드 내리기 기호만 쓴다
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("완료") { typing = false }
+                    Button("키보드 내리기", systemImage: "keyboard.chevron.compact.down") { typing = false }
+                        .labelStyle(.iconOnly)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장") { Task { await save() } }
