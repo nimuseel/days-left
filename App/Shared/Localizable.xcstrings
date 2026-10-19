@@ -1295,6 +1295,22 @@
         }
       }
     },
+    "서비스에서 고르기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a Service"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービスから選ぶ"
+          }
+        }
+      }
+    },
     "설정" : {
       "localizations" : {
         "en" : {
@@ -2519,18 +2535,18 @@
         }
       }
     },
-    "체험은 3일 전과 마감일, 연간 갱신은 2주 전부터 알려요." : {
+    "체험은 3일 전, 연간 갱신은 2주 전부터, 월간 갱신은 마감일에 알려요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trials: 3 days before and on the deadline. Yearly renewals: starting 2 weeks before."
+            "value" : "Trials: 3 days before. Yearly renewals: starting 2 weeks before. Monthly renewals: on the deadline."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "トライアルは3日前と期限日、年額の更新は2週間前からお知らせします。"
+            "value" : "トライアルは3日前、年額の更新は2週間前から、月額の更新は期限日にお知らせします。"
           }
         }
       }
