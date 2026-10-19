@@ -71,6 +71,13 @@ public final class Subscription {
         }
     }
 
+    /// 이번 갱신일부터 count주기의 갱신일. 앱을 열지 않아도 다음 주기 알림이 오도록 미리 예약할 때 쓴다.
+    /// rolledOver처럼 매번 원래 갱신일에서 n주기 뒤를 계산해 짧은 달을 지나도 날짜가 줄지 않는다. 주기가 없으면 이번 것만.
+    public static func cycleDates(from date: Date, cycle: Cycle?, count: Int, calendar: Calendar = .current) -> [Date] {
+        guard let cycle else { return [date] }
+        return (0..<count).map { calendar.date(byAdding: cycle == .monthly ? .month : .year, value: $0, to: date)! }
+    }
+
     /// 해지 마감이 지난 갱신을 다음 주기로 넘긴 갱신일. 마감이 오늘 이후가 될 때까지 넘긴다.
     /// 31일처럼 짧은 달을 지나면 날짜가 줄어드는 문제를 피하려고, 매번 원래 갱신일에서 n주기 뒤를 계산한다.
     public static func rolledOver(date: Date, cycle: Cycle, store: Store, now: Date = .now,

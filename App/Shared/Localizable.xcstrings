@@ -787,6 +787,22 @@
         }
       }
     },
+    "다음 마감 알림을 미리 예약해 둘게요. 한 번 열기만 하면 돼요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening it once schedules your upcoming deadline reminders."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一度開くだけで、この先の期限の通知を予約しておきます。"
+          }
+        }
+      }
+    },
     "다음 마감: %@, %@" : {
       "localizations" : {
         "en" : {
@@ -1771,6 +1787,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知で「継続する」をタップして通知をオフにしたサブスクです。"
+          }
+        }
+      }
+    },
+    "알림을 이어서 받으려면 앱을 열어 주세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the app to keep getting reminders"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知を受け取り続けるにはアプリを開いてください"
           }
         }
       }

@@ -1,3 +1,4 @@
+import BackgroundTasks
 import SwiftData
 import SwiftUI
 import TrialKit
@@ -40,6 +41,26 @@ struct TrialAlarmApp: App {
                 .fontDesign(.rounded)
         }
         .modelContainer(SharedStore.container)
+        .backgroundTask(.appRefresh(Self.refreshTaskID)) { await Self.refreshInBackground() }
+    }
+
+    /// project.yml의 BGTaskSchedulerPermittedIdentifiers와 같아야 한다
+    static let refreshTaskID = "com.nimuseel.trialalarm.refresh"
+
+    /// 앱을 오래 열지 않아도 미리 걸어 둔 알림이 줄지 않게, iOS가 깨워 줄 때 다시 채운다(실행 시점은 iOS가 정해 보장되지 않는다)
+    static func scheduleBackgroundRefresh() {
+        let request = BGAppRefreshTaskRequest(identifier: refreshTaskID)
+        request.earliestBeginDate = .now.addingTimeInterval(24 * 60 * 60)
+        try? BGTaskScheduler.shared.submit(request)
+    }
+
+    @MainActor
+    private static func refreshInBackground() async {
+        scheduleBackgroundRefresh()
+        let context = SharedStore.container.mainContext
+        // 공유 확장이 같은 저장소에 쓴 내용을 다시 읽는다
+        context.rollback()
+        await Reminders.reschedule(context)
     }
 }
 
@@ -54,6 +75,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 UNNotificationAction(identifier: Reminders.keepAction, title: String(localized: "유지할게요")),
             ], intentIdentifiers: []),
         ])
+        TrialAlarmApp.scheduleBackgroundRefresh()
         return true
     }
 

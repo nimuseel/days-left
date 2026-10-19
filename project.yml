@@ -30,6 +30,12 @@ targets:
       path: App/TrialAlarm.entitlements
       properties:
         com.apple.security.application-groups: [group.com.nimuseel.trialalarm]
+    # 백그라운드 새로고침으로 알림을 다시 채운다(TrialAlarmApp.refreshTaskID). 나머지 키는 GENERATE_INFOPLIST_FILE이 채운다
+    info:
+      path: App/Info.plist
+      properties:
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.nimuseel.trialalarm.refresh]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nimuseel.trialalarm
