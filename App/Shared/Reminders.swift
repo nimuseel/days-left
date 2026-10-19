@@ -26,6 +26,19 @@ enum Reminders {
         (defaults.object(forKey: hourKey) as? Int ?? 9, defaults.object(forKey: minuteKey) as? Int ?? 0)
     }
 
+    /// 종류별 알림 시점(마감 n일 전, 큰 수부터). 알림 설정에서 바꾸며 기본은 Subscription.reminderOffsets
+    static func offsets(kind: Subscription.Kind, cycle: Subscription.Cycle?) -> [Int] {
+        defaults.array(forKey: offsetsKey(kind: kind, cycle: cycle)) as? [Int] ?? Subscription.reminderOffsets(kind: kind, cycle: cycle)
+    }
+
+    static func offsetsKey(kind: Subscription.Kind, cycle: Subscription.Cycle?) -> String {
+        switch (kind, cycle) {
+        case (.trial, _): "offsetsTrial"
+        case (.renewal, .yearly): "offsetsYearly"
+        case (.renewal, _): "offsetsMonthly"
+        }
+    }
+
     static func requestAuthorization() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
     }
@@ -64,6 +77,17 @@ enum Reminders {
     /// 저장된 구독 전체로 알림을 다시 건다. 앱과 공유 확장이 같은 저장소를 보므로 어디서 불러도 결과가 같다.
     @MainActor
     static func reschedule(_ context: ModelContext) async {
+        // 설정을 연달아 바꾸면 여러 번 겹쳐 불린다. 지우고 다시 거는 중간에 섞이면 옛 알림이 남으므로 차례로 돌린다
+        let previous = running
+        let task = Task { await previous?.value; await scheduleAll(context) }
+        running = task
+        await task.value
+    }
+
+    @MainActor private static var running: Task<Void, Never>?
+
+    @MainActor
+    private static func scheduleAll(_ context: ModelContext) async {
         rollOverRenewals(context)
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
@@ -77,7 +101,7 @@ enum Reminders {
             .flatMap { s in
                 Subscription.cycleDates(from: s.date, cycle: s.kind == .renewal ? s.cycle : nil, count: pendingLimit).flatMap { date in
                     Subscription.reminderDates(deadline: Subscription.deadline(for: date, store: s.store),
-                                               offsets: Subscription.reminderOffsets(kind: s.kind, cycle: s.cycle),
+                                               offsets: offsets(kind: s.kind, cycle: s.cycle),
                                                hour: time.hour, minute: time.minute)
                         .map { (subscription: s, daysLeft: $0.daysLeft, date: $0.date) }
                 }

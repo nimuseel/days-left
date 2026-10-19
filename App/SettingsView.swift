@@ -1,17 +1,13 @@
 import SwiftData
 import SwiftUI
 import TrialKit
-import UserNotifications
 
-/// 설정: 알림 상태·시각, 앱 언어, 뒷면 탭 안내
+/// 설정: 알림 설정으로 가는 길, 앱 언어, 문의, 뒷면 탭 안내
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.modelContext) private var modelContext
-    @State private var status: UNAuthorizationStatus?
-    @State private var time: Date
     @State private var showingBackTapGuide = false
-    @AppStorage(Reminders.enabledKey, store: Reminders.defaults) private var enabled = true
     @State private var showingContactAddress = false
 
     private static let contactEmail = "l08c0739@gmail.com"
@@ -38,47 +34,11 @@ struct SettingsView: View {
         return components.url!
     }
 
-    init() {
-        let t = Reminders.reminderTime
-        _time = State(initialValue: Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: .now)!)
-    }
-
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    switch status {
-                    case .denied, .notDetermined, .none:
-                        LabeledContent {
-                            switch status {
-                            case .denied: Text("꺼짐").foregroundStyle(Theme.urgent)
-                            case .notDetermined: Text("아직 허용 안 함")
-                            default: EmptyView()
-                            }
-                        } label: {
-                            Label("알림", systemImage: "bell")
-                        }
-                    default:
-                        // iOS에서 허용한 뒤에는 앱 안에서 켜고 끈다
-                        Toggle(isOn: $enabled) { Label("알림", systemImage: "bell") }
-                            .tint(Theme.prominent)
-                    }
-                    if status == .denied {
-                        Button("설정에서 알림 켜기") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
-                    } else if status == .notDetermined {
-                        Button("알림 켜기") {
-                            Task {
-                                await Reminders.requestAuthorization()
-                                status = await Reminders.authorizationStatus()
-                            }
-                        }
-                    }
-                    DatePicker("알림 시각", selection: $time, displayedComponents: .hourAndMinute)
-                        .disabled(!enabled)
-                } header: {
-                    Text("알림")
-                } footer: {
-                    enabled ? Text("마감 알림을 이 시각에 보내요.") : Text("마감 알림을 보내지 않아요. 등록한 구독은 그대로 남아 있어요.")
+                    NavigationLink { NotificationSettingsView() } label: { Label("알림", systemImage: "bell") }
                 }
                 .listRowBackground(Theme.card)
 
@@ -140,14 +100,6 @@ struct SettingsView: View {
             } message: {
                 Text("쓰시는 메일 앱에서 아래 주소로 보내 주세요.\n\(Self.contactEmail)")
             }
-            .task { status = await Reminders.authorizationStatus() }
-            .onChange(of: time) { _, new in
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: new)
-                Reminders.defaults.set(parts.hour, forKey: Reminders.hourKey)
-                Reminders.defaults.set(parts.minute, forKey: Reminders.minuteKey)
-                Task { await Reminders.reschedule(modelContext) }
-            }
-            .onChange(of: enabled) { Task { await Reminders.reschedule(modelContext) } }
         }
     }
 }
