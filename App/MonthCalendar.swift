@@ -12,7 +12,11 @@ struct MonthCalendar: View {
     @Binding var month: Date
     @Binding var selected: Date
 
+    /// 가로 스크롤의 현재 페이지(그 달 1일). month와 서로 맞춘다
+    @State private var page: Date?
+
     private var calendar: Calendar { .current }
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
 
     var body: some View {
         let byDay = Dictionary(grouping: subscriptions) { calendar.startOfDay(for: $0.deadline) }
@@ -23,6 +27,7 @@ struct MonthCalendar: View {
                 Spacer()
                 Text(month.formatted(.dateTime.year().month(.wide)))
                     .font(.title3.bold())
+                    .contentTransition(.numericText())
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button("다음 달", systemImage: "chevron.right") { shift(1) }
@@ -32,24 +37,47 @@ struct MonthCalendar: View {
             .font(.headline)
             .frame(minHeight: 44)
 
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
+            // 요일 줄은 넘겨도 움직이지 않게 스크롤 밖에 둔다
             LazyVGrid(columns: columns, spacing: 4) {
                 // 영어는 "S M T W T F S"처럼 글자가 겹쳐 글자를 식별자로 쓸 수 없다
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(symbol).font(.caption.weight(.semibold)).foregroundStyle(Theme.dim)
                         .accessibilityHidden(true)
                 }
-                ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
-                    if let day {
-                        cell(day, items: byDay[day] ?? [])
-                    } else {
-                        Color.clear.frame(height: 48)
+            }
+
+            // Apple 캘린더처럼 손가락을 따라 넘기는 시스템 페이징 스크롤. 날짜 누르기·세로 스크롤과 충돌하지 않는다
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 0) {
+                    ForEach(months, id: \.self) { m in
+                        LazyVGrid(columns: columns, spacing: 4) {
+                            ForEach(Array(cells(for: m).enumerated()), id: \.offset) { _, day in
+                                if let day {
+                                    cell(day, items: byDay[day] ?? [])
+                                } else {
+                                    Color.clear.frame(height: 48)
+                                }
+                            }
+                        }
+                        .containerRelativeFrame(.horizontal)
                     }
                 }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $page)
+            .scrollIndicators(.hidden)
+            .onAppear { page = month }
+            .onChange(of: page) { _, new in
+                if let new, new != month { withAnimation(.snappy) { month = new } }
+            }
+            .onChange(of: month) { _, new in
+                if page != new { withAnimation(.snappy) { page = new } }
             }
         }
         .padding(Metrics.stack)
-        .background(Theme.glow, in: .rect(cornerRadius: Metrics.panelRadius))
+        // 세이지 판(Glow) 위에서는 흐린 숫자가 탁해 보여, 구독 카드와 같은 중립 바탕 + 테두리로 둔다
+        .cardStyle(cornerRadius: Metrics.panelRadius)
     }
 
     private func cell(_ day: Date, items: [Subscription]) -> some View {
@@ -86,13 +114,20 @@ struct MonthCalendar: View {
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// 그 달의 날짜들. 첫 주의 앞자리는 nil로 비운다(지역별 주 시작 요일을 따른다)
-    private var cells: [Date?] {
+    /// 넘길 수 있는 달: 오늘 기준 앞뒤 5년(LazyHStack이라 보이는 달만 만든다)
+    private var months: [Date] {
+        let now = calendar.date(from: calendar.dateComponents([.year, .month], from: .now))!
+        return (-60...60).map { calendar.date(byAdding: .month, value: $0, to: now)! }
+    }
+
+    /// 그 달의 날짜들. 첫 주의 앞자리와 끝은 nil로 채워 늘 6주(42칸)로 둔다(달마다 높이가 달라 아래 목록이 튀지 않게)
+    private func cells(for month: Date) -> [Date?] {
         guard let range = calendar.range(of: .day, in: .month, for: month),
               let first = calendar.date(from: calendar.dateComponents([.year, .month], from: month)) else { return [] }
         let lead = (calendar.component(.weekday, from: first) - calendar.firstWeekday + 7) % 7
-        let days = range.map { calendar.date(byAdding: .day, value: $0 - 1, to: first)! }
-        return Array(repeating: nil, count: lead) + days
+        let days: [Date?] = range.map { calendar.date(byAdding: .day, value: $0 - 1, to: first)! }
+        let filled = Array(repeating: nil, count: lead) + days
+        return filled + Array(repeating: nil, count: 42 - filled.count)
     }
 
     private var weekdaySymbols: [String] {
@@ -102,6 +137,6 @@ struct MonthCalendar: View {
     }
 
     private func shift(_ months: Int) {
-        withAnimation { month = calendar.date(byAdding: .month, value: months, to: month)! }
+        withAnimation(.snappy) { month = calendar.date(byAdding: .month, value: months, to: month)! }
     }
 }
