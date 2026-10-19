@@ -111,7 +111,7 @@ struct SubscriptionEditView: View {
                         .fixedSize()
                         TextField("금액 (선택)", text: $draft.amountInput)
                             .keyboardType(Price.hasDecimals(draft.currency) ? .decimalPad : .numberPad)
-                            .multilineTextAlignment(.trailing)
+                            // 오른쪽 정렬이면 iOS 26에서 키보드 위에 떠 있는 내리기 버튼이 숫자를 가린다
                             .focused($typing)
                     }
                     // 숫자만 남기고 통화 규칙대로 자릿수 구분을 넣는다(붙여 넣은 글자도 걸러진다)
