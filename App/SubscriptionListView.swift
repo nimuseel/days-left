@@ -13,6 +13,11 @@ struct SubscriptionListView: View {
     @Query(sort: \Subscription.date) private var subscriptions: [Subscription]
 
     @State private var editing: Draft?
+    @AppStorage("homeMode") private var mode = HomeMode.timeline
+    @AppStorage("homeListSort") private var listSort = ListSort.deadline
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var calendarMonth = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: .now))!
+    @State private var selectedDay = Calendar.current.startOfDay(for: .now)
     @AppStorage(OnboardingView.doneKey) private var onboardingDone = false
     @State private var showingSettings = false
     @State private var notificationStatus: UNAuthorizationStatus?
@@ -25,8 +30,6 @@ struct SubscriptionListView: View {
             ScrollViewReader { proxy in
                 List {
                     let active = subscriptions.filter { $0.status != .cancelled }
-                    let groups = DayGroup.make(active)
-                    let today = groups.first { $0.id == 0 }?.items.count ?? 0
                     let cancelled = subscriptions.filter { $0.status == .cancelled }
 
                     if !subscriptions.isEmpty {
@@ -38,42 +41,19 @@ struct SubscriptionListView: View {
                             .cardRow()
                         }
 
-                        // 색은 고정 배경이 아니라 함께 스크롤되는 "오늘" 패널에 둔다
-                        VStack(alignment: .leading, spacing: Metrics.stack) {
-                            Group {
-                                if today > 0 {
-                                    Text("오늘 해지할 구독 \(today)개").foregroundStyle(Theme.urgent)
-                                } else {
-                                    Text("이번 주 마감 \(groups.filter { (0...6).contains($0.id) }.reduce(0) { $0 + $1.items.count })개")
-                                        .foregroundStyle(Theme.dim)
-                                }
-                            }
-                            .font(.title3.weight(.bold))
-                            .padding(.horizontal, 6)
-
-                            WeekStrip(subscriptions: active) { day in
-                                withAnimation { proxy.scrollTo(day, anchor: .top) }
-                            }
+                        Picker("보기", selection: $mode) {
+                            Text("타임라인").tag(HomeMode.timeline)
+                            Text("캘린더").tag(HomeMode.calendar)
+                            Text("목록").tag(HomeMode.list)
                         }
-                        .padding(Metrics.stack)
-                        .background(Theme.glow, in: .rect(cornerRadius: Metrics.panelRadius))
+                        .pickerStyle(.segmented)
                         .cardRow()
 
-                        if today == 0 {
-                            ClearTodayCard(next: active.filter { Subscription.daysLeft(until: $0.deadline) > 0 }
-                                .min { $0.deadline < $1.deadline })
-                                .cardRow()
+                        switch mode {
+                        case .timeline: timeline(active: active, cancelled: cancelled, proxy: proxy)
+                        case .calendar: calendarView(active: active)
+                        case .list: listView(active: active, cancelled: cancelled)
                         }
-                    }
-
-                    // 구역 제목은 iOS가 작고 흐리게 바꾸므로 일반 행으로 둔다
-                    ForEach(groups) { group in
-                        sectionHeader(group.title).id(group.id)
-                        ForEach(group.items) { row($0) }
-                    }
-                    if !cancelled.isEmpty {
-                        sectionHeader(Text("해지함"))
-                        ForEach(cancelled) { row($0) }
                     }
                 }
             }
@@ -117,6 +97,13 @@ struct SubscriptionListView: View {
             // 화면 확인·스토어 스크린샷용: `-editFirst` 인자로 실행하면 첫 구독의 편집 화면을 연다
             .task {
                 if CommandLine.arguments.contains("-editFirst"), let first = subscriptions.first { editing = Draft(first) }
+                if CommandLine.arguments.contains("-settings") { showingSettings = true }
+                // `-testSamples add|remove`: 설정의 디버그 버튼과 같은 동작(시뮬레이터 확인용)
+                switch UserDefaults.standard.string(forKey: "testSamples") {
+                case "add": DeviceTestSamples.add(modelContext)
+                case "remove": DeviceTestSamples.remove(modelContext)
+                default: break
+                }
             }
             #endif
             .onChange(of: scenePhase) { _, phase in
@@ -169,7 +156,104 @@ struct SubscriptionListView: View {
         await Reminders.reschedule(modelContext)
     }
 
-    private func row(_ s: Subscription) -> some View {
+    // MARK: - 보기 1: 타임라인(오늘 패널 + 마감일별)
+
+    @ViewBuilder
+    private func timeline(active: [Subscription], cancelled: [Subscription], proxy: ScrollViewProxy) -> some View {
+        let groups = DayGroup.make(active)
+        let today = groups.first { $0.id == 0 }?.items.count ?? 0
+
+        // 색은 고정 배경이 아니라 함께 스크롤되는 "오늘" 패널에 둔다
+        VStack(alignment: .leading, spacing: Metrics.stack) {
+            Group {
+                if today > 0 {
+                    Text("오늘 해지할 구독 \(today)개").foregroundStyle(Theme.urgent)
+                } else {
+                    Text("이번 주 마감 \(groups.filter { (0...6).contains($0.id) }.reduce(0) { $0 + $1.items.count })개")
+                        .foregroundStyle(Theme.dim)
+                }
+            }
+            .font(.title3.weight(.bold))
+            .padding(.horizontal, 6)
+
+            WeekStrip(subscriptions: active) { day in
+                withAnimation { proxy.scrollTo(day, anchor: .top) }
+            }
+        }
+        .padding(Metrics.stack)
+        .background(Theme.glow, in: .rect(cornerRadius: Metrics.panelRadius))
+        .cardRow()
+
+        if today == 0 {
+            ClearTodayCard(next: active.filter { Subscription.daysLeft(until: $0.deadline) > 0 }
+                .min { $0.deadline < $1.deadline })
+                .cardRow()
+        }
+
+        // 구역 제목은 iOS가 작고 흐리게 바꾸므로 일반 행으로 둔다
+        ForEach(groups) { group in
+            sectionHeader(group.title).id(group.id)
+            ForEach(group.items) { row($0) }
+        }
+        if !cancelled.isEmpty {
+            sectionHeader(Text("해지함"))
+            ForEach(cancelled) { row($0) }
+        }
+    }
+
+    // MARK: - 보기 2: 캘린더(월 달력 + 고른 날의 마감)
+
+    @ViewBuilder
+    private func calendarView(active: [Subscription]) -> some View {
+        MonthCalendar(subscriptions: active, month: $calendarMonth, selected: $selectedDay)
+            .cardRow()
+
+        let items = active.filter { Calendar.current.isDate($0.deadline, inSameDayAs: selectedDay) }
+        sectionHeader(Text(selectedDay.formatted(.dateTime.month().day().weekday(.wide))))
+        if items.isEmpty {
+            Text("이 날은 해지 마감이 없어요")
+                .foregroundStyle(.secondary)
+                .listRowInsets(EdgeInsets(top: 4, leading: Metrics.screenMargin + 4, bottom: 4, trailing: Metrics.screenMargin + 4))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+        } else {
+            ForEach(items) { row($0, alwaysShowsCountdown: true) }
+        }
+    }
+
+    // MARK: - 보기 3: 목록(전체, 정렬)
+
+    @ViewBuilder
+    private func listView(active: [Subscription], cancelled: [Subscription]) -> some View {
+        let sorted = switch listSort {
+        case .deadline: active.sorted { $0.deadline < $1.deadline }
+        case .name: active.sorted { $0.serviceName.localizedStandardCompare($1.serviceName) == .orderedAscending }
+        }
+        // 큰 글자에서는 제목과 정렬 메뉴가 겹치므로 세로로 쌓는다
+        let header = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                  : AnyLayout(HStackLayout())
+        header {
+            Text("진행 중 \(active.count)개").font(.title3.bold()).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            Picker("정렬", selection: $listSort) {
+                Text("마감 가까운 순").tag(ListSort.deadline)
+                Text("이름순").tag(ListSort.name)
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+        }
+        .listRowInsets(EdgeInsets(top: Metrics.stack, leading: Metrics.screenMargin + 4, bottom: 2, trailing: Metrics.screenMargin))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+
+        ForEach(sorted) { row($0, alwaysShowsCountdown: true, showsActions: false) }
+        if !cancelled.isEmpty {
+            sectionHeader(Text("해지함"))
+            ForEach(cancelled) { row($0, alwaysShowsCountdown: true, showsActions: false) }
+        }
+    }
+
+    private func row(_ s: Subscription, alwaysShowsCountdown: Bool = false, showsActions: Bool = true) -> some View {
         TimelineRow(subscription: s,
                     edit: { editing = Draft(s) },
                     cancel: { openURL(Reminders.cancelLink(for: s)) },
@@ -184,7 +268,9 @@ struct SubscriptionListView: View {
                             }
                             editing = Draft(s)
                         }
-                    })
+                    },
+                    alwaysShowsCountdown: alwaysShowsCountdown,
+                    showsActions: showsActions)
         .cardRow()
         .swipeActions {
             // 실수로 지우지 않도록 확인을 거친다
@@ -243,4 +329,9 @@ private struct NotificationsOffBanner: View {
         .padding(Metrics.cardPadding)
         .cardStyle()
     }
+}
+
+/// 목록 보기 정렬
+enum ListSort: String {
+    case deadline, name
 }

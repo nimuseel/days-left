@@ -1,0 +1,477 @@
+{
+  "coupang": {
+    "app": "쿠팡(Coupang)-모바일 쇼핑",
+    "seller": "Coupang Corp.",
+    "bundleId": "com.coupang.Coupang"
+  },
+  "baemin": {
+    "app": "배달의민족 - 배달팁 무료 배민클럽",
+    "seller": "Woowa Bros Co., Ltd.",
+    "bundleId": "com.jawebs.baedal"
+  },
+  "yogiyo": {
+    "app": "요기요 - 배달할 때마다 포인트 적립",
+    "seller": "Wesang Co., Ltd.",
+    "bundleId": "com.yogiyo.yogiyoapp"
+  },
+  "naver": {
+    "app": "네이버 - NAVER",
+    "seller": "NAVER Corp.",
+    "bundleId": "com.nhncorp.NaverSearch"
+  },
+  "kurly": {
+    "app": "컬리 - 마켓컬리, 뷰티컬리",
+    "seller": "Kurly Corp.",
+    "bundleId": "com.kurly.MarketKurly1"
+  },
+  "tving": {
+    "app": "TVING",
+    "seller": "Tving Co.,Ltd",
+    "bundleId": "com.tving.iphone001"
+  },
+  "wavve": {
+    "app": "Wavve (웨이브)",
+    "seller": "Content Wavve Corp.",
+    "bundleId": "kr.co.captv.pooqV2"
+  },
+  "coupangplay": {
+    "app": "쿠팡플레이",
+    "seller": "Coupang Corp.",
+    "bundleId": "com.coupang.play"
+  },
+  "watcha": {
+    "app": "왓챠 - WATCHA",
+    "seller": "Watcha, Inc.",
+    "bundleId": "com.frograms.WATCHAPLAY"
+  },
+  "laftel": {
+    "app": "라프텔",
+    "seller": "Laftel Inc.",
+    "bundleId": "net.laftel.Laftel"
+  },
+  "melon": {
+    "app": "멜론(Melon)",
+    "seller": "Kakao M Corp.",
+    "bundleId": "com.iloen.iphonemelon"
+  },
+  "genie": {
+    "app": "지니뮤직 - genie",
+    "seller": "GENIE MUSIC CORP.",
+    "bundleId": "kr.co.ktmusic.genie"
+  },
+  "flo": {
+    "app": "FLO - 플로",
+    "seller": "Dreamus Company",
+    "bundleId": "kr.co.musicmates.radio"
+  },
+  "bugs": {
+    "app": "벅스 - Bugs",
+    "seller": "NHN BUGS Corporation",
+    "bundleId": "kr.co.bugs.Bugs"
+  },
+  "millie": {
+    "app": "밀리의서재",
+    "seller": "kt millie seojae Co.,Ltd",
+    "bundleId": "kr.co.millie.MillieShelf"
+  },
+  "ridi": {
+    "app": "만화 웹툰 웹소설 도서는 리디",
+    "seller": "RIDI Corporation",
+    "bundleId": "com.initialcoms.BOM"
+  },
+  "welaaa": {
+    "app": "윌라",
+    "seller": "INFLUENTIAL Inc.",
+    "bundleId": "com.influential.smartlearning"
+  },
+  "yes24": {
+    "app": "예스24 도서 서점",
+    "seller": "YES24 Co.,Ltd",
+    "bundleId": "com.yes24.Yes24-com"
+  },
+  "kakaotalk": {
+    "app": "카카오톡 KakaoTalk",
+    "seller": "Kakao Corp.",
+    "bundleId": "com.iwilab.KakaoTalk"
+  },
+  "class101": {
+    "app": "CLASS101 - 클래스101",
+    "seller": "CLASS101 Inc.",
+    "bundleId": "net.pedaling.class101"
+  },
+  "speak": {
+    "app": "스픽 (Speak) - 영어회화, 스피킹, 발음",
+    "seller": "Speakeasy Labs, Inc",
+    "bundleId": "com.selabs.speak-v2"
+  },
+  "malhaevoca": {
+    "app": "말해보카: 단어, 문법, 스피킹, 영어 회화",
+    "seller": "EpopSoft Inc.",
+    "bundleId": "kr.epopsoft.word"
+  },
+  "mybox": {
+    "app": "네이버 MYBOX - NAVER MYBOX",
+    "seller": "NAVER Corp.",
+    "bundleId": "com.nhncorp.ndrive"
+  },
+  "rakuten": {
+    "app": "楽天市場 - お買い物で楽天ポイントが貯まる便利な通販アプリ",
+    "seller": "Rakuten Group, Inc.",
+    "bundleId": "jp.co.rakuten.ichiba"
+  },
+  "demaecan": {
+    "app": "出前館 お店価格でフードデリバリー、宅配、配達をアプリで！",
+    "seller": "DEMAE-CAN CO.,LTD",
+    "bundleId": "com.demae-can.iphone"
+  },
+  "unext": {
+    "app": "U-NEXT - 映画やドラマ、アニメなどの動画が見放題",
+    "seller": "U-NEXT Co.,Ltd.",
+    "bundleId": "jp.unext.mediaplayer"
+  },
+  "abema": {
+    "app": "ABEMA(アベマ) 新しい未来のTV",
+    "seller": "ABEMATV, INC.",
+    "bundleId": "tv.abema.AbemaTV"
+  },
+  "dmmtv": {
+    "app": "DMM TV アニメ・ドラマ・映画・バラエティなどが見放題",
+    "seller": "DMM.com LLC",
+    "bundleId": "com.dmm.premium"
+  },
+  "danime": {
+    "app": "dアニメストア　アニメ動画見放題アプリ/マルチデバイス対応",
+    "seller": "NTT DOCOMO, INC.",
+    "bundleId": "jp.co.nttdocomo.danimestore"
+  },
+  "lemino": {
+    "app": "Lemino／レミノ：音楽ライブやスポーツ、ドラマ等が見放題",
+    "seller": "NTT DOCOMO, INC.",
+    "bundleId": "jp.ne.docomo.lemino.ios"
+  },
+  "fod": {
+    "app": "FOD ドラマやアニメなどテレビの動画が見放題！見逃し配信も",
+    "seller": "Fuji Television",
+    "bundleId": "jp.co.fujitv.fujitvondemandviewer"
+  },
+  "telasa": {
+    "app": "TELASAテラサ ドラマ/アニメなど話題の番組の動画を配信",
+    "seller": "KDDI CORPORATION",
+    "bundleId": "com.kddi.ios.videopassiphone"
+  },
+  "dazn": {
+    "app": "DAZN (ダゾーン) スポーツをライブ中継",
+    "seller": "DAZN Limited",
+    "bundleId": "com.dazn.theApp"
+  },
+  "linemusic": {
+    "app": "音楽 LINE MUSIC 最新の歌や曲・ミュージック多数！",
+    "seller": "LINE MUSIC CORPORATION",
+    "bundleId": "jp.line.linemusic"
+  },
+  "awa": {
+    "app": "AWA : 2億曲の音楽や歌が聴き放題の人気音楽アプリ",
+    "seller": "AWA Co. Ltd.",
+    "bundleId": "fm.awa.liverpool"
+  },
+  "rakutenmagazine": {
+    "app": "楽天マガジン-15,000冊雑誌読み放題！マンガも読める",
+    "seller": "Rakuten Group, Inc.",
+    "bundleId": "jp.co.rakuten.magazine"
+  },
+  "dmagazine": {
+    "app": "dマガジン-人気雑誌が読み放題の電子書籍アプリ",
+    "seller": "NTT DOCOMO, INC.",
+    "bundleId": "com.nttdocomo.mb.dmagazine"
+  },
+  "line": {
+    "app": "LINE",
+    "seller": "LY Corporation",
+    "bundleId": "jp.naver.line"
+  },
+  "studysapuri": {
+    "app": "スタディサプリ 小学/中学/高校/大学受験講座",
+    "seller": "Recruit Co.,Ltd.",
+    "bundleId": "jp.co.recruit.StudySapuri.Studysapuri.iPhone.1"
+  },
+  "netflix": {
+    "app": "Netflix",
+    "seller": "Netflix, Inc.",
+    "bundleId": "com.netflix.Netflix"
+  },
+  "youtube": {
+    "app": "YouTube",
+    "seller": "Google LLC",
+    "bundleId": "com.google.ios.youtube"
+  },
+  "disneyplus": {
+    "app": "Disney+",
+    "seller": "Disney Electronic Content, Inc.",
+    "bundleId": "com.disney.disneyplus"
+  },
+  "hulu": {
+    "app": "Hulu: Stream TV shows & movies",
+    "seller": "Hulu, LLC",
+    "bundleId": "com.hulu.plus"
+  },
+  "hbomax": {
+    "app": "HBO Max: Stream Movies & TV",
+    "seller": "WarnerMedia Global Digital Services, LLC",
+    "bundleId": "com.wbd.stream"
+  },
+  "paramount": {
+    "app": "Paramount+",
+    "seller": "CBS Mobile",
+    "bundleId": "com.cbsvideo.app"
+  },
+  "peacock": {
+    "app": "Peacock TV: Stream TV & Movies",
+    "seller": "Peacock TV LLC",
+    "bundleId": "com.peacocktv.peacock"
+  },
+  "appletv": {
+    "app": "Apple TV",
+    "seller": "Apple Inc.",
+    "bundleId": "com.apple.tv"
+  },
+  "youtubetv": {
+    "app": "YouTube TV",
+    "seller": "Google LLC",
+    "bundleId": "com.google.ios.youtubeunplugged"
+  },
+  "crunchyroll": {
+    "app": "Crunchyroll",
+    "seller": "Crunchyroll, LLC",
+    "bundleId": "com.crunchyroll.iphone"
+  },
+  "amazon": {
+    "app": "Amazon Shopping",
+    "seller": "AMZN Mobile LLC",
+    "bundleId": "com.amazon.Amazon"
+  },
+  "spotify": {
+    "app": "Spotify: Music and Podcasts",
+    "seller": "Spotify",
+    "bundleId": "com.spotify.client"
+  },
+  "applemusic": {
+    "app": "Apple Music",
+    "seller": "Apple Inc.",
+    "bundleId": "com.apple.Music"
+  },
+  "amazonmusic": {
+    "app": "Amazon Music: Songs & Podcasts",
+    "seller": "AMZN Mobile LLC",
+    "bundleId": "com.amazon.mp3.AmazonCloudPlayer"
+  },
+  "tidal": {
+    "app": "TIDAL Music: HiFi Sound",
+    "seller": "TIDAL Music AS",
+    "bundleId": "com.aspiro.TIDAL"
+  },
+  "siriusxm": {
+    "app": "SiriusXM: Music, Sports & News",
+    "seller": "Sirius XM Radio, LLC",
+    "bundleId": "com.siriusxm.siriusxmonline"
+  },
+  "audible": {
+    "app": "Audible: Audiobooks & Podcasts",
+    "seller": "Audible, Inc.",
+    "bundleId": "com.audible.iphone"
+  },
+  "kindle": {
+    "app": "Amazon Kindle: Reading App",
+    "seller": "AMZN Mobile LLC",
+    "bundleId": "com.amazon.Lassen"
+  },
+  "scribd": {
+    "app": "Scribd: 170M+ documents",
+    "seller": "Scribd",
+    "bundleId": "com.scribd.docs"
+  },
+  "chatgpt": {
+    "app": "ChatGPT",
+    "seller": "OpenAI OpCo, LLC",
+    "bundleId": "com.openai.chat"
+  },
+  "claude": {
+    "app": "Claude by Anthropic",
+    "seller": "Anthropic PBC",
+    "bundleId": "com.anthropic.claude"
+  },
+  "gemini": {
+    "app": "Google Gemini",
+    "seller": "Google LLC",
+    "bundleId": "com.google.gemini"
+  },
+  "copilot": {
+    "app": "Microsoft Copilot",
+    "seller": "Microsoft Corporation",
+    "bundleId": "com.microsoft.officemobile"
+  },
+  "perplexity": {
+    "app": "Perplexity - AI Search & Chat",
+    "seller": "Perplexity AI Inc.",
+    "bundleId": "ai.perplexity.app"
+  },
+  "notion": {
+    "app": "Notion: Notes, Tasks, AI",
+    "seller": "Notion Labs, Incorporated",
+    "bundleId": "notion.id"
+  },
+  "evernote": {
+    "app": "Evernote: AI Notes & Notebook",
+    "seller": "Evernote Corporation",
+    "bundleId": "com.evernote.iPhone.Evernote"
+  },
+  "todoist": {
+    "app": "Todoist: To Do List & Calendar",
+    "seller": "Todoist Inc.",
+    "bundleId": "com.todoist.ios"
+  },
+  "canva": {
+    "app": "Canva AI Photo & Video Editor",
+    "seller": "Canva Pty Ltd",
+    "bundleId": "com.canva.canvaeditor"
+  },
+  "figma": {
+    "app": "Figma",
+    "seller": "Figma, Inc.",
+    "bundleId": "com.figma.FigmaMirror"
+  },
+  "googleone": {
+    "app": "Google One",
+    "seller": "Google LLC",
+    "bundleId": "com.google.one"
+  },
+  "dropbox": {
+    "app": "Dropbox: Cloud Storage Backup",
+    "seller": "Dropbox, Inc.",
+    "bundleId": "com.getdropbox.Dropbox"
+  },
+  "onepassword": {
+    "app": "1Password: Password Manager",
+    "seller": "AgileBits Inc.",
+    "bundleId": "com.1password.1password"
+  },
+  "nordvpn": {
+    "app": "NordVPN: VPN Fast & Secure",
+    "seller": "Nordvpn S.A.",
+    "bundleId": "com.nordvpn.NordVPN"
+  },
+  "expressvpn": {
+    "app": "ExpressVPN · Secure & Fast VPN",
+    "seller": "Expressco Services, LLC",
+    "bundleId": "com.expressvpn.iosvpn"
+  },
+  "duolingo": {
+    "app": "Duolingo: Learn Languages",
+    "seller": "Duolingo, Inc",
+    "bundleId": "com.duolingo.DuolingoMobile"
+  },
+  "babbel": {
+    "app": "Babbel - Language Learning",
+    "seller": "Babbel GmbH",
+    "bundleId": "com.babbel.babbelMulti"
+  },
+  "masterclass": {
+    "app": "MasterClass: Online Classes",
+    "seller": "Yanka Industries, Inc.",
+    "bundleId": "com.masterclass.production"
+  },
+  "coursera": {
+    "app": "Coursera: Grow your career",
+    "seller": "Coursera, Inc.",
+    "bundleId": "org.coursera.coursera"
+  },
+  "headspace": {
+    "app": "Headspace: Sleep & Meditation",
+    "seller": "Headspace Inc.",
+    "bundleId": "com.getsomeheadspace.headspace"
+  },
+  "calm": {
+    "app": "Calm",
+    "seller": "Calm.com, Inc.",
+    "bundleId": "com.calm.calmapp"
+  },
+  "strava": {
+    "app": "Strava: Run, Bike, Walk",
+    "seller": "Strava Inc.",
+    "bundleId": "com.strava.stravaride"
+  },
+  "peloton": {
+    "app": "Peloton: Fitness & Workouts",
+    "seller": "Peloton Interactive, Inc.",
+    "bundleId": "com.Peloton.PelotonApp"
+  },
+  "fitbit": {
+    "app": "Google Health (Fitbit)",
+    "seller": "Google LLC",
+    "bundleId": "com.fitbit.FitbitMobile"
+  },
+  "nyt": {
+    "app": "NYTimes: US and World News",
+    "seller": "The New York Times Company",
+    "bundleId": "com.nytimes.NYTimes"
+  },
+  "wapo": {
+    "app": "Washington Post: Breaking News",
+    "seller": "The Washington Post Company",
+    "bundleId": "com.pointabout.washingtonpost"
+  },
+  "medium": {
+    "app": "Medium: Read & Write Stories",
+    "seller": "A Medium Corporation",
+    "bundleId": "com.medium.reader"
+  },
+  "linkedin": {
+    "app": "LinkedIn: Community & Network",
+    "seller": "LinkedIn Corporation",
+    "bundleId": "com.linkedin.LinkedIn"
+  },
+  "x": {
+    "app": "X",
+    "seller": "X Corp.",
+    "bundleId": "com.atebits.Tweetie2"
+  },
+  "discord": {
+    "app": "Discord - Talk, Play, Hang Out",
+    "seller": "Discord Inc.",
+    "bundleId": "com.hammerandchisel.discord"
+  },
+  "nso": {
+    "app": "Nintendo Switch App",
+    "seller": "Nintendo Co., Ltd.",
+    "bundleId": "com.nintendo.znca"
+  },
+  "playstation": {
+    "app": "PlayStation App",
+    "seller": "PlayStation Mobile Inc.",
+    "bundleId": "com.playstation.eu.playstationadhoc"
+  },
+  "xbox": {
+    "app": "XBOX",
+    "seller": "Microsoft Corporation",
+    "bundleId": "com.microsoft.smartglass"
+  },
+  "uber": {
+    "app": "Uber - Rides, Eats, Hotels",
+    "seller": "Uber Technologies, Inc.",
+    "bundleId": "com.ubercab.UberClient"
+  },
+  "doordash": {
+    "app": "DoorDash: Food, Grocery, More",
+    "seller": "DoorDash, Inc.",
+    "bundleId": "doordash.DoorDashConsumer"
+  },
+  "instacart": {
+    "app": "Instacart: Groceries & Food",
+    "seller": "Maplebear Inc",
+    "bundleId": "com.instacart"
+  },
+  "walmart": {
+    "app": "Walmart: Shopping & Savings",
+    "seller": "Walmart",
+    "bundleId": "com.walmart.electronics"
+  }
+}

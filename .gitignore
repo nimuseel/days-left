@@ -7,3 +7,5 @@ fixtures/screenshots/
 App/TrialAlarm.entitlements
 Share/TrialShare.entitlements
 Share/Info.plist
+build/
+__pycache__/

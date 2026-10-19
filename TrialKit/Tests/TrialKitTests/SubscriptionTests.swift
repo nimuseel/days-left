@@ -60,8 +60,80 @@ private var seoul: Calendar {
 }
 
 @Test func presetsFollowRegion() {
-    #expect(Presets.services(region: "KR").first == "쿠팡 와우")
+    #expect(Presets.services(region: "KR").first == "쿠팡")
     #expect(Presets.services(region: "JP").first == "Amazonプライム")
-    #expect(Presets.services(region: "US") == Presets.fallback)
-    #expect(Presets.services(region: nil) == Presets.fallback)
+    #expect(Presets.services(region: "US") == Presets.global.map(\.name))
+    #expect(Presets.services(region: nil) == Presets.global.map(\.name))
+    // 같은 지역 목록 안에 중복 이름이 없어야 목록 화면 id가 겹치지 않는다
+    for region in ["KR", "JP", nil] as [String?] {
+        let names = Presets.services(region: region)
+        #expect(Set(names).count == names.count)
+    }
 }
+
+@Test(arguments: [
+    ("넷플릭스", ServiceCategory.video),
+    ("netflix", .video),               // 대소문자 무시
+    ("YouTube Music", .music),         // 프리셋에 없지만 "music"이 "tv"보다 먼저 잡힌다
+    ("네이버 웹툰 쿠키", .reading),
+    ("우리집 OTT TV", .video),
+    ("Some VPN", .security),
+])
+func categoryForName(_ name: String, _ expected: ServiceCategory) {
+    #expect(Presets.category(for: name) == expected)
+}
+
+@Test func unknownNameHasNoCategory() {
+    #expect(Presets.category(for: "Zzyzx") == nil)
+}
+
+@Test func presetLogosMatchPresetsAndAssets() throws {
+    let names = Set((Presets.korea + Presets.japan + Presets.global).map(\.name))
+    // 테스트 파일에서 저장소 루트를 찾아 앱 에셋 폴더를 확인한다(이름을 잘못 쓰면 앱에서 빈 아이콘이 나온다)
+    let assets = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../../App/Shared/Logos.xcassets")
+    for (name, logo) in Presets.logos {
+        #expect(names.contains(name), "\(name)는 프리셋에 없다")
+        #expect(FileManager.default.fileExists(atPath: assets.appending(path: "\(logo).imageset").path), "\(logo)")
+    }
+    #expect(Presets.logo(for: "netflix ") == "netflix")  // 대소문자·공백 무시
+    #expect(Presets.logo(for: "iCloud+") == nil)        // 대표 앱이 없으면 분야 기호
+}
+
+/// 프리셋은 서비스 이름만 두고, 읽어 온 이름의 플랜 단어는 떼어서 찾는다
+@Test(arguments: [
+    ("ChatGPT Plus", "ChatGPT"), ("Claude Max", "Claude"), ("Gemini Advanced", "Gemini"), ("YouTube Premium", "YouTube"),
+    ("유튜브 프리미엄", "유튜브"), ("ABEMAプレミアム", "ABEMA"), ("Amazon Music Unlimited", "Amazon Music"), ("Apple TV+", "Apple TV"),
+    ("Disney+", "Disney+"),            // 이름 자체에 붙은 +는 그대로
+    ("Kindle Unlimited", "Kindle Unlimited"), ("PlayStation Plus", "PlayStation Plus"),  // 서비스 이름인 것은 그대로
+])
+func presetNameDropsPlan(_ name: String, _ expected: String) {
+    #expect(Presets.presetName(for: name) == expected)
+}
+
+@Test func presetsHaveNoPlanNames() {
+    let keep: Set = ["Disney+", "디즈니+", "Paramount+", "HBO Max", "Kindle Unlimited", "PlayStation Plus"]
+    for name in Presets.allNames where !keep.contains(name) {
+        #expect(!Presets.planWords.contains { name.lowercased().hasSuffix($0) }, "\(name)")
+    }
+    #expect(Presets.presetName(for: "YouTube Music Premium") == nil)  // YouTube로 잘못 묶지 않는다
+    #expect(Presets.category(for: "YouTube Music Premium") == .music)
+}
+
+@Test func iconChoiceRoundTrip() {
+    for choice in [ServiceIconChoice.symbol("music.note"), .text("🍿"), .text("A")] {
+        #expect(ServiceIconChoice(encoded: choice.encoded) == choice)
+    }
+    #expect(ServiceIconChoice(encoded: nil) == nil)
+    #expect(ServiceIconChoice(encoded: "text:") == nil)
+}
+
+#if canImport(AppKit)
+import AppKit
+
+/// 기호 이름을 잘못 쓰면 화면에 빈칸이 나오므로 실제로 있는지 확인한다
+@Test func allSymbolsExist() {
+    for name in ServiceIconChoice.pickerSymbols {
+        #expect(NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil, "\(name)")
+    }
+}
+#endif

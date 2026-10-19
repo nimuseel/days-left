@@ -111,12 +111,6 @@
     },
     "%lld단계 중 %lld단계" : {
       "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld단계 중 %2$lld단계"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld段階中%2$lld段階"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld단계 중 %2$lld단계"
           }
         }
       }
@@ -303,6 +303,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iOSの設定でこのアプリの言語を変更できます。"
+          }
+        }
+      }
+    },
+    "갈색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brown"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウン"
           }
         }
       }
@@ -547,6 +563,54 @@
         }
       }
     },
+    "기본 아이콘은 서비스 이름으로 정해요. 알려진 서비스는 앱 아이콘을, 그 밖에는 분야 기호를 써요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The default icon comes from the service name: the app icon for known services, otherwise a category symbol."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標準のアイコンはサービス名で決まります。よく知られたサービスはアプリのアイコン、それ以外は分野の記号を使います。"
+          }
+        }
+      }
+    },
+    "기본으로 되돌리기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to Default"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトに戻す"
+          }
+        }
+      }
+    },
+    "기호" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symbols"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記号"
+          }
+        }
+      }
+    },
     "꺼짐" : {
       "localizations" : {
         "en" : {
@@ -611,6 +675,22 @@
         }
       }
     },
+    "남색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネイビー"
+          }
+        }
+      }
+    },
     "내일" : {
       "localizations" : {
         "en" : {
@@ -655,6 +735,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "進行中に戻す"
+          }
+        }
+      }
+    },
+    "다음 달" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の月"
           }
         }
       }
@@ -783,6 +879,22 @@
         }
       }
     },
+    "마감 가까운 순" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nearest Deadline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限が近い順"
+          }
+        }
+      }
+    },
     "마감 알림을 이 시각에 보내요." : {
       "localizations" : {
         "en" : {
@@ -879,6 +991,22 @@
         }
       }
     },
+    "목록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リスト"
+          }
+        }
+      }
+    },
     "무료 체험" : {
       "localizations" : {
         "en" : {
@@ -911,6 +1039,38 @@
         }
       }
     },
+    "베리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berry"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベリー"
+          }
+        }
+      }
+    },
+    "보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示"
+          }
+        }
+      }
+    },
     "사진에서 고르기" : {
       "localizations" : {
         "en" : {
@@ -939,6 +1099,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除"
+          }
+        }
+      }
+    },
+    "색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色"
           }
         }
       }
@@ -987,6 +1163,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サービス名を検索"
+          }
+        }
+      }
+    },
+    "서비스 이름과 아이콘은 각 소유자의 상표이며, 이 앱은 해당 서비스와 관련이 없어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service names and icons are trademarks of their respective owners. This app is not affiliated with those services."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービス名とアイコンは各所有者の商標です。このアプリは各サービスと提携していません。"
           }
         }
       }
@@ -1099,6 +1291,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定で通知をオンにする"
+          }
+        }
+      }
+    },
+    "세이지" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セージ"
           }
         }
       }
@@ -1291,6 +1499,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下のボタンでそのスクリーンショットを選びます"
+          }
+        }
+      }
+    },
+    "아이콘" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイコン"
           }
         }
       }
@@ -1675,6 +1899,22 @@
         }
       }
     },
+    "올리브" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olive"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オリーブ"
+          }
+        }
+      }
+    },
     "완료" : {
       "localizations" : {
         "en" : {
@@ -1803,6 +2043,22 @@
         }
       }
     },
+    "이 날은 해지 마감이 없어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cancellation deadlines on this day"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この日に解約期限はありません"
+          }
+        }
+      }
+    },
     "이 날짜가 맞아요" : {
       "localizations" : {
         "en" : {
@@ -1815,6 +2071,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この日付で合っています"
+          }
+        }
+      }
+    },
+    "이름순" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前順"
+          }
+        }
+      }
+    },
+    "이모지·글자" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emoji or Letter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絵文字・文字"
+          }
+        }
+      }
+    },
+    "이모지나 글자 하나" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One emoji or letter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絵文字か文字1つ"
           }
         }
       }
@@ -1895,6 +2199,22 @@
         }
       }
     },
+    "이전 달" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前の月"
+          }
+        }
+      }
+    },
     "읽는 중…" : {
       "localizations" : {
         "en" : {
@@ -1907,6 +2227,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "読み取り中…"
+          }
+        }
+      }
+    },
+    "자주" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purple"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パープル"
           }
         }
       }
@@ -1939,6 +2275,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "定期更新"
+          }
+        }
+      }
+    },
+    "정렬" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び替え"
           }
         }
       }
@@ -1991,6 +2343,22 @@
         }
       }
     },
+    "진행 중 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Active"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進行中 %lld件"
+          }
+        }
+      }
+    },
     "첫 구독을 등록해 볼까요?" : {
       "localizations" : {
         "en" : {
@@ -2003,6 +2371,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最初のサブスクを登録しましょう"
+          }
+        }
+      }
+    },
+    "청록" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ティール"
           }
         }
       }
@@ -2071,6 +2455,22 @@
         }
       }
     },
+    "캘린더" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダー"
+          }
+        }
+      }
+    },
     "켜짐" : {
       "localizations" : {
         "en" : {
@@ -2083,6 +2483,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オン"
+          }
+        }
+      }
+    },
+    "타임라인" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイムライン"
+          }
+        }
+      }
+    },
+    "테라코타" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terracotta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テラコッタ"
           }
         }
       }

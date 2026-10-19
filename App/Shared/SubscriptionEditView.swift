@@ -8,6 +8,7 @@ struct SubscriptionEditView: View {
     @Environment(\.openURL) private var openURL
     @State var draft: Draft
     @State private var confirmingDelete = false
+    @State private var showingIconPicker = false
     /// 직접 입력 탭처럼 시트가 아닌 곳에 넣으면 취소 버튼을 숨긴다
     var isEmbedded = false
     /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때(저장·취소 모두) 따로 알린다
@@ -23,7 +24,8 @@ struct SubscriptionEditView: View {
                 // 입력하는 대로 목록에 보일 카드를 미리 보여 준다
                 SubscriptionCard(name: draft.serviceName, kind: draft.kind,
                                  cycle: draft.kind == .renewal ? draft.cycle : nil, store: draft.store,
-                                 date: draft.date, price: draft.priceText.isEmpty ? nil : draft.priceText)
+                                 date: draft.date, price: draft.priceText.isEmpty ? nil : draft.priceText,
+                                 icon: draft.icon, colorIndex: draft.colorIndex)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
 
@@ -48,6 +50,12 @@ struct SubscriptionEditView: View {
 
                 Section {
                     TextField("서비스 이름", text: $draft.serviceName)
+                    Button { showingIconPicker = true } label: {
+                        LabeledContent("아이콘") {
+                            ServiceIcon(name: draft.serviceName, icon: draft.icon, colorIndex: draft.colorIndex, size: 30)
+                        }
+                    }
+                    .foregroundStyle(.primary)
                     Picker("종류", selection: $draft.kind) {
                         Text("무료 체험").tag(Subscription.Kind.trial)
                         Text("정기 갱신").tag(Subscription.Kind.renewal)
@@ -134,6 +142,13 @@ struct SubscriptionEditView: View {
                         .disabled(!hasName || draft.dateNote == .notFound)
                 }
             }
+            .sheet(isPresented: $showingIconPicker) {
+                IconPicker(name: draft.serviceName, icon: $draft.icon, colorIndex: $draft.colorIndex)
+            }
+            #if DEBUG
+            // 화면 확인용: `-editFirst -iconPicker`로 아이콘 고르기까지 연다
+            .task { if CommandLine.arguments.contains("-iconPicker") { showingIconPicker = true } }
+            #endif
             .confirmationDialog(Text("'\(draft.serviceName)'을(를) 삭제할까요?"), isPresented: $confirmingDelete, titleVisibility: .visible) {
                 Button("삭제", role: .destructive) {
                     if let s = draft.existing { change(s) { modelContext.delete($0) } }

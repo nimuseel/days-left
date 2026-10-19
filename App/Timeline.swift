@@ -86,6 +86,10 @@ struct TimelineRow: View {
     let cancel: () -> Void
     /// 끝난 체험의 결과: true면 해지함, false면 유료로 계속 씀
     let resolveTrial: (_ cancelled: Bool) -> Void
+    /// 날짜별 묶음이 없는 목록 보기에서는 남은 날을 항상 보여 준다
+    var alwaysShowsCountdown = false
+    /// 목록 보기처럼 훑어보는 화면에서는 해지 링크·체험 결과 버튼을 빼고 한 줄로 보여 준다(편집 화면에서 할 수 있다)
+    var showsActions = true
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -100,7 +104,9 @@ struct TimelineRow: View {
             Button(action: edit) { summary(s, days: days, cancelled: cancelled) }
                 .buttonStyle(.plain)
 
-            if trialEnded {
+            if !showsActions {
+                EmptyView()
+            } else if trialEnded {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("체험이 끝났어요. 어떻게 됐나요?").font(.subheadline.weight(.semibold))
                     HStack {
@@ -138,7 +144,7 @@ struct TimelineRow: View {
                 .frame(width: 4)
                 .accessibilityHidden(true)
             layout {
-                ServiceMonogram(name: s.serviceName)
+                ServiceIcon(name: s.serviceName, icon: s.icon, colorIndex: s.colorIndex)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: s.serviceName).font(.headline).lineLimit(large ? nil : 2)
                     (kindText(s) + Text(verbatim: " · ") + Text(s.store == .appStore ? "App Store" : "웹·카드"))
@@ -157,7 +163,7 @@ struct TimelineRow: View {
                         Text(verbatim: price).font(.subheadline.weight(.semibold)).monospacedDigit()
                     }
                     // 날짜 묶음 제목이 이미 날짜를 말해 주므로, 날짜가 묶음에 드러나지 않는 경우에만 D-n을 보여 준다
-                    if !cancelled && (days > 6 || days < 0) {
+                    if !cancelled && (alwaysShowsCountdown || days > 6 || days < 0) {
                         Countdown(days: days, style: .subheadline).foregroundStyle(Theme.urgency(days))
                     }
                 }

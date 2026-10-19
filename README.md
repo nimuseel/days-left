@@ -20,4 +20,4 @@ open TrialAlarm.xcodeproj
 cd TrialKit && swift test      # 해석기 테스트
 ```
 
-디버그 빌드를 `-seedSamples` 인자로 실행하면 샘플 구독이 채워지고, `-editFirst`를 더하면 첫 구독의 편집 화면이, `-tab screenshot|services|manual`을 주면 해당 탭이 열린다(화면 확인·스토어 스크린샷용, 이때 온보딩은 건너뛴다). `-onboarding`은 온보딩을 다시 보여 주고 `-onboardingStep 2|3`으로 단계를 고른다.
+디버그 빌드를 `-seedSamples` 인자로 실행하면 샘플 구독이 채워지고, `-editFirst`를 더하면 첫 구독의 편집 화면이, `-tab screenshot|services|manual`을 주면 해당 탭이 열린다(화면 확인·스토어 스크린샷용, 이때 온보딩은 건너뛴다). `-onboarding`은 온보딩을 다시 보여 주고 `-onboardingStep 2|3`으로 단계를 고른다. 오늘 탭 보기는 `-homeMode timeline|calendar|list`로 고른다(UserDefaults 인자).
