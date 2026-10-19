@@ -1,7 +1,7 @@
 import SwiftUI
 import TrialKit
 
-/// 타임라인의 하루 묶음. id는 마감까지 남은 일수(지남 -1, 오늘 0, 내일 1, …, 다음 주까지 날짜별, 2주 뒤 이후는 14)
+/// 타임라인의 하루 묶음. id는 마감까지 남은 일수(지남 -1, 오늘 0, 내일 1, …, 일주일 뒤 이후는 7)
 struct DayGroup: Identifiable {
     let id: Int
     let items: [Subscription]
@@ -9,7 +9,7 @@ struct DayGroup: Identifiable {
     /// 진행 중인 구독을 마감일 기준으로 묶는다. 결제 경로마다 마감이 달라 갱신일이 아니라 마감일로 묶는다.
     static func make(_ subscriptions: [Subscription]) -> [DayGroup] {
         let sorted = subscriptions.sorted { $0.deadline < $1.deadline }
-        let bucket = { (s: Subscription) in min(max(Subscription.daysLeft(until: s.deadline), -1), WeekStrip.days) }
+        let bucket = { (s: Subscription) in min(max(Subscription.daysLeft(until: s.deadline), -1), 7) }
         return Dictionary(grouping: sorted, by: bucket)
             .map { DayGroup(id: $0.key, items: $0.value) }
             .sorted { $0.id < $1.id }
@@ -20,23 +20,22 @@ struct DayGroup: Identifiable {
         case ..<0: Text("마감 지남")
         case 0: Text("오늘")
         case 1: Text("내일")
-        case WeekStrip.days...: Text("나중에")
+        case 7...: Text("나중에")
         default: Text(Calendar.current.date(byAdding: .day, value: id, to: .now)!
             .formatted(.dateTime.month().day().weekday(.wide)))
         }
     }
 }
 
-/// 오늘부터 2주(이번 주·다음 주 두 줄). 마감이 있는 날에 점을 찍고, 누르면 그날로 스크롤한다.
+/// 오늘부터 7일. 마감이 있는 날에 점을 찍고, 누르면 그날로 스크롤한다.
 struct WeekStrip: View {
-    static let days = 14
     let subscriptions: [Subscription]
     let select: (Int) -> Void
 
     var body: some View {
         let calendar = Calendar.current
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
-            ForEach(0..<Self.days, id: \.self) { offset in
+        HStack(spacing: 4) {
+            ForEach(0..<7, id: \.self) { offset in
                 let date = calendar.date(byAdding: .day, value: offset, to: .now)!
                 let count = subscriptions.filter { Subscription.daysLeft(until: $0.deadline) == offset }.count
                 let cell = VStack(spacing: 6) {
