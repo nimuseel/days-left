@@ -10,6 +10,7 @@ struct SubscriptionEditView: View {
     @State private var confirmingDelete = false
     @State private var anchors = AnchorFrames()
     @State private var showingIconPicker = false
+    @FocusState private var typing: Bool
     /// 직접 입력 탭처럼 시트가 아닌 곳에 넣으면 취소 버튼을 숨긴다
     var isEmbedded = false
     /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때(저장·취소 모두) 따로 알린다
@@ -51,6 +52,7 @@ struct SubscriptionEditView: View {
 
                 Section {
                     TextField("서비스 이름", text: $draft.serviceName)
+                        .focused($typing)
                     Button { showingIconPicker = true } label: {
                         LabeledContent("아이콘") {
                             ServiceIcon(name: draft.serviceName, icon: draft.icon, colorIndex: draft.colorIndex, size: 30)
@@ -110,6 +112,7 @@ struct SubscriptionEditView: View {
                         TextField("금액 (선택)", text: $draft.amountInput)
                             .keyboardType(Price.hasDecimals(draft.currency) ? .decimalPad : .numberPad)
                             .multilineTextAlignment(.trailing)
+                            .focused($typing)
                     }
                     // 숫자만 남기고 통화 규칙대로 자릿수 구분을 넣는다(붙여 넣은 글자도 걸러진다)
                     .onChange(of: draft.amountInput) { _, new in
@@ -160,11 +163,18 @@ struct SubscriptionEditView: View {
             .navigationTitle(isEmbedded ? LocalizedStringKey("직접 입력")
                              : draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))
             .navigationBarTitleDisplayMode(.inline)
+            // 목록을 끌어내려도 키보드가 내려간다
+            .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 if !isEmbedded {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("취소") { finish() }
                     }
+                }
+                // 숫자 키패드에는 완료 키가 없어 키보드 위에 닫기 버튼을 둔다
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("완료") { typing = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장") { Task { await save() } }
