@@ -943,6 +943,34 @@
         }
       }
     },
+    "마감 %lld일 전" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Day Before"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Days Before"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限の%lld日前"
+          }
+        }
+      }
+    },
     "마감 가까운 순" : {
       "localizations" : {
         "en" : {
@@ -1051,6 +1079,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "期限切れ"
+          }
+        }
+      }
+    },
+    "마감일" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the Deadline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限日"
           }
         }
       }
@@ -1823,18 +1867,18 @@
         }
       }
     },
-    "알림을 켜야 결제되기 전에 놓치지 않아요. 알림 시각은 설정에서 바꿀 수 있어요." : {
+    "알림을 켜야 결제되기 전에 놓치지 않아요. 알림 시각과 며칠 전에 알릴지는 설정에서 바꿀 수 있어요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn on notifications so you never miss a deadline. You can change the time in Settings."
+            "value" : "Turn on notifications so you never miss a deadline. You can change the time and how many days ahead in Settings."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通知をオンにすると、請求前の期限を逃しません。通知時刻は設定で変更できます。"
+            "value" : "通知をオンにすると、請求前の期限を逃しません。通知時刻と何日前に知らせるかは設定で変更できます。"
           }
         }
       }
@@ -1915,6 +1959,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "年額"
+          }
+        }
+      }
+    },
+    "연간 갱신" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly Renewals"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年額の更新"
           }
         }
       }
@@ -2087,6 +2147,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月額"
+          }
+        }
+      }
+    },
+    "월간 갱신" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly Renewals"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月額の更新"
           }
         }
       }
@@ -2632,6 +2708,7 @@
       }
     },
     "켜짐" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2691,6 +2768,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "編集"
+          }
+        }
+      }
+    },
+    "하나는 남겨 둬야 해요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep at least one."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少なくとも1つは選んでください。"
           }
         }
       }

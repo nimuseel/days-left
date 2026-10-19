@@ -143,7 +143,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: Metrics.section) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("마감 전에 이렇게 알려 드려요").font(.title.bold()).accessibilityAddTraits(.isHeader)
-                Text("알림을 켜야 결제되기 전에 놓치지 않아요. 알림 시각은 설정에서 바꿀 수 있어요.")
+                Text("알림을 켜야 결제되기 전에 놓치지 않아요. 알림 시각과 며칠 전에 알릴지는 설정에서 바꿀 수 있어요.")
                     .foregroundStyle(.secondary)
             }
             NotificationPreview(subscription: nearest)
@@ -240,7 +240,7 @@ private struct NotificationPreview: View {
         // 실제로 처음 오는 알림(월간 갱신은 마감일 하나뿐이라 "3일 남음"을 보여 주면 틀린다)
         let days = subscription.map { s in
             let left = Subscription.daysLeft(until: s.deadline)
-            return Subscription.reminderOffsets(kind: s.kind, cycle: s.cycle).first { $0 <= left } ?? 0
+            return Reminders.offsets(kind: s.kind, cycle: s.cycle).first { $0 <= left } ?? 0
         } ?? 3
         let t = Reminders.reminderTime
         let time = Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: .now)!
