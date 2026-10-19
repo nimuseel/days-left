@@ -279,8 +279,8 @@ struct SubscriptionListView: View {
         .recordAnchor(s.uuid, in: anchors)
         .cardRow()
         .swipeActions {
-            // 실수로 지우지 않도록 확인을 거친다
-            Button("삭제", role: .destructive) { pendingDelete = s }
+            // 실수로 지우지 않도록 확인을 거친다. role: .destructive면 확인 전에 칸이 사라졌다 돌아오며 깜빡이므로 색만 입힌다
+            Button("삭제") { pendingDelete = s }.tint(.red)
             if s.status != .cancelled {
                 Button("해지 완료") { update { s.status = .cancelled } }.tint(.green)
             }
