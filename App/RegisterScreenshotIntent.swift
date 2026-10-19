@@ -45,7 +45,7 @@ struct RegisterScreenshotIntent: AppIntent {
         }
         // 단축어는 권한 창을 띄울 수 없으므로, 알림이 꺼져 있으면 앱에서 켜도록 알린다
         let status = await Reminders.authorizationStatus()
-        let allowed = status == .authorized || status == .provisional || status == .ephemeral
+        let allowed = Reminders.enabled && (status == .authorized || status == .provisional || status == .ephemeral)
         let warning = allowed ? "" : "\n" + String(localized: "알림이 꺼져 있어요. 앱을 열어 알림을 켜 주세요.")
         return .result(dialog: "\(summary.joined(separator: "\n"))\(warning)")
     }

@@ -895,6 +895,22 @@
         }
       }
     },
+    "마감 알림을 보내지 않아요. 등록한 구독은 그대로 남아 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadline reminders are off. Your subscriptions stay saved."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限の通知は送りません。登録したサブスクはそのまま残ります。"
+          }
+        }
+      }
+    },
     "마감 알림을 이 시각에 보내요." : {
       "localizations" : {
         "en" : {

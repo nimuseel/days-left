@@ -15,7 +15,11 @@ enum Reminders {
     static var defaults: UserDefaults { UserDefaults(suiteName: SharedStore.appGroup)! }
     static let hourKey = "reminderHour"
     static let minuteKey = "reminderMinute"
+    static let enabledKey = "remindersEnabled"
     private static let pendingCancelKey = "pendingCancelCheck"
+
+    /// 앱 안에서 알림을 껐는지. iOS 권한과 별개로, 끄면 예약된 알림을 모두 지운다
+    static var enabled: Bool { defaults.object(forKey: enabledKey) as? Bool ?? true }
 
     /// 알림 시각. 설정 화면에서 바꾸며 기본은 오전 9시
     static var reminderTime: (hour: Int, minute: Int) {
@@ -63,6 +67,7 @@ enum Reminders {
         rollOverRenewals(context)
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
+        guard enabled else { return }
 
         let time = reminderTime
         let subscriptions = (try? context.fetch(FetchDescriptor<Subscription>())) ?? []
