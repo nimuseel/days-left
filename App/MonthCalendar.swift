@@ -73,6 +73,10 @@ struct MonthCalendar: View {
             }
             .onChange(of: month) { _, new in
                 if page != new { withAnimation(.snappy) { page = new } }
+                // 아래 목록이 보이는 달을 따라가게, 넘긴 달의 오늘(없으면 1일)을 고른다
+                if !calendar.isDate(selected, equalTo: new, toGranularity: .month) {
+                    selected = calendar.isDate(.now, equalTo: new, toGranularity: .month) ? calendar.startOfDay(for: .now) : new
+                }
             }
         }
         .padding(Metrics.stack)
