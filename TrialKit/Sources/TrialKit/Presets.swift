@@ -160,22 +160,103 @@ public enum Presets {
         presetName(for: name).flatMap { logos[$0] }
     }
 
-    /// 프리셋은 서비스 이름만 둔다. 스크린샷·영수증에서 읽은 "ChatGPT Plus", "ABEMAプレミアム"처럼 플랜이 붙은 이름은
-    /// 끝의 플랜 단어를 떼어 가며 프리셋을 찾는다(대소문자 무시). "Disney+"처럼 이름 자체에 붙은 것은 먼저 그대로 찾는다
-    static func presetName(for name: String) -> String? {
-        var candidate = name.trimmingCharacters(in: .whitespaces)
+    /// 프리셋은 서비스 이름만 둔다. 입력·스크린샷에서 온 이름은 대소문자·띄어쓰기·전각을 무시하고, 다른 언어 표기(별칭)도 찾는다.
+    /// 그래도 없으면 "ChatGPT Plus", "ABEMAプレミアム"처럼 끝에 붙은 플랜 단어를 떼어 가며 찾는다
+    public static func presetName(for name: String) -> String? {
+        var candidate = key(name)
         while !candidate.isEmpty {
-            if let hit = allNames.first(where: { $0.caseInsensitiveCompare(candidate) == .orderedSame }) { return hit }
-            let lower = candidate.lowercased()
-            guard let word = planWords.first(where: { lower.hasSuffix($0) }) else { return nil }
-            candidate = String(candidate.dropLast(word.count)).trimmingCharacters(in: .whitespaces)
+            if let hit = index[candidate] { return hit }
+            guard let word = planWords.first(where: { candidate.hasSuffix($0) }) else { return nil }
+            candidate = String(candidate.dropLast(word.count))
         }
         return nil
     }
 
+    /// 서비스 탭 검색: 프리셋 이름이나 그 별칭에 검색어가 들어 있으면 보여 준다("클로드" → Claude)
+    public static func matches(_ preset: String, query: String) -> Bool {
+        let q = key(query)
+        return q.isEmpty || ([preset] + aliases.filter { $0.value == preset }.map(\.key)).contains { key($0).contains(q) }
+    }
+
+    /// 비교용 키: 대소문자·전각/반각·악센트 무시, 공백·가운뎃점 제거
+    static func key(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .widthInsensitive, .diacriticInsensitive], locale: nil)
+            .filter { !$0.isWhitespace && $0 != "·" && $0 != "・" }
+    }
+
     static let allNames = (korea + japan + global).map(\.name)
-    static let planWords = [" plus", " pro", " max", " premium", " advanced", " ultra", " nitro", " unlimited", " lite",
-                            " membership", "+", " 플러스", " 프리미엄", " 멤버십", "プレミアム", "プラス"]
+    static let planWords = ["plus", "pro", "max", "premium", "advanced", "ultra", "nitro", "unlimited", "lite", "membership", "+",
+                            "플러스", "프로", "프리미엄", "멤버십", "プレミアム", "プラス", "プロ", "メンバーシップ"].map(key)
+
+    /// 키 → 프리셋 이름(프리셋 이름과 별칭). 같은 키가 다른 프리셋을 가리키면 먼저 넣은 것이 이긴다(테스트로 막는다)
+    static let index: [String: String] = {
+        var map: [String: String] = [:]
+        for name in allNames { map[key(name)] = map[key(name)] ?? name }
+        for (alias, name) in aliases { map[key(alias)] = map[key(alias)] ?? name }
+        return map
+    }()
+
+    /// 다른 언어 표기와 흔히 쓰는 이름 → 프리셋 이름. 다른 지역 프리셋에 이미 있는 표기(넷플릭스 ↔ Netflix)는 넣지 않는다
+    static let aliases: [String: String] = [
+        // AI
+        "챗GPT": "ChatGPT", "챗지피티": "ChatGPT", "チャットGPT": "ChatGPT", "OpenAI": "ChatGPT",
+        "클로드": "Claude", "クロード": "Claude", "Anthropic": "Claude",
+        "제미나이": "Gemini", "제미니": "Gemini", "ジェミニ": "Gemini", "ジェミナイ": "Gemini",
+        "코파일럿": "Copilot", "コパイロット": "Copilot", "퍼플렉시티": "Perplexity", "パープレキシティ": "Perplexity",
+        "미드저니": "Midjourney", "ミッドジャーニー": "Midjourney",
+        // 영상
+        "ネットフリックス": "Netflix", "ユーチューブ": "YouTube",
+        "디즈니플러스": "Disney+", "ディズニープラス": "Disney+", "훌루": "Hulu", "フールー": "Hulu",
+        "에이치비오 맥스": "HBO Max", "HBO 맥스": "HBO Max", "파라마운트+": "Paramount+", "파라마운트 플러스": "Paramount+",
+        "パラマウントプラス": "Paramount+", "피콕": "Peacock", "애플티비": "애플 TV", "アップルTV": "Apple TV",
+        "아마존 프라임": "Amazon Prime", "아마존": "Amazon Prime", "Amazon": "Amazon Prime", "Prime Video": "Amazon Prime",
+        "프라임 비디오": "Amazon Prime", "プライムビデオ": "Amazonプライム", "アマゾンプライム": "Amazonプライム",
+        "유튜브 TV": "YouTube TV", "크런치롤": "Crunchyroll", "クランチロール": "Crunchyroll",
+        "TVING": "티빙", "Wavve": "웨이브", "Coupang Play": "쿠팡플레이", "Watcha": "왓챠", "Laftel": "라프텔",
+        "유넥스트": "U-NEXT", "ユーネクスト": "U-NEXT", "아베마": "ABEMA", "アベマ": "ABEMA", "다존": "DAZN", "ダゾーン": "DAZN",
+        "レミノ": "Lemino", "テラサ": "TELASA", "d anime store": "dアニメストア",
+        // 음악
+        "Melon": "멜론", "Genie": "지니뮤직", "Genie Music": "지니뮤직", "지니": "지니뮤직", "FLO": "플로", "Bugs": "벅스",
+        "スポティファイ": "Spotify", "アップルミュージック": "Apple Music", "아마존 뮤직": "Amazon Music",
+        "アマゾンミュージック": "Amazon Music", "타이달": "Tidal", "라인뮤직": "LINE MUSIC", "ラインミュージック": "LINE MUSIC",
+        // 독서
+        "Millie": "밀리의 서재", "밀리": "밀리의 서재", "RIDI": "리디", "리디북스": "리디", "리디셀렉트": "리디", "Welaaa": "윌라",
+        "YES24": "예스24", "예스24 북클럽": "예스24", "오디블": "Audible", "オーディブル": "Audible",
+        "킨들 언리미티드": "Kindle Unlimited", "킨들": "Kindle Unlimited", "Kindle": "Kindle Unlimited",
+        "キンドルアンリミテッド": "Kindle Unlimited", "キンドル": "Kindle Unlimited",
+        // 쇼핑·배달(예전 멤버십 이름 포함)
+        "Coupang": "쿠팡", "クーパン": "쿠팡", "쿠팡 와우": "쿠팡", "로켓와우": "쿠팡", "와우 멤버십": "쿠팡",
+        "배민": "배달의민족", "Baemin": "배달의민족", "배민클럽": "배달의민족", "Yogiyo": "요기요", "요기패스": "요기요", "요기패스X": "요기요",
+        "Naver": "네이버", "ネイバー": "네이버", "네이버플러스": "네이버", "Kurly": "컬리", "마켓컬리": "컬리", "컬리멤버스": "컬리",
+        "라쿠텐": "楽天市場", "Rakuten": "楽天市場", "楽天": "楽天市場", "楽天プレミアム": "楽天市場", "Demaecan": "出前館",
+        "우버": "Uber", "ウーバー": "Uber", "Uber One": "Uber", "Uber Eats": "Uber", "우버이츠": "Uber", "ウーバーイーツ": "Uber",
+        "도어대시": "DoorDash", "DashPass": "DoorDash", "인스타카트": "Instacart", "월마트": "Walmart",
+        "우주패스": "T 우주",
+        // 소셜
+        "KakaoTalk": "카카오톡", "Kakao": "카카오톡", "카톡": "카카오톡", "카카오 이모티콘": "카카오톡", "이모티콘 플러스": "카카오톡",
+        "라인": "LINE", "ライン": "LINE", "LINEスタンプ": "LINE", "트위터": "X", "Twitter": "X", "ツイッター": "X", "엑스": "X",
+        "リンクトイン": "LinkedIn", "ディスコード": "Discord",
+        // 생산성·디자인·클라우드·보안
+        "ノーション": "Notion", "마이크로소프트 365": "Microsoft 365", "MS 365": "Microsoft 365", "Office 365": "Microsoft 365",
+        "오피스 365": "Microsoft 365", "에버노트": "Evernote", "エバーノート": "Evernote", "투두이스트": "Todoist",
+        "어도비 크리에이티브 클라우드": "Adobe Creative Cloud", "Creative Cloud": "Adobe Creative Cloud", "アドビ": "Adobe",
+        "キャンバ": "Canva", "피그마": "Figma", "フィグマ": "Figma", "グーグルワン": "Google One",
+        "아이클라우드": "iCloud", "iCloud+": "iCloud", "ドロップボックス": "Dropbox", "마이박스": "네이버 MYBOX", "MYBOX": "네이버 MYBOX",
+        "원패스워드": "1Password", "노드VPN": "NordVPN", "익스프레스VPN": "ExpressVPN",
+        // 교육·건강·뉴스
+        "デュオリンゴ": "Duolingo", "Speak": "스픽", "Class101": "클래스101", "바벨": "Babbel", "마스터클래스": "MasterClass",
+        "코세라": "Coursera", "헤드스페이스": "Headspace", "캄": "Calm", "스트라바": "Strava", "ストラバ": "Strava",
+        "펠로톤": "Peloton", "핏빗": "Fitbit", "フィットビット": "Fitbit",
+        "뉴욕타임스": "The New York Times", "NYT": "The New York Times", "New York Times": "The New York Times",
+        "ニューヨーク・タイムズ": "The New York Times", "워싱턴포스트": "The Washington Post", "Washington Post": "The Washington Post",
+        "미디엄": "Medium",
+        // 게임·애플
+        "ニンテンドースイッチオンライン": "Nintendo Switch Online", "닌텐도 온라인": "닌텐도 스위치 온라인",
+        "플레이스테이션 플러스": "PlayStation Plus", "플스 플러스": "PlayStation Plus", "PS Plus": "PlayStation Plus",
+        "プレイステーションプラス": "PlayStation Plus", "엑스박스 게임패스": "Xbox Game Pass", "게임패스": "Xbox Game Pass",
+        "Game Pass": "Xbox Game Pass", "ゲームパス": "Xbox Game Pass",
+        "애플 아케이드": "Apple Arcade", "アップルアーケード": "Apple Arcade", "애플 원": "Apple One", "アップルワン": "Apple One",
+    ]
 
     static let keywords: [(category: ServiceCategory, words: [String])] = [
         (.ai, ["gpt", "claude", "gemini", "copilot", "perplexity", "ai ", " ai"]),

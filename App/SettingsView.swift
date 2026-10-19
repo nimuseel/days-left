@@ -110,6 +110,7 @@ enum DeviceTestSamples {
             Subscription(serviceName: "밀리의 서재", kind: .trial, date: day(8), priceText: "₩9,900", store: .web),
             Subscription(serviceName: "유튜브 프리미엄", kind: .renewal, cycle: .yearly, date: day(16), priceText: "₩149,000", store: .appStore),
             Subscription(serviceName: "ChatGPT Plus", kind: .trial, date: day(-1), priceText: "$20.00", store: .web),
+            Subscription(serviceName: "클로드 프로", kind: .renewal, cycle: .monthly, date: day(2), priceText: "$20.00", store: .appStore), // 한글 별칭 + 플랜 → Claude 아이콘
             Subscription(serviceName: "ABEMAプレミアム", kind: .renewal, cycle: .monthly, date: day(21), priceText: "¥960", store: .web),
             Subscription(serviceName: "Adobe Creative Cloud", kind: .renewal, cycle: .yearly, date: day(40), priceText: "$263.88", store: .web),
             Subscription(serviceName: "마이 클라우드 백업", kind: .trial, date: day(10), store: .web),          // 키워드 → 분야 기호

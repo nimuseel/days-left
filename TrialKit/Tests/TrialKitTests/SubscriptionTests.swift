@@ -110,6 +110,31 @@ func presetNameDropsPlan(_ name: String, _ expected: String) {
     #expect(Presets.presetName(for: name) == expected)
 }
 
+/// 지원 언어(한·영·일) 어느 표기로 입력해도 같은 서비스로 찾는다
+@Test(arguments: [
+    ("클로드", "Claude"), ("クロード", "Claude"), ("claude", "Claude"), ("클로드 프로", "Claude"),
+    ("챗GPT 플러스", "ChatGPT"), ("チャットGPT", "ChatGPT"), ("제미나이", "Gemini"),
+    ("Netflix", "Netflix"), ("넷플릭스", "넷플릭스"), ("ネットフリックス", "Netflix"),
+    ("ＡＢＥＭＡ", "ABEMA"),            // 전각
+    ("유튜브프리미엄", "유튜브"),         // 띄어쓰기 없음
+    ("디즈니 플러스", "Disney+"), ("쿠팡 와우", "쿠팡"), ("Coupang", "쿠팡"), ("트위터", "X"),
+    ("PS Plus", "PlayStation Plus"), ("킨들 언리미티드", "Kindle Unlimited"),
+])
+func presetNameAcrossLanguages(_ name: String, _ expected: String) {
+    #expect(Presets.presetName(for: name) == expected)
+}
+
+@Test func aliasesPointToPresetsWithoutConflict() {
+    let names = Set(Presets.allNames)
+    for (alias, target) in Presets.aliases {
+        #expect(names.contains(target), "\(alias) → \(target)는 프리셋에 없다")
+        #expect(Presets.index[Presets.key(alias)] == target, "\(alias)가 다른 프리셋과 겹친다")
+    }
+    #expect(Presets.logo(for: "클로드") == "claude")
+    #expect(Presets.matches("Claude", query: "클로"))      // 서비스 탭 검색
+    #expect(!Presets.matches("Claude", query: "넷플"))
+}
+
 @Test func presetsHaveNoPlanNames() {
     let keep: Set = ["Disney+", "디즈니+", "Paramount+", "HBO Max", "Kindle Unlimited", "PlayStation Plus"]
     for name in Presets.allNames where !keep.contains(name) {

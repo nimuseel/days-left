@@ -44,6 +44,8 @@ enum Theme {
     static let urgentAction = rgb(0xA9402B)
     /// 서비스 아이콘 색. 팔레트에 어울리는 흙빛 계열, 모두 흰 글씨 대비 5.8:1 이상. 순서는 ServiceCategory.colorIndex와 맞춘다
     static let monogram = [0xA9402B, 0x3A6247, 0x80531F, 0x2F5D73, 0x6B4E7A, 0x5B6B2F, 0x8C3B57, 0x3F4F75].map(rgb)
+    /// 분야를 모르는 서비스의 아이콘 색: 앱 아이콘 배경(세이지 그라데이션)의 진한 쪽. 흰 굵은 글자 대비 3.4:1(큰 글자 기준 3:1 이상)
+    static let appIconSage = rgb(0x6E9475)
     /// 색 고르기에서 VoiceOver가 읽을 이름(monogram과 같은 순서)
     static let monogramNames: [LocalizedStringResource] = ["테라코타", "세이지", "갈색", "청록", "자주", "올리브", "베리", "남색"]
 
@@ -99,8 +101,9 @@ struct ServiceIcon: View {
 
     private func symbolIcon(side: CGFloat) -> some View {
         let category = Presets.category(for: name)
-        // hashValue는 실행마다 달라지므로 문자 코드 합으로 정한다(같은 이름은 늘 같은 색)
-        let index = colorIndex ?? category?.colorIndex ?? name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        // 분야를 모르는 이름은 앱 아이콘 색 하나로 둔다(이름 글자로 색을 정하면 입력할 때마다 색이 바뀌어 눈이 아프다)
+        let background = colorIndex.map { Theme.monogram[$0 % Theme.monogram.count] }
+            ?? category.map { Theme.monogram[$0.colorIndex] } ?? Theme.appIconSage
         return Group {
             switch ServiceIconChoice(encoded: icon) {
             case .symbol(let symbol):
@@ -118,7 +121,8 @@ struct ServiceIcon: View {
         }
         .foregroundStyle(.white)
         .frame(width: side, height: side)
-        .background(Theme.monogram[index % Theme.monogram.count], in: .rect(cornerRadius: side * 0.28))
+        .background(background, in: .rect(cornerRadius: side * 0.28))
+        .animation(.easeInOut(duration: 0.25), value: category)
         .accessibilityHidden(true)
     }
 }

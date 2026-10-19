@@ -13,13 +13,13 @@ struct PresetListView: View {
             List {
                 let all = Presets.services()
                 let trimmed = query.trimmingCharacters(in: .whitespaces)
-                let shown = trimmed.isEmpty ? all : all.filter { $0.localizedCaseInsensitiveContains(trimmed) }
+                let shown = all.filter { Presets.matches($0, query: trimmed) }
 
                 ForEach(shown, id: \.self) { name in
                     row(name, title: Text(verbatim: name))
                 }
                 // 목록에 없는 서비스는 검색어 그대로 추가한다
-                if !trimmed.isEmpty && !all.contains(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame }) {
+                if !trimmed.isEmpty && !all.contains(where: { $0 == Presets.presetName(for: trimmed) }) {
                     row(trimmed, title: Text("'\(trimmed)' 추가"))
                 }
             }
