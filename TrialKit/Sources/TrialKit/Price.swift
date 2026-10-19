@@ -59,8 +59,10 @@ public enum Price {
         fractionDigits(currency, locale: locale) > 0
     }
 
-    /// 통화 기호("₩", "$", "¥"). 고르는 메뉴에 코드와 함께 보여 준다
+    /// 통화 기호("₩", "$", "¥"). 고르는 메뉴에 코드와 함께 보여 준다.
+    /// 지역 서식은 한국에서 USD를 "US$"로 쓰는데 코드와 겹쳐 보여, 아는 통화는 짧은 기호를 쓴다
     public static func symbol(for currency: String, locale: Locale = .current) -> String {
+        if let short = ["KRW": "₩", "USD": "$", "JPY": "¥", "EUR": "€", "GBP": "£"][currency] { return short }
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
         formatter.locale = locale

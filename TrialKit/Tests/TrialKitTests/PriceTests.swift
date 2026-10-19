@@ -11,6 +11,8 @@ private let de = Locale(identifier: "de_DE")
     #expect(Price.defaultCurrency(locale: ko) == "KRW")
     #expect(Price.defaultCurrency(locale: jp) == "JPY")
     #expect(Price.currencies(locale: us).first == "USD")
+    // 메뉴에는 코드와 짧은 기호("USD $")를 보여 준다(한국 서식의 "US$"가 코드와 겹치지 않게)
+    #expect(Price.symbol(for: "USD", locale: ko) == "$")
 }
 
 @Test func inputKeepsOnlyDigitsAndGroups() {

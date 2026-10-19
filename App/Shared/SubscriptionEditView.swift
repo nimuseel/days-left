@@ -10,7 +10,9 @@ struct SubscriptionEditView: View {
     @State private var confirmingDelete = false
     @State private var anchors = AnchorFrames()
     @State private var showingIconPicker = false
-    @FocusState private var typing: Bool
+    /// 입력 중인 칸. 그 칸을 키보드 위로 올리고, 입력하는 동안 키보드 내리기 버튼을 보인다
+    @FocusState private var typing: Field?
+    private enum Field { case name, amount }
     /// 직접 입력 탭처럼 시트가 아닌 곳에 넣으면 취소 버튼을 숨긴다
     var isEmbedded = false
     /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때(저장·취소 모두) 따로 알린다
@@ -22,6 +24,7 @@ struct SubscriptionEditView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { scroll in
             Form {
                 // 입력하는 대로 목록에 보일 카드를 미리 보여 준다
                 SubscriptionCard(name: draft.serviceName, kind: draft.kind,
@@ -52,7 +55,9 @@ struct SubscriptionEditView: View {
 
                 Section {
                     TextField("서비스 이름", text: $draft.serviceName)
-                        .focused($typing)
+                        .focused($typing, equals: .name)
+                        .submitLabel(.done)
+                        .id(Field.name)
                     Button { showingIconPicker = true } label: {
                         LabeledContent("아이콘") {
                             ServiceIcon(name: draft.serviceName, icon: draft.icon, colorIndex: draft.colorIndex, size: 30)
@@ -112,8 +117,9 @@ struct SubscriptionEditView: View {
                         TextField("금액 (선택)", text: $draft.amountInput)
                             .keyboardType(Price.hasDecimals(draft.currency) ? .decimalPad : .numberPad)
                             // 오른쪽 정렬이면 iOS 26에서 키보드 위에 떠 있는 내리기 버튼이 숫자를 가린다
-                            .focused($typing)
+                            .focused($typing, equals: .amount)
                     }
+                    .id(Field.amount)
                     // 숫자만 남기고 통화 규칙대로 자릿수 구분을 넣는다(붙여 넣은 글자도 걸러진다)
                     .onChange(of: draft.amountInput) { _, new in
                         let formatted = Price.formatInput(new, currency: draft.currency)
@@ -160,6 +166,15 @@ struct SubscriptionEditView: View {
             }
             .scrollContentBackground(.hidden)
             .background(AppBackground())
+            // Form은 칸이 키보드에 겨우 걸치는 데까지만 올려서, 입력 중인 칸을 가운데로 올린다
+            .onChange(of: typing) { _, field in
+                guard let field else { return }
+                withAnimation { scroll.scrollTo(field, anchor: .center) }
+            }
+            // iOS 26의 키보드 툴바(.keyboard)는 내용 위에 투명하게 떠서 입력 칸을 가리고 그 아래 터치도 막는다
+            // (Apple 포럼 thread 846059·797250). Apple이 권한 대로 입력 중에만 아래쪽 막대로 두어 내용이 그 위로 올라오게 한다
+            .keyboardDismissBar(isShown: typing != nil) { typing = nil }
+            }
             .navigationTitle(isEmbedded ? LocalizedStringKey("직접 입력")
                              : draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))
             .navigationBarTitleDisplayMode(.inline)
@@ -170,13 +185,6 @@ struct SubscriptionEditView: View {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("취소") { finish() }
                     }
-                }
-                // 숫자 키패드에는 완료 키가 없어 키보드 위에 내리기 버튼을 둔다.
-                // 글자("완료")는 iOS 26 유리 캡슐 안에서 혼자 떠 보이고 '저장'과 헷갈려, 시스템의 키보드 내리기 기호만 쓴다
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("키보드 내리기", systemImage: "keyboard.chevron.compact.down") { typing = false }
-                        .labelStyle(.iconOnly)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("저장") { Task { await save() } }
