@@ -41,6 +41,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nimuseel.daysleft
+        # iPhone 전용. iPad를 켜면 세로 고정이 업로드 검증에 걸리고(전체 화면 요구) iPad 스크린샷도 필요하다. iPad에서는 iPhone 앱 모드로 돈다
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: 며칠남았지?
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -76,3 +78,4 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nimuseel.daysleft.share
+        TARGETED_DEVICE_FAMILY: "1"

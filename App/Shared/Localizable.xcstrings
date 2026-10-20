@@ -2707,23 +2707,6 @@
         }
       }
     },
-    "켜짐" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オン"
-          }
-        }
-      }
-    },
     "키보드 내리기" : {
       "localizations" : {
         "en" : {
