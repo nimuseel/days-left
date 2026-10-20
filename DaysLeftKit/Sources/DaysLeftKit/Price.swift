@@ -70,6 +70,25 @@ public enum Price {
         return formatter.currencySymbol
     }
 
+    /// 월 구독료 합계. 해지한 구독과 무료 체험(아직 내지 않는 돈)은 빼고, 연간은 12로 나눈다.
+    /// 환율 없이 통화별로 따로 합하고 기기 지역 통화를 맨 앞에 둔다. missing은 금액을 넣지 않은 구독 수
+    public static func monthlyTotals(_ subscriptions: [Subscription], locale: Locale = .current)
+        -> (sums: [(currency: String, amount: Decimal)], missing: Int) {
+        var sums: [String: Decimal] = [:]
+        var missing = 0
+        for s in subscriptions where s.kind == .renewal && s.status != .cancelled {
+            let currency = s.priceText.flatMap(currency(in:)) ?? defaultCurrency(locale: locale)
+            guard let text = s.priceText, let amount = amount(in: text, currency: currency, locale: locale) else {
+                missing += 1
+                continue
+            }
+            sums[currency, default: 0] += s.cycle == .yearly ? amount / 12 : amount
+        }
+        let local = defaultCurrency(locale: locale)
+        let ordered = sums.sorted { ($0.key == local ? "" : $0.key) < ($1.key == local ? "" : $1.key) }
+        return (ordered.map { ($0.key, $0.value) }, missing)
+    }
+
     // MARK: -
 
     static func fractionDigits(_ currency: String, locale: Locale) -> Int {

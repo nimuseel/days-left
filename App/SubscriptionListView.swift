@@ -52,6 +52,10 @@ struct SubscriptionListView: View {
                         .pickerStyle(.segmented)
                         .cardRow()
 
+                        if active.contains(where: { $0.kind == .renewal }) {
+                            MonthlyTotalCard(total: Price.monthlyTotals(active)).cardRow()
+                        }
+
                         switch mode {
                         case .timeline: timeline(active: active, cancelled: cancelled, proxy: proxy)
                         case .calendar: calendarView(active: active)
@@ -340,6 +344,30 @@ private struct NotificationsOffBanner: View {
         }
         .padding(Metrics.cardPadding)
         .cardStyle()
+    }
+}
+
+/// 진행 중인 정기 갱신의 월 구독료. 환율 없이 통화별로 따로 더한다(₩45,800 + $20.00)
+private struct MonthlyTotalCard: View {
+    let total: (sums: [(currency: String, amount: Decimal)], missing: Int)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("월 구독료").font(.subheadline).foregroundStyle(.secondary)
+            if total.sums.isEmpty {
+                Text("금액을 입력하면 합계를 보여 드려요").font(.headline)
+            } else {
+                Text(verbatim: total.sums.map { $0.amount.formatted(.currency(code: $0.currency)) }.joined(separator: " + "))
+                    .font(.title2.weight(.bold).monospacedDigit())
+            }
+            if total.missing > 0 {
+                Text("금액 미입력 \(total.missing)개").font(.footnote).foregroundStyle(Theme.dim)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Metrics.cardPadding)
+        .cardStyle()
+        .accessibilityElement(children: .combine)
     }
 }
 

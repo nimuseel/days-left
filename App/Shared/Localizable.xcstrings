@@ -3010,6 +3010,54 @@
           }
         }
       }
+    },
+    "월 구독료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly total"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月額合計"
+          }
+        }
+      }
+    },
+    "금액을 입력하면 합계를 보여 드려요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add prices to see the total"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額を入力すると合計が表示されます"
+          }
+        }
+      }
+    },
+    "금액 미입력 %lld개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld without a price"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額未入力 %lld件"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
