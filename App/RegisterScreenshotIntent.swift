@@ -7,6 +7,8 @@ import UserNotifications
 struct RegisterScreenshotIntent: AppIntent {
     static let title: LocalizedStringResource = "스크린샷으로 구독 등록"
     static let description = IntentDescription("구독 화면 스크린샷을 읽어 해지 마감 알림을 등록합니다.")
+    // 등록한 뒤 앱에서 바로 확인하고 고칠 수 있게 앱을 연다. 스크린샷은 이 동작 앞의 '스크린샷 찍기'에서 이미 찍혀 있다
+    static let openAppWhenRun = true
 
     // ponytail: 이미지로만 받는 supportedContentTypes는 iOS 18부터라 쓰지 않는다. 이미지가 아니면 OCR에서 걸러진다.
     @Parameter(title: "스크린샷")
@@ -32,11 +34,16 @@ struct RegisterScreenshotIntent: AppIntent {
             !existing.contains { $0.serviceName == d.serviceName && calendar.isDate($0.date, inSameDayAs: d.date) }
         }
         guard !new.isEmpty else {
+            let same = drafts.count == 1
+                ? existing.first { $0.serviceName == drafts[0].serviceName && calendar.isDate($0.date, inSameDayAs: drafts[0].date) } : nil
+            AppRouter.shared.request = .init(subscription: same?.uuid)
             return .result(dialog: "이미 등록된 구독이에요.")
         }
 
-        new.forEach { $0.save(in: context) }
+        let saved = new.map { $0.save(in: context) }
         try context.save()
+        // 하나면 그 구독의 상세 화면을, 여러 개면 오늘 탭을 연다. 구독 객체는 기다리기 전에 읽어 둔다(SwiftData 분리 크래시)
+        AppRouter.shared.request = .init(subscription: saved.count == 1 ? saved[0].uuid : nil)
         await Reminders.reschedule(context)
 
         let summary = new.map { d in

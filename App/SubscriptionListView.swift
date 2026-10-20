@@ -13,6 +13,8 @@ struct SubscriptionListView: View {
     @Query(sort: \Subscription.date) private var subscriptions: [Subscription]
 
     @State private var editing: Draft?
+    /// 단축어가 보낸 요청은 한 번만 연다(화면이 다시 나타나도 같은 요청으로 또 열지 않게)
+    @State private var handledRequest: UUID?
     @AppStorage("homeMode") private var mode = HomeMode.timeline
     @AppStorage("homeListSort") private var listSort = ListSort.deadline
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -88,6 +90,11 @@ struct SubscriptionListView: View {
                 }
             }
             .sheet(item: $editing) { SubscriptionEditView(draft: $0) }
+            .onChange(of: AppRouter.shared.request, initial: true) { _, request in
+                guard let request, request.id != handledRequest else { return }
+                handledRequest = request.id
+                if let id = request.subscription, let s = subscriptions.first(where: { $0.uuid == id }) { editing = Draft(s) }
+            }
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .alert(Text("'\(cancelCheck?.serviceName ?? "")' 해지하셨나요?"),
                    isPresented: Binding(get: { cancelCheck != nil }, set: { if !$0 { cancelCheck = nil } }),

@@ -4,6 +4,18 @@ enum AppTab: Hashable {
     case today, screenshot, services, manual
 }
 
+/// 단축어처럼 앱 밖에서 등록한 뒤 앱을 열 때, 오늘 탭으로 와서 그 구독의 상세(편집) 화면을 연다
+@MainActor @Observable
+final class AppRouter {
+    static let shared = AppRouter()
+    struct Request: Equatable {
+        let id = UUID()
+        /// nil이면 오늘 탭만 보여 준다(여러 개를 등록했을 때)
+        let subscription: UUID?
+    }
+    var request: Request?
+}
+
 /// 하단 탭: 오늘 / 스크린샷 / 서비스 / 직접 입력. 어느 탭에서 저장하든 오늘 탭으로 돌아와 방금 등록한 구독을 보여 준다.
 struct RootView: View {
     @State private var tab = AppTab.today
@@ -39,6 +51,7 @@ struct RootView: View {
                 .tag(AppTab.manual)
         }
         .modifier(MinimizeTabBarOnScroll())
+        .onChange(of: AppRouter.shared.request, initial: true) { _, new in if new != nil { tab = .today } }
         .fullScreenCover(isPresented: Binding(get: { !onboardingDone }, set: { onboardingDone = !$0 })) {
             OnboardingView {
                 onboardingDone = true

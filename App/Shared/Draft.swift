@@ -57,8 +57,8 @@ struct Draft: Identifiable {
     }
 
     /// 기존 구독이면 고치고, 새 구독이면 추가한다. 저장(context.save)은 호출하는 쪽에서 한다.
-    @MainActor
-    func save(in context: ModelContext) {
+    @MainActor @discardableResult
+    func save(in context: ModelContext) -> Subscription {
         let name = serviceName.trimmingCharacters(in: .whitespaces)
         let price = priceText
         let cycle = kind == .renewal ? cycle : nil
@@ -71,10 +71,12 @@ struct Draft: Identifiable {
             s.store = store
             s.icon = icon
             s.colorIndex = colorIndex
-        } else {
-            context.insert(Subscription(serviceName: name, kind: kind, cycle: cycle,
-                                        date: date, priceText: price, store: store, icon: icon, colorIndex: colorIndex))
+            return s
         }
+        let s = Subscription(serviceName: name, kind: kind, cycle: cycle,
+                             date: date, priceText: price, store: store, icon: icon, colorIndex: colorIndex)
+        context.insert(s)
+        return s
     }
 
     /// 가져온 초안. 항상 1개 이상.
