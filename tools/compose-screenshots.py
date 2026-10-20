@@ -49,11 +49,11 @@ CAPTIONS = {
     },
 }
 
-# 1번 화면에 띄우는 알림. 문장은 앱의 번역 문구 그대로(Reminders.body)
+# 1번 화면에 띄우는 알림. 제목은 앱 이름, 본문은 앱의 번역 문구 그대로(Reminders.body)
 BANNERS = {
-    "ko": ("며칠남았지?", "밀리의 서재", "오늘까지 해지하지 않으면 유료로 바뀌어요. (₩9,900)", "지금"),
-    "en": ("Days Left?", "Duolingo", "If you don't cancel today, it becomes a paid subscription. ($12.99)", "now"),
-    "ja": ("あと何日？", "Kindle Unlimited", "今日中に解約しないと有料に切り替わります。(¥980)", "今"),
+    "ko": ("며칠남았지?", "밀리의 서재: 오늘까지 해지하지 않으면 유료로 바뀌어요. (₩9,900)", "지금"),
+    "en": ("Days Left?", "Duolingo: If you don't cancel today, it becomes a paid subscription. ($12.99)", "now"),
+    "ja": ("あと何日？", "Kindle Unlimited: 今日中に解約しないと有料に切り替わります。(¥980)", "今"),
 }
 
 
@@ -114,11 +114,11 @@ def device(shot: Image.Image, scale: float) -> Image.Image:
 
 def banner(lang: str, width: int) -> Image.Image:
     """iOS 알림 배너(어두운 유리 느낌)"""
-    app, title, body, time = BANNERS[lang]
+    title, body, time = BANNERS[lang]
     pad, icon_size = 40, 112
     f_app, f_title, f_body = font(lang, "regular", 38), font(lang, "bold", 46), font(lang, "regular", 44)
     lines = wrap(body, f_body, width - pad * 3 - icon_size)
-    height = pad * 2 + 52 + 60 + len(lines) * 58
+    height = pad * 2 + 60 + len(lines) * 58
     card = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(card)
     draw.rounded_rectangle([0, 0, width - 1, height - 1], 64, fill=(40, 42, 40, 215), outline=(255, 255, 255, 40), width=2)
@@ -127,11 +127,10 @@ def banner(lang: str, width: int) -> Image.Image:
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, icon_size, icon_size], 26, fill=255)
     card.paste(icon, (pad, pad), mask)
     x = pad * 2 + icon_size
-    draw.text((x, pad), app, font=f_app, fill=(255, 255, 255, 150))
-    draw.text((width - pad, pad), time, font=f_app, fill=(255, 255, 255, 150), anchor="ra")
-    draw.text((x, pad + 52), title, font=f_title, fill="white")
+    draw.text((x, pad), title, font=f_title, fill="white")
+    draw.text((width - pad, pad + 6), time, font=f_app, fill=(255, 255, 255, 150), anchor="ra")
     for i, line in enumerate(lines):
-        draw.text((x, pad + 52 + 60 + i * 58), line, font=f_body, fill=(255, 255, 255, 230))
+        draw.text((x, pad + 60 + i * 58), line, font=f_body, fill=(255, 255, 255, 230))
     return card
 
 

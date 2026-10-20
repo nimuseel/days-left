@@ -116,8 +116,9 @@ enum Reminders {
         var requests = upcoming.map { item in
             let s = item.subscription
             let content = UNMutableNotificationContent()
-            content.title = s.serviceName
-            content.body = body(daysLeft: item.daysLeft, kind: s.kind, price: s.priceText)
+            // 제목이 서비스명이면 그 서비스가 보낸 알림으로 오해하기 쉬워, 제목은 앱 이름으로 두고 서비스명은 본문에 넣는다
+            content.title = String(localized: "며칠남았지?")
+            content.body = body(serviceName: s.serviceName, daysLeft: item.daysLeft, kind: s.kind, price: s.priceText)
             content.sound = .default
             content.categoryIdentifier = category
             content.userInfo = ["uuid": s.uuid.uuidString]
@@ -144,7 +145,7 @@ enum Reminders {
         }
     }
 
-    static func body(daysLeft: Int, kind: Subscription.Kind, price: String?) -> String {
+    static func body(serviceName: String, daysLeft: Int, kind: Subscription.Kind, price: String?) -> String {
         // 언어마다 어순이 달라 문장 단위로 번역한다. 금액은 원문 표기 그대로 괄호로 붙인다.
         let sentence = switch (kind, daysLeft == 0) {
         case (.trial, true): String(localized: "오늘까지 해지하지 않으면 유료로 바뀌어요.")
@@ -154,7 +155,7 @@ enum Reminders {
         }
         let charge = price.map { " (\($0))" } ?? ""
         let note = kind == .trial ? " " + String(localized: "서비스에 따라 미리 해지하면 체험이 바로 끝날 수 있어요.") : ""
-        return sentence + charge + note
+        return "\(serviceName): " + sentence + charge + note
     }
 
     /// App Store 결제는 구독 관리 화면, 웹 결제는 해지 방법 검색으로 보낸다.
