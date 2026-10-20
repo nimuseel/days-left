@@ -16,6 +16,7 @@ struct Draft: Identifiable {
     var currency = Price.defaultCurrency()
     var amountInput = ""
     var store: Subscription.Store = .web
+    var nameCandidates: [String] = []
     var dateCandidates: [Date] = []
     var priceCandidates: [String] = []
     var existing: Subscription?
@@ -49,6 +50,7 @@ struct Draft: Identifiable {
     init?(_ detected: DetectedSubscription) {
         guard detected.kind != .expired, let date = Calendar.current.date(from: detected.date) else { return nil }
         serviceName = detected.service
+        nameCandidates = detected.nameCandidates
         kind = detected.kind == .trial ? .trial : .renewal
         self.date = date
         priceText = detected.price
