@@ -19,34 +19,42 @@ public enum TrialParser {
 
     static let freeMarkers = ["무료", "無料", "free", "trial"]
     static let expiredMarkers = ["expired", "expires", "취소일", "만료", "終了", "期限"]
+    static let cancelMarkers = ["cancel", "취소", "キャンセル"]
 
     public static func parseAppleSubscriptions(_ lines: [OCRLine], now: Date = .now) -> [DetectedSubscription] {
-        let lines = lines.sorted { $0.top > $1.top }
+        let lines = fixingCurrency(lines).sorted { $0.top > $1.top }
         var results: [DetectedSubscription] = []
         var consumed: Set<Int> = []
 
-        // 상세 화면의 체험: "6개월 동안 무료" / "1か月無料" 아래 첫 날짜가 유료 전환일
-        if let free = lines.firstIndex(where: { line in
-               freeMarkers.contains { line.text.localizedCaseInsensitiveContains($0) } && date(in: line.text, now: now) == nil }),
+        // 상세 화면의 체험: "6개월 동안 무료" / "1か月無料" 아래 첫 날짜가 유료 전환일.
+        // 첫 날짜보다 아래의 "무료 체험"·"Try It Free"는 Apple One 같은 권유 카드의 버튼이라 보지 않는다
+        let firstDate = lines.firstIndex { date(in: $0.text, now: now) != nil } ?? lines.endIndex
+        if let free = lines[..<firstDate].firstIndex(where: { line in freeMarkers.contains { line.text.localizedCaseInsensitiveContains($0) } }),
            let service = title(above: free, in: lines),
-           let dateIndex = lines.indices.first(where: { $0 > free && date(in: lines[$0].text, now: now) != nil }),
-           let day = date(in: lines[dateIndex].text, now: now) {
-            results.append(.init(service: service, kind: .trial, date: day, price: price(nearest: lines[dateIndex], in: lines)))
-            consumed.insert(dateIndex)
+           firstDate < lines.endIndex,
+           let day = date(in: lines[firstDate].text, now: now) {
+            results.append(.init(service: lines[service].text.trimmingCharacters(in: .whitespaces), kind: .trial, date: day,
+                                 price: price(nearest: lines[firstDate], in: lines)))
+            consumed.insert(firstDate)
         }
 
-        // 목록 화면: 날짜가 있는 줄마다 항목 하나
-        for (i, line) in lines.enumerated() where !consumed.contains(i) {
+        // 목록·상세 화면: 날짜가 있는 줄마다 항목 하나. 금액은 제목과 날짜 사이 줄에 있다.
+        // 상세 화면의 "구독 취소" 버튼 아래 안내문("취소해도 11월 16일까지…")은 같은 날짜를 되풀이하므로 보지 않는다
+        let cancelButton = lines.firstIndex { line in
+            cancelMarkers.contains { line.text.localizedCaseInsensitiveContains($0) } && date(in: line.text, now: now) == nil
+        } ?? lines.endIndex
+        for (i, line) in lines[..<cancelButton].enumerated() where !consumed.contains(i) {
             guard let day = date(in: line.text, now: now), let service = title(above: i, in: lines) else { continue }
             let expired = expiredMarkers.contains { line.text.localizedCaseInsensitiveContains($0) }
-            results.append(.init(service: service, kind: expired ? .expired : .renewal, date: day, price: nil))
+            results.append(.init(service: lines[service].text.trimmingCharacters(in: .whitespaces), kind: expired ? .expired : .renewal,
+                                 date: day, price: lines[service...i].lazy.compactMap { price(in: $0.text) }.first))
         }
         return results
     }
 
     /// 형식을 모르는 화면용: 사용자가 고를 날짜·금액 후보
     public static func candidates(_ lines: [OCRLine], now: Date = .now) -> (dates: [DateComponents], prices: [String]) {
-        let text = lines.sorted { $0.top > $1.top }.map(\.text)
+        let text = fixingCurrency(lines).sorted { $0.top > $1.top }.map(\.text)
         return (text.compactMap { date(in: $0, now: now) }, text.compactMap(price(in:)))
     }
 
@@ -85,10 +93,12 @@ public enum TrialParser {
 
     // MARK: - 줄 구조
 
-    static func title(above index: Int, in lines: [OCRLine]) -> String? {
-        let column = lines[..<index].filter { abs($0.x - lines[index].x) < columnTolerance }
-        guard column.count >= 2 else { return nil }
-        return column[column.count - 2].text.trimmingCharacters(in: .whitespaces)
+    /// 제목 줄의 위치. 목록은 날짜와 같은 열에서 두 줄 위, iOS 26 상세처럼 날짜 앞에 아이콘이 있어 열이 어긋나면
+    /// 위쪽에서 글자가 가장 큰 줄(서비스명)을 쓴다
+    static func title(above index: Int, in lines: [OCRLine]) -> Int? {
+        let column = lines.indices[..<index].filter { abs(lines[$0].x - lines[index].x) < columnTolerance }
+        if column.count >= 2 { return column[column.count - 2] }
+        return lines.indices[..<index].filter { lines[$0].text.contains(/\p{L}/) }.max { lines[$0].height < lines[$1].height }
     }
 
     static func price(nearest line: OCRLine, in lines: [OCRLine]) -> String? {
@@ -137,6 +147,15 @@ public enum TrialParser {
         return (year - 1...year + 1)
             .compactMap { y in Self.day(y, month, day).flatMap { c in calendar.date(from: c).map { (c, abs($0.timeIntervalSince(now))) } } }
             .min { $0.1 < $1.1 }?.0
+    }
+
+    /// 한국어·일본어 글꼴에서 ₩·¥가 백슬래시 모양이라 OCR이 "\\1,100"으로 읽는다. 화면 언어로 기호를 되돌린다
+    static func fixingCurrency(_ lines: [OCRLine]) -> [OCRLine] {
+        let symbol = lines.contains { $0.text.contains(/\p{Hangul}/) } ? "₩" : "¥"
+        return lines.map { line in
+            OCRLine(text: line.text.replacing(/\\(?=\s?\d)/, with: symbol), confidence: line.confidence,
+                    x: line.x, y: line.y, width: line.width, height: line.height)
+        }
     }
 
     static func price(in text: String) -> String? {
