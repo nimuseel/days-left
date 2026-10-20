@@ -18,7 +18,8 @@ struct ImportFlowView: View {
         self.onDone = onDone
         self.onSaved = onSaved
         self.asksNotificationPermission = asksNotificationPermission
-        _picked = State(initialValue: Set(drafts.map(\.id)))
+        // 서비스명을 못 읽은 항목은 이름 없이 저장되지 않게 처음부터 빼 두고 '편집'으로 넣게 한다
+        _picked = State(initialValue: Set(drafts.filter { !$0.serviceName.isEmpty }.map(\.id)))
     }
 
     var body: some View {
@@ -66,7 +67,11 @@ struct ImportFlowView: View {
                         .foregroundStyle(isPicked ? Color.accentColor : Color.secondary)
                     ServiceIcon(name: draft.serviceName)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: draft.serviceName).font(.headline)
+                        if draft.serviceName.isEmpty {
+                            Text("서비스 이름 없음").font(.headline).foregroundStyle(.secondary)
+                        } else {
+                            Text(verbatim: draft.serviceName).font(.headline)
+                        }
                         Text(draft.date.formatted(date: .abbreviated, time: .omitted))
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
@@ -75,6 +80,7 @@ struct ImportFlowView: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .disabled(draft.serviceName.isEmpty)
             .accessibilityAddTraits(isPicked ? .isSelected : [])
 
             Button("편집") { editing = draft }
