@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import TrialKit
+@testable import DaysLeftKit
 
 private var seoul: Calendar {
     var calendar = Calendar(identifier: .gregorian)

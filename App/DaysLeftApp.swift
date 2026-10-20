@@ -1,11 +1,11 @@
 import BackgroundTasks
 import SwiftData
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 import UserNotifications
 
 @main
-struct TrialAlarmApp: App {
+struct DaysLeftApp: App {
     @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
     init() {
@@ -73,7 +73,7 @@ struct TrialAlarmApp: App {
     }
 
     /// project.yml의 BGTaskSchedulerPermittedIdentifiers와 같아야 한다
-    static let refreshTaskID = "com.nimuseel.trialalarm.refresh"
+    static let refreshTaskID = "com.nimuseel.daysleft.refresh"
 
     /// 앱을 오래 열지 않아도 미리 걸어 둔 알림이 줄지 않게, iOS가 깨워 줄 때 다시 채운다(실행 시점은 iOS가 정해 보장되지 않는다)
     static func scheduleBackgroundRefresh() {
@@ -103,7 +103,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 UNNotificationAction(identifier: Reminders.keepAction, title: String(localized: "유지할게요")),
             ], intentIdentifiers: []),
         ])
-        TrialAlarmApp.scheduleBackgroundRefresh()
+        DaysLeftApp.scheduleBackgroundRefresh()
         return true
     }
 

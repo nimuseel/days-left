@@ -1,5 +1,5 @@
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 
 /// 타임라인의 하루 묶음. id는 마감까지 남은 일수(지남 -1, 오늘 0, 내일 1, …, 일주일 뒤 이후는 7)
 struct DayGroup: Identifiable {

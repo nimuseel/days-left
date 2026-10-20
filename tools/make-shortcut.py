@@ -1,4 +1,4 @@
-"""뒷면 탭용 단축어 파일을 만든다: 스크린샷 찍기 → 스크린샷으로 구독 등록(Trial Alarm).
+"""뒷면 탭용 단축어 파일을 만든다: 스크린샷 찍기 → 스크린샷으로 구독 등록(Days Left).
 
 사용법 (프로젝트 루트에서, iCloud에 로그인된 Mac):
     python3 tools/make-shortcut.py /tmp/unsigned.shortcut
@@ -13,7 +13,7 @@ import plistlib
 import sys
 import uuid
 
-BUNDLE_ID = "com.nimuseel.trialalarm"
+BUNDLE_ID = "com.nimuseel.daysleft"
 TEAM_ID = "Q57XL3X3S5"
 INTENT_ID = "RegisterScreenshotIntent"
 
@@ -41,7 +41,7 @@ workflow = {
                 "AppIntentDescriptor": {
                     "AppIntentIdentifier": INTENT_ID,
                     "BundleIdentifier": BUNDLE_ID,
-                    "Name": "Trial Alarm",
+                    "Name": "Days Left",
                     "TeamIdentifier": TEAM_ID,
                 },
                 # 앞 동작(스크린샷 찍기)의 결과를 인텐트의 screenshot 매개변수로 넘긴다

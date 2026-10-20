@@ -4,8 +4,8 @@ fixtures/screenshots/
 .swiftpm/
 *.xcodeproj/
 # project.yml에서 XcodeGen이 생성
-App/TrialAlarm.entitlements
-Share/TrialShare.entitlements
+App/DaysLeft.entitlements
+Share/DaysLeftShare.entitlements
 Share/Info.plist
 build/
 __pycache__/

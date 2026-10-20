@@ -1,5 +1,5 @@
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 
 /// 서비스 탭: 지역별 자주 쓰는 웹 결제 서비스 목록. 고르면 이름이 채워진 등록 화면이 열린다.
 struct PresetListView: View {

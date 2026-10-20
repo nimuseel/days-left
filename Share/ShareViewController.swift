@@ -1,5 +1,5 @@
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 import UIKit
 import UniformTypeIdentifiers
 

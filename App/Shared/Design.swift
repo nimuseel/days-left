@@ -1,5 +1,5 @@
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 
 /// 여백·모서리 기준 값. 화면마다 숫자를 직접 쓰지 않고 이 값을 쓴다.
 enum Metrics {

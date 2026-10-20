@@ -1,6 +1,6 @@
 import SwiftData
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 import UserNotifications
 
 struct SubscriptionListView: View {

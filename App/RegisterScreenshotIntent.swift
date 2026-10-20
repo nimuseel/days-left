@@ -1,6 +1,6 @@
 import AppIntents
 import SwiftData
-import TrialKit
+import DaysLeftKit
 import UserNotifications
 
 /// 단축어용: "스크린샷 찍기" 결과를 받아 앱을 열지 않고 등록한다. 뒷면 탭에 연결해 쓴다.
@@ -51,7 +51,7 @@ struct RegisterScreenshotIntent: AppIntent {
     }
 }
 
-struct TrialAlarmShortcuts: AppShortcutsProvider {
+struct DaysLeftShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: RegisterScreenshotIntent(),
                     phrases: ["\(.applicationName) 스크린샷 등록"],

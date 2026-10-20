@@ -1,5 +1,5 @@
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 
 /// 서비스 아이콘 고르기: 기호, 이모지·글자, 색. 아무것도 고르지 않으면 앱 아이콘(프리셋 서비스) 또는 분야 기호를 쓴다
 struct IconPicker: View {

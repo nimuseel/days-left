@@ -1,6 +1,6 @@
 import Foundation
 import SwiftData
-import TrialKit
+import DaysLeftKit
 import UserNotifications
 
 enum Reminders {

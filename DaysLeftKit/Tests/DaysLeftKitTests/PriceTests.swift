@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import TrialKit
+@testable import DaysLeftKit
 
 private let ko = Locale(identifier: "ko_KR")
 private let us = Locale(identifier: "en_US")

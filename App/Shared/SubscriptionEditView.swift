@@ -1,6 +1,6 @@
 import SwiftData
 import SwiftUI
-import TrialKit
+import DaysLeftKit
 
 struct SubscriptionEditView: View {
     @Environment(\.modelContext) private var modelContext
