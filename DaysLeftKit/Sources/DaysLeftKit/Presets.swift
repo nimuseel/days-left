@@ -43,6 +43,27 @@ public enum ServiceCategory: String, CaseIterable, Codable, Sendable {
     }
 }
 
+extension ServiceCategory {
+    /// 지출 분석 차트의 묶음. 어두운 화면에서 구분되는 색이 6개뿐이라 17개 분야를 6개로 묶는다
+    public var group: SpendingGroup {
+        switch self {
+        case .video, .music, .gaming: .entertainment
+        case .ai, .productivity, .design, .cloud: .work
+        case .shopping, .delivery, .membership: .living
+        case .education, .reading, .news: .learning
+        case .fitness, .wellness: .health
+        case .social, .security: .other
+        }
+    }
+}
+
+/// 지출 분석 묶음. 순서가 차트 색 순서(Theme.chart)다
+public enum SpendingGroup: Int, CaseIterable, Comparable, Sendable {
+    case entertainment, work, living, learning, health, other
+
+    public static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
+}
+
 /// 직접 입력할 때 고르는 서비스 목록(지역별)과 서비스 이름 → 분야.
 /// ponytail: 이름과 분야만 둔다. 해지 페이지 URL은 확인된 것부터 추가한다.
 public enum Presets {

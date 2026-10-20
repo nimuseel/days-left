@@ -44,6 +44,11 @@ enum Theme {
     static let urgentAction = rgb(0xA9402B)
     /// 서비스 아이콘 색. 팔레트에 어울리는 흙빛 계열, 모두 흰 글씨 대비 5.8:1 이상. 순서는 ServiceCategory.colorIndex와 맞춘다
     static let monogram = [0xA9402B, 0x3A6247, 0x80531F, 0x2F5D73, 0x6B4E7A, 0x5B6B2F, 0x8C3B57, 0x3F4F75].map(rgb)
+    /// 지출 분석 차트 색(SpendingGroup 순서: 엔터·업무·생활·학습·건강·기타). 조각을 이 순서로 그려 이웃끼리만 붙는다.
+    /// 어두운 카드(#23201A) 위에서 dataviz 검증 통과(밝기·채도·이웃 쌍 색약 구분·대비 3:1, 처음과 끝도 이웃으로 검사)
+    static let chart = [0xE0704F, 0x4F8FD6, 0xBC8722, 0xD06A9A, 0x6E9E3A, 0x8A86E8].map(rgb)
+    /// 분야를 모르는 서비스의 차트 색(카드 대비 3.7:1). 채도를 빼 묶음 색과 섞이지 않게 한다
+    static let chartUnknown = rgb(0x7D786F)
     /// 분야를 모르는 서비스의 아이콘 색: 앱 아이콘 배경(세이지 그라데이션)의 진한 쪽. 흰 굵은 글자 대비 3.4:1(큰 글자 기준 3:1 이상)
     static let appIconSage = rgb(0x6E9475)
     /// 색 고르기에서 VoiceOver가 읽을 이름(monogram과 같은 순서)

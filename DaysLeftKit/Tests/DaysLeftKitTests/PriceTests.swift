@@ -71,3 +71,11 @@ func parsesReadText(text: String, currency: String, input: String) {
     #expect(total.missing == 1)
     #expect(Price.monthlyTotals(subs, locale: ko).sums.first?.currency == "KRW")
 }
+
+@Test func everyCategoryHasSpendingGroup() {
+    #expect(ServiceCategory.video.group == .entertainment)
+    #expect(ServiceCategory.cloud.group == .work)
+    // 6색으로 구분할 수 있도록 묶음은 6개 이하
+    #expect(Set(ServiceCategory.allCases.map(\.group)).count == SpendingGroup.allCases.count)
+    #expect(SpendingGroup.allCases.count <= 6)
+}

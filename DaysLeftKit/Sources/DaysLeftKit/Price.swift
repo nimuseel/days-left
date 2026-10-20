@@ -70,11 +70,10 @@ public enum Price {
         return formatter.currencySymbol
     }
 
-    /// 월 구독료 합계. 해지한 구독과 무료 체험(아직 내지 않는 돈)은 빼고, 연간은 12로 나눈다.
-    /// 환율 없이 통화별로 따로 합하고 기기 지역 통화를 맨 앞에 둔다. missing은 금액을 넣지 않은 구독 수
-    public static func monthlyTotals(_ subscriptions: [Subscription], locale: Locale = .current)
-        -> (sums: [(currency: String, amount: Decimal)], missing: Int) {
-        var sums: [String: Decimal] = [:]
+    /// 구독마다 월 금액. 해지한 구독과 무료 체험(아직 내지 않는 돈)은 빼고, 연간은 12로 나눈다. missing은 금액을 넣지 않은 구독 수
+    public static func monthlyAmounts(_ subscriptions: [Subscription], locale: Locale = .current)
+        -> (items: [(subscription: Subscription, currency: String, amount: Decimal)], missing: Int) {
+        var items: [(subscription: Subscription, currency: String, amount: Decimal)] = []
         var missing = 0
         for s in subscriptions where s.kind == .renewal && s.status != .cancelled {
             let currency = s.priceText.flatMap(currency(in:)) ?? defaultCurrency(locale: locale)
@@ -82,8 +81,16 @@ public enum Price {
                 missing += 1
                 continue
             }
-            sums[currency, default: 0] += s.cycle == .yearly ? amount / 12 : amount
+            items.append((s, currency, s.cycle == .yearly ? amount / 12 : amount))
         }
+        return (items, missing)
+    }
+
+    /// 월 구독료 합계. 환율 없이 통화별로 따로 합하고 기기 지역 통화를 맨 앞에 둔다
+    public static func monthlyTotals(_ subscriptions: [Subscription], locale: Locale = .current)
+        -> (sums: [(currency: String, amount: Decimal)], missing: Int) {
+        let (items, missing) = monthlyAmounts(subscriptions, locale: locale)
+        let sums = Dictionary(grouping: items, by: \.currency).mapValues { $0.reduce(0) { $0 + $1.amount } }
         let local = defaultCurrency(locale: locale)
         let ordered = sums.sorted { ($0.key == local ? "" : $0.key) < ($1.key == local ? "" : $1.key) }
         return (ordered.map { ($0.key, $0.value) }, missing)
