@@ -259,12 +259,11 @@ private struct NotificationPreview: View {
             AppMarkImage(size: 38)
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
-                    Text("며칠남았지?").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("며칠남았지?").font(.subheadline.weight(.semibold))
                     Spacer()
                     Text(time.formatted(date: .omitted, time: .shortened)).font(.footnote).foregroundStyle(.secondary)
                 }
-                Text(verbatim: name).font(.subheadline.weight(.semibold))
-                Text(verbatim: Reminders.body(daysLeft: days, kind: kind, price: price))
+                Text(verbatim: Reminders.body(serviceName: name, daysLeft: days, kind: kind, price: price))
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             }
