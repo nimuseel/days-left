@@ -9,6 +9,8 @@ public struct DetectedSubscription: Equatable, Sendable {
     public let date: DateComponents
     public let price: String?
     public var cycle: Subscription.Cycle? = nil
+    /// 서비스명을 확실히 모를 때 확인 화면에서 고를 후보(위에서부터, 최대 3개)
+    public var nameCandidates: [String] = []
 }
 
 /// OCR 줄에서 구독 정보를 읽는다.
@@ -30,11 +32,11 @@ public enum TrialParser {
         // 첫 날짜보다 아래의 "무료 체험"·"Try It Free"는 Apple One 같은 권유 카드의 버튼이라 보지 않는다
         let firstDate = lines.firstIndex { date(in: $0.text, now: now) != nil } ?? lines.endIndex
         if let free = lines[..<firstDate].firstIndex(where: { line in freeMarkers.contains { line.text.localizedCaseInsensitiveContains($0) } }),
-           let service = title(above: free, in: lines),
            firstDate < lines.endIndex,
-           let day = date(in: lines[firstDate].text, now: now) {
-            results.append(.init(service: lines[service].text.trimmingCharacters(in: .whitespaces), kind: .trial, date: day,
-                                 price: price(nearest: lines[firstDate], in: lines)))
+           let day = date(in: lines[firstDate].text, now: now),
+           let name = serviceName(above: free, in: lines, now: now) {
+            results.append(.init(service: name.service, kind: .trial, date: day,
+                                 price: price(nearest: lines[firstDate], in: lines), nameCandidates: name.candidates))
             consumed.insert(firstDate)
         }
 
@@ -44,10 +46,11 @@ public enum TrialParser {
             cancelMarkers.contains { line.text.localizedCaseInsensitiveContains($0) } && date(in: line.text, now: now) == nil
         } ?? lines.endIndex
         for (i, line) in lines[..<cancelButton].enumerated() where !consumed.contains(i) {
-            guard let day = date(in: line.text, now: now), let service = title(above: i, in: lines) else { continue }
+            guard let day = date(in: line.text, now: now), let name = serviceName(above: i, in: lines, now: now) else { continue }
             let expired = expiredMarkers.contains { line.text.localizedCaseInsensitiveContains($0) }
-            results.append(.init(service: lines[service].text.trimmingCharacters(in: .whitespaces), kind: expired ? .expired : .renewal,
-                                 date: day, price: lines[service...i].lazy.compactMap { price(in: $0.text) }.first))
+            results.append(.init(service: name.service, kind: expired ? .expired : .renewal, date: day,
+                                 price: lines[name.start...i].lazy.compactMap { price(in: $0.text) }.first,
+                                 nameCandidates: name.candidates))
         }
         return results
     }
@@ -93,12 +96,31 @@ public enum TrialParser {
 
     // MARK: - 줄 구조
 
-    /// 제목 줄의 위치. 목록은 날짜와 같은 열에서 두 줄 위, iOS 26 상세처럼 날짜 앞에 아이콘이 있어 열이 어긋나면
-    /// 위쪽에서 글자가 가장 큰 줄(서비스명)을 쓴다
-    static func title(above index: Int, in lines: [OCRLine]) -> Int? {
+    /// 날짜(또는 체험 표시) 줄 위, 앞 항목의 날짜 줄 아래에서 서비스명을 고른다.
+    /// 1) 알려진 서비스(프리셋·별칭, "iCloud+" → iCloud)와 맞는 줄 2) 목록처럼 같은 열에서 두 줄 위 3) 모르면 빈 이름.
+    /// 후보는 확인 화면의 칩으로 쓴다. 고를 줄이 하나도 없으면 nil(항목이 아님)
+    static func serviceName(above index: Int, in lines: [OCRLine], now: Date)
+        -> (service: String, candidates: [String], start: Int)? {
+        let start = lines.indices[..<index].last { date(in: lines[$0].text, now: now) != nil }.map { $0 + 1 } ?? 0
+        // 상태 막대(시각과 같은 줄의 배터리·신호 글자)는 서비스명 후보에서 뺀다
+        let clock = lines.first { $0.text.contains(/^\d{1,2}:\d{2}/) }
+        let nearby = lines[start..<index].filter { line in
+            (clock.map { abs(line.top - $0.top) > 0.02 } ?? true) && line.text.contains(/\p{L}/) && price(in: line.text) == nil
+        }
+        guard !nearby.isEmpty else { return nil }
+
         let column = lines.indices[..<index].filter { abs(lines[$0].x - lines[index].x) < columnTolerance }
-        if column.count >= 2 { return column[column.count - 2] }
-        return lines.indices[..<index].filter { lines[$0].text.contains(/\p{L}/) }.max { lines[$0].height < lines[$1].height }
+        let byColumn = column.count >= 2 && column[column.count - 2] >= start ? lines[column[column.count - 2]] : nil
+        let chosen = nearby.first { Presets.presetName(for: $0.text) != nil } ?? byColumn
+        // 후보는 고른 줄(없으면 날짜 줄)에 가까운 순서. 화면 제목("구독") 같은 먼 줄은 뒤로 밀린다
+        let anchor = (chosen ?? lines[index]).top
+        let candidates = ([chosen].compactMap { $0 } + nearby.filter { $0.text != chosen?.text }.sorted { abs($0.top - anchor) < abs($1.top - anchor) })
+            .map { $0.text.trimmingCharacters(in: .whitespaces) }
+        var seen: Set<String> = []
+        let unique = candidates.filter { seen.insert($0).inserted }
+        let service = chosen?.text.trimmingCharacters(in: .whitespaces) ?? ""
+        let first = chosen.flatMap { c in lines[start..<index].firstIndex { $0.text == c.text } }
+        return (service, Array(unique.prefix(3)), first ?? start)
     }
 
     static func price(nearest line: OCRLine, in lines: [OCRLine]) -> String? {
