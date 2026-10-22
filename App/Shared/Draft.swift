@@ -15,6 +15,8 @@ struct Draft: Identifiable {
     /// 금액은 통화와 숫자 입력("13,900")을 따로 받고, 저장할 때 통화 서식("₩13,900")으로 합친다
     var currency = Price.defaultCurrency()
     var amountInput = ""
+    /// 내가 결제하고 나눠 낼 때 내 몫. 통화는 금액과 같다
+    var shareInput = ""
     var store: Subscription.Store = .web
     var nameCandidates: [String] = []
     var dateCandidates: [Date] = []
@@ -35,12 +37,22 @@ struct Draft: Identifiable {
         }
     }
 
+    var shareText: String? {
+        // 금액보다 작을 때만 나눠 내는 것으로 본다(금액을 지우거나 줄이면 내 몫은 저장하지 않는다)
+        receivableText == nil ? nil : Price.text(input: shareInput, currency: currency)
+    }
+
+    var receivableText: String? {
+        Price.remainder(amountInput, minus: shareInput, currency: currency)
+    }
+
     init(_ subscription: Subscription) {
         serviceName = subscription.serviceName
         kind = subscription.kind
         cycle = subscription.cycle ?? .monthly
         date = subscription.date
         priceText = subscription.priceText
+        shareInput = subscription.shareText.map { Price.parse($0).input } ?? ""
         store = subscription.store
         icon = subscription.icon
         colorIndex = subscription.colorIndex
@@ -63,6 +75,7 @@ struct Draft: Identifiable {
     func save(in context: ModelContext) -> Subscription {
         let name = serviceName.trimmingCharacters(in: .whitespaces)
         let price = priceText
+        let share = shareText
         let cycle = kind == .renewal ? cycle : nil
         if let s = existing {
             s.serviceName = name
@@ -70,6 +83,7 @@ struct Draft: Identifiable {
             s.cycle = cycle
             s.date = date
             s.priceText = price
+            s.shareText = share
             s.store = store
             s.icon = icon
             s.colorIndex = colorIndex
@@ -77,6 +91,7 @@ struct Draft: Identifiable {
         }
         let s = Subscription(serviceName: name, kind: kind, cycle: cycle,
                              date: date, priceText: price, store: store, icon: icon, colorIndex: colorIndex)
+        s.shareText = share
         context.insert(s)
         return s
     }

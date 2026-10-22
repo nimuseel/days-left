@@ -17,6 +17,8 @@ public final class Subscription {
     public var date: Date
     /// OCR로 읽은 원문 그대로 (예: "월 ₩14,900")
     public var priceText: String?
+    /// 내가 결제하고 여럿이 나눠 낼 때 실제 내 부담("₩4,250"). priceText는 결제일에 빠져나가는 돈, 합계·차트는 이 값을 쓴다
+    public var shareText: String? = nil
     public var store: Store
     public var status: Status
     /// 사용자가 고른 아이콘(ServiceIconChoice 인코딩). nil이면 분야 기호 → 첫 글자 순으로 정한다

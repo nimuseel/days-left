@@ -118,7 +118,8 @@ enum Reminders {
             let content = UNMutableNotificationContent()
             // 제목이 서비스명이면 그 서비스가 보낸 알림으로 오해하기 쉬워, 제목은 앱 이름으로 두고 서비스명은 본문에 넣는다
             content.title = String(localized: "며칠남았지?")
-            content.body = body(serviceName: s.serviceName, daysLeft: item.daysLeft, kind: s.kind, price: s.priceText)
+            content.body = body(serviceName: s.serviceName, daysLeft: item.daysLeft, kind: s.kind,
+                                price: SubscriptionCard.priceLabel(s.priceText, share: s.shareText))
             content.sound = .default
             content.categoryIdentifier = category
             content.userInfo = ["uuid": s.uuid.uuidString]

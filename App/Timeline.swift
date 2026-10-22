@@ -161,6 +161,9 @@ struct TimelineRow: View {
                 VStack(alignment: large ? .leading : .trailing, spacing: 2) {
                     if let price = s.priceText {
                         Text(verbatim: price).font(.subheadline.weight(.semibold)).monospacedDigit()
+                        if let share = s.shareText {
+                            Text("내 몫 \(share)").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        }
                     }
                     // 날짜 묶음 제목이 이미 날짜를 말해 주므로, 날짜가 묶음에 드러나지 않는 경우에만 D-n을 보여 준다
                     if !cancelled && (alwaysShowsCountdown || days > 6 || days < 0) {
