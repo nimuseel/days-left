@@ -17,7 +17,7 @@ struct BackTapGuideView: View {
         NavigationStack {
             List {
                 Section {
-                    Text("구독 화면에서 휴대폰 뒷면을 두 번 두드리면 앱을 열지 않고 바로 등록돼요. 스크린샷은 사진 앱에 저장되지 않아요.")
+                    Text("구독 화면에서 휴대폰 뒷면을 두 번 두드리면 바로 등록되고, 앱이 열려 등록한 구독을 보여 줘요. 스크린샷은 사진 앱에 저장되지 않아요.")
                 }
                 .listRowBackground(Theme.card)
                 Section {
@@ -35,6 +35,11 @@ struct BackTapGuideView: View {
                 Section("2. 뒷면 탭에 연결하기") {
                     Label("설정 › 손쉬운 사용 › 터치 › 뒷면 탭", systemImage: "gearshape")
                     Label("'이중 탭'에서 '\(shortcutName)' 단축어를 골라요.", systemImage: "hand.tap")
+                }
+                .listRowBackground(Theme.card)
+                Section("뒷면 탭 대신") {
+                    Label("제어 센터: 편집 › 컨트롤 추가 › 단축어", systemImage: "switch.2")
+                    Label("동작 버튼(지원 기기): 설정 › 동작 버튼 › 단축어", systemImage: "button.horizontal.top.press")
                 }
                 .listRowBackground(Theme.card)
             }

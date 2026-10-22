@@ -227,22 +227,6 @@
         }
       }
     },
-    "'이중 탭'에서 '%@' 단축어를 골라요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the '%@' shortcut under 'Double Tap'."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「ダブルタップ」で「%@」ショートカットを選びます。"
-          }
-        }
-      }
-    },
     "1. 단축어 추가하기" : {
       "localizations" : {
         "en" : {
@@ -511,22 +495,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サブスク画面のスクリーンショットを読み取り、解約期限の通知を登録します。"
-          }
-        }
-      }
-    },
-    "구독 화면에서 휴대폰 뒷면을 두 번 두드리면 앱을 열지 않고 바로 등록돼요. 스크린샷은 사진 앱에 저장되지 않아요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Double-tap the back of your iPhone on a subscription screen to register it without opening the app. The screenshot isn't saved to Photos."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サブスク画面でiPhoneの背面をダブルタップすると、アプリを開かずにすぐ登録できます。スクリーンショットは写真に保存されません。"
           }
         }
       }
@@ -2947,6 +2915,54 @@
         }
       }
     },
+    "뒷면 탭 대신" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instead of Back Tap"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背面タップの代わりに"
+          }
+        }
+      }
+    },
+    "제어 센터: 편집 › 컨트롤 추가 › 단축어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control Center: Edit › Add a Control › Shortcuts"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コントロールセンター：編集 › コントロールを追加 › ショートカット"
+          }
+        }
+      }
+    },
+    "동작 버튼(지원 기기): 설정 › 동작 버튼 › 단축어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action button (supported models): Settings › Action Button › Shortcut"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクションボタン（対応機種）：設定 › アクションボタン › ショートカット"
+          }
+        }
+      }
+    },
     "서비스 이름 없음" : {
       "localizations" : {
         "en" : {
@@ -2959,6 +2975,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サービス名なし"
+          }
+        }
+      }
+    },
+    "'이중 탭'에서 '%@' 단축어를 골라요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the '%@' shortcut under 'Double Tap'."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ダブルタップ」で「%@」ショートカットを選びます。"
+          }
+        }
+      }
+    },
+    "구독 화면에서 휴대폰 뒷면을 두 번 두드리면 바로 등록되고, 앱이 열려 등록한 구독을 보여 줘요. 스크린샷은 사진 앱에 저장되지 않아요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap the back of your iPhone on a subscription screen to register it. The app then opens to show what was added. The screenshot isn't saved to Photos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスク画面でiPhoneの背面をダブルタップするとすぐに登録され、アプリが開いて登録したサブスクを表示します。スクリーンショットは写真に保存されません。"
           }
         }
       }
