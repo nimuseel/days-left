@@ -26,5 +26,12 @@
     { "service": "RoboKiller: Spam Call Blocker", "kind": "renewal", "date": "2019-02-17" },
     { "service": "Fotor Photo Editor", "kind": "expired", "date": "2018-10-30" },
     { "service": "Hotspot Shield VPN", "kind": "expired", "date": "2018-09-25" }
+  ],
+  "en-GB_detail_active_ios26": [
+    { "service": "iCloud+", "kind": "renewal", "date": "2026-11-16", "price": "₩3,300" }
+  ],
+  "ko-KR_list_active_ios26": [
+    { "service": "bubble for STARSHIP", "kind": "renewal", "date": "2026-11-09", "price": "₩5,000" },
+    { "service": "iCloud+", "kind": "renewal", "date": "2026-10-27", "price": "₩1,100" }
   ]
 }

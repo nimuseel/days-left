@@ -32,7 +32,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "TrialShare"
+            "value" : "DaysLeftShare"
           }
         }
       }

@@ -58,6 +58,11 @@ struct SubscriptionEditView: View {
                         .focused($typing, equals: .name)
                         .submitLabel(.done)
                         .id(Field.name)
+                    // 스크린샷에서 서비스명을 확실히 모를 때 화면의 이름 후보를 골라 넣는다
+                    let names = draft.nameCandidates.filter { $0 != draft.serviceName }
+                    if !names.isEmpty {
+                        CandidateChips(items: names, label: { $0 }) { draft.serviceName = $0 }
+                    }
                     Button { showingIconPicker = true } label: {
                         LabeledContent("아이콘") {
                             ServiceIcon(name: draft.serviceName, icon: draft.icon, colorIndex: draft.colorIndex, size: 30)

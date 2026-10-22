@@ -2946,6 +2946,22 @@
           }
         }
       }
+    },
+    "서비스 이름 없음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No service name"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービス名なし"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
