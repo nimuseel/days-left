@@ -22,6 +22,7 @@ struct SubscriptionListView: View {
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
     @AppStorage(OnboardingView.doneKey) private var onboardingDone = false
     @State private var showingSettings = false
+    @State private var showingSpending = false
     @State private var notificationStatus: UNAuthorizationStatus?
     @State private var pendingDelete: Subscription?
     @State private var anchors = AnchorFrames()
@@ -53,7 +54,11 @@ struct SubscriptionListView: View {
                         .cardRow()
 
                         if active.contains(where: { $0.kind == .renewal }) {
-                            MonthlyTotalCard(total: Price.monthlyTotals(active)).cardRow()
+                            Button { showingSpending = true } label: {
+                                MonthlyTotalCard(total: Price.monthlyTotals(active))
+                            }
+                            .buttonStyle(.plain)
+                            .cardRow()
                         }
 
                         switch mode {
@@ -100,6 +105,7 @@ struct SubscriptionListView: View {
                 if let id = request.subscription, let s = subscriptions.first(where: { $0.uuid == id }) { editing = Draft(s) }
             }
             .sheet(isPresented: $showingSettings) { SettingsView() }
+            .sheet(isPresented: $showingSpending) { SpendingView(subscriptions: subscriptions) }
             .alert(Text("'\(cancelCheck?.serviceName ?? "")' 해지하셨나요?"),
                    isPresented: Binding(get: { cancelCheck != nil }, set: { if !$0 { cancelCheck = nil } }),
                    presenting: cancelCheck) { s in
@@ -114,6 +120,7 @@ struct SubscriptionListView: View {
             .task {
                 if CommandLine.arguments.contains("-editFirst"), let first = subscriptions.first { editing = Draft(first) }
                 if CommandLine.arguments.contains("-settings") { showingSettings = true }
+                if CommandLine.arguments.contains("-spending") { showingSpending = true }
                 // `-testSamples add|remove`: 설정의 디버그 버튼과 같은 동작(시뮬레이터 확인용)
                 switch UserDefaults.standard.string(forKey: "testSamples") {
                 case "add": DeviceTestSamples.add(modelContext)
@@ -353,7 +360,12 @@ private struct MonthlyTotalCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("월 구독료").font(.subheadline).foregroundStyle(.secondary)
+            HStack {
+                Text("월 구독료").font(.subheadline).foregroundStyle(.secondary)
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
             if total.sums.isEmpty {
                 Text("금액을 입력하면 합계를 보여 드려요").font(.headline)
             } else {
@@ -368,6 +380,7 @@ private struct MonthlyTotalCard: View {
         .padding(Metrics.cardPadding)
         .cardStyle()
         .accessibilityElement(children: .combine)
+        .accessibilityHint("분야별 지출을 봅니다")
     }
 }
 
