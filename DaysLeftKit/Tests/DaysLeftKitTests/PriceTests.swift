@@ -51,3 +51,23 @@ func parsesReadText(text: String, currency: String, input: String) {
     #expect(parsed.currency == currency)
     #expect(parsed.input == input)
 }
+
+@Test func monthlyTotalsByCurrency() {
+    let date = Date.now
+    let subs = [
+        Subscription(serviceName: "넷플릭스", kind: .renewal, cycle: .monthly, date: date, priceText: "₩13,500", store: .web),
+        Subscription(serviceName: "유튜브", kind: .renewal, cycle: .monthly, date: date, priceText: "₩14,900", store: .appStore, status: .kept),
+        Subscription(serviceName: "ChatGPT", kind: .renewal, cycle: .monthly, date: date, priceText: "US$20.00", store: .web),
+        Subscription(serviceName: "iCloud", kind: .renewal, cycle: .yearly, date: date, priceText: "₩120,000", store: .appStore),
+        // 체험·해지한 구독은 합계에서 빠지고, 금액 없는 갱신은 따로 센다
+        Subscription(serviceName: "디즈니", kind: .trial, date: date, priceText: "₩9,900", store: .appStore),
+        Subscription(serviceName: "왓챠", kind: .renewal, cycle: .monthly, date: date, priceText: "₩7,900", store: .web, status: .cancelled),
+        Subscription(serviceName: "노션", kind: .renewal, cycle: .monthly, date: date, store: .web),
+    ]
+    let total = Price.monthlyTotals(subs, locale: us)
+    // 지역 통화(USD)가 맨 앞
+    #expect(total.sums.map(\.currency) == ["USD", "KRW"])
+    #expect(total.sums.map(\.amount) == [20, 13_500 + 14_900 + 10_000])
+    #expect(total.missing == 1)
+    #expect(Price.monthlyTotals(subs, locale: ko).sums.first?.currency == "KRW")
+}
