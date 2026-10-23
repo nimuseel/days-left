@@ -32,10 +32,8 @@ struct SpendingView: View {
                 }
 
                 if let shown {
-                    // 조각이 하나면 원이 의미가 없어 목록만 둔다
-                    if slices.count > 1 {
-                        donut(slices, total: total, currency: shown).cardRow()
-                    }
+                    // 묶음이 하나여도 그린다(숨기면 차트가 고장 난 것처럼 보인다)
+                    donut(slices, total: total, currency: shown).cardRow()
                     VStack(spacing: 0) {
                         ForEach(slices) { slice in
                             legendRow(slice, total: total, currency: shown)
@@ -75,8 +73,9 @@ struct SpendingView: View {
     private func donut(_ slices: [Slice], total: Decimal, currency: String) -> some View {
         let focus = slices.first { $0.id == selected }
         return Chart(slices) { slice in
-            SectorMark(angle: .value("금액", slice.value), innerRadius: .ratio(0.62), angularInset: 1.5)
-                .cornerRadius(4)
+            SectorMark(angle: .value("금액", slice.value), innerRadius: .ratio(0.62),
+                       angularInset: slices.count > 1 ? 1.5 : 0)  // 하나뿐이면 꽉 찬 원이 틈 없이 닫히게
+                .cornerRadius(slices.count > 1 ? 4 : 0)
                 .foregroundStyle(slice.color)
                 .opacity(selected == nil || selected == slice.id ? 1 : 0.35)
         }
