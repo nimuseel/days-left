@@ -39,6 +39,10 @@ public final class Subscription {
         self.colorIndex = colorIndex
     }
 
+    /// 지워져 저장소에서 떨어지지 않았는지. 하위 뷰는 부모보다 먼저 다시 그려져 지난 배열을 들고 있을 수 있는데,
+    /// 떨어진 객체의 속성을 읽으면 SwiftData가 앱을 종료시킨다(modelContext·isDeleted는 읽어도 안전하다)
+    public var isAttached: Bool { modelContext != nil && !isDeleted }
+
     /// 안전하게 해지할 수 있는 마지막 날(그날 0시).
     public var deadline: Date { Self.deadline(for: date, store: store) }
 
