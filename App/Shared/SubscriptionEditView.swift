@@ -12,7 +12,7 @@ struct SubscriptionEditView: View {
     @State private var showingIconPicker = false
     /// 입력 중인 칸. 그 칸을 키보드 위로 올리고, 입력하는 동안 키보드 내리기 버튼을 보인다
     @FocusState private var typing: Field?
-    private enum Field { case name, amount }
+    private enum Field { case name, amount, share }
     /// 직접 입력 탭처럼 시트가 아닌 곳에 넣으면 취소 버튼을 숨긴다
     var isEmbedded = false
     /// 공유 확장은 dismiss로 닫히지 않으므로 끝났을 때(저장·취소 모두) 따로 알린다
@@ -29,7 +29,7 @@ struct SubscriptionEditView: View {
                 // 입력하는 대로 목록에 보일 카드를 미리 보여 준다
                 SubscriptionCard(name: draft.serviceName, kind: draft.kind,
                                  cycle: draft.kind == .renewal ? draft.cycle : nil, store: draft.store,
-                                 date: draft.date, price: draft.priceText,
+                                 date: draft.date, price: SubscriptionCard.priceLabel(draft.priceText, share: draft.shareText),
                                  icon: draft.icon, colorIndex: draft.colorIndex)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
@@ -108,7 +108,7 @@ struct SubscriptionEditView: View {
                 }
                 .listRowBackground(Theme.card)
 
-                Section("금액") {
+                Section {
                     HStack {
                         // 웹 결제는 다른 통화(US$ 등)로 결제하기도 해서 고를 수 있게 한다
                         Picker("통화", selection: $draft.currency) {
@@ -130,9 +130,44 @@ struct SubscriptionEditView: View {
                         let formatted = Price.formatInput(new, currency: draft.currency)
                         if formatted != new { draft.amountInput = formatted }
                     }
-                    .onChange(of: draft.currency) { draft.amountInput = Price.formatInput(draft.amountInput, currency: draft.currency) }
+                    .onChange(of: draft.currency) {
+                        draft.amountInput = Price.formatInput(draft.amountInput, currency: draft.currency)
+                        draft.shareInput = Price.formatInput(draft.shareInput, currency: draft.currency)
+                    }
                     if !draft.priceCandidates.isEmpty {
                         CandidateChips(items: draft.priceCandidates, label: { $0 }) { draft.priceText = $0 }
+                    }
+                    // 내가 결제하고 나눠 낼 때만 쓴다. 금액은 결제일에 빠져나가는 돈, 합계·차트는 내 몫으로 계산한다
+                    if !draft.amountInput.isEmpty {
+                        HStack {
+                            TextField("내 몫 (나눠 낼 때)", text: $draft.shareInput)
+                                .keyboardType(Price.hasDecimals(draft.currency) ? .decimalPad : .numberPad)
+                                .focused($typing, equals: .share)
+                            ForEach(2...4, id: \.self) { people in
+                                Button {
+                                    draft.shareInput = Price.split(draft.amountInput, by: people, currency: draft.currency)
+                                } label: {
+                                    Text(verbatim: "÷\(people)").monospacedDigit()
+                                }
+                                .buttonStyle(.bordered)
+                                .buttonBorderShape(.capsule)
+                                .controlSize(.small)
+                                .accessibilityLabel(Text("\(people)명이 똑같이 나누기"))
+                            }
+                        }
+                        .id(Field.share)
+                        .onChange(of: draft.shareInput) { _, new in
+                            let formatted = Price.formatInput(new, currency: draft.currency)
+                            if formatted != new { draft.shareInput = formatted }
+                        }
+                    }
+                } header: {
+                    Text("금액")
+                } footer: {
+                    if let receivable = draft.receivableText {
+                        Text("돌려받을 돈: \(receivable). 월 합계는 내 몫으로 계산해요.")
+                    } else if !draft.amountInput.isEmpty {
+                        Text("결제일에 빠져나가는 금액이에요. 내가 결제하고 나눠 내면 내 몫도 넣어 주세요.")
                     }
                 }
                 .listRowBackground(Theme.card)
@@ -179,7 +214,7 @@ struct SubscriptionEditView: View {
             // iOS 26의 키보드 툴바(.keyboard)는 내용 위에 투명하게 떠서 입력 칸을 가리고 그 아래 터치도 막는다
             // (Apple 포럼 thread 846059·797250). Apple이 권한 대로 입력 중에만 아래쪽 막대로 두어 내용이 그 위로 올라오게 한다
             // 서비스 이름 칸은 키보드의 완료 키로 닫히므로, 완료 키가 없는 금액(숫자 키패드)에만 둔다
-            .keyboardDismissBar(isShown: typing == .amount) { typing = nil }
+            .keyboardDismissBar(isShown: typing == .amount || typing == .share) { typing = nil }
             }
             .navigationTitle(isEmbedded ? LocalizedStringKey("직접 입력")
                              : draft.existing == nil ? LocalizedStringKey("구독 추가") : LocalizedStringKey("구독 편집"))

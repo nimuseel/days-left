@@ -70,14 +70,29 @@ public enum Price {
         return formatter.currencySymbol
     }
 
-    /// 구독마다 월 금액. 해지한 구독과 무료 체험(아직 내지 않는 돈)은 빼고, 연간은 12로 나눈다. missing은 금액을 넣지 않은 구독 수
+    /// 입력 칸 금액을 n명이 똑같이 나눈 값(입력 칸 문구). 통화 소수 자리에서 반올림한다
+    public static func split(_ input: String, by people: Int, currency: String, locale: Locale = .current) -> String {
+        guard let amount = amount(in: input, currency: currency, locale: locale) else { return "" }
+        var share = amount / Decimal(people), rounded = Decimal()
+        NSDecimalRound(&rounded, &share, fractionDigits(currency, locale: locale), .plain)
+        return Self.input(for: rounded, currency: currency, locale: locale)
+    }
+
+    /// 금액에서 내 몫을 뺀 나머지(다른 사람에게 돌려받을 돈) 문구. 둘 중 하나라도 없거나 남는 게 없으면 nil
+    public static func remainder(_ input: String, minus share: String, currency: String, locale: Locale = .current) -> String? {
+        guard let total = amount(in: input, currency: currency, locale: locale),
+              let mine = amount(in: share, currency: currency, locale: locale), total > mine else { return nil }
+        return (total - mine).formatted(.currency(code: currency).locale(locale))
+    }
+
+    /// 구독마다 월 금액(나눠 내면 내 몫). 해지한 구독과 무료 체험(아직 내지 않는 돈)은 빼고, 연간은 12로 나눈다. missing은 금액을 넣지 않은 구독 수
     public static func monthlyAmounts(_ subscriptions: [Subscription], locale: Locale = .current)
         -> (items: [(subscription: Subscription, currency: String, amount: Decimal)], missing: Int) {
         var items: [(subscription: Subscription, currency: String, amount: Decimal)] = []
         var missing = 0
         for s in subscriptions where s.kind == .renewal && s.status != .cancelled {
             let currency = s.priceText.flatMap(currency(in:)) ?? defaultCurrency(locale: locale)
-            guard let text = s.priceText, let amount = amount(in: text, currency: currency, locale: locale) else {
+            guard let text = s.shareText ?? s.priceText, let amount = amount(in: text, currency: currency, locale: locale) else {
                 missing += 1
                 continue
             }

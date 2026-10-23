@@ -3218,6 +3218,102 @@
           }
         }
       }
+    },
+    "%@ 중 내 몫 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your share %2$@ of %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@のうち自分の分 %2$@"
+          }
+        }
+      }
+    },
+    "내 몫 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your share %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の分 %@"
+          }
+        }
+      }
+    },
+    "내 몫 (나눠 낼 때)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your share (if splitting)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の分（割り勘のとき）"
+          }
+        }
+      }
+    },
+    "%lld명이 똑같이 나누기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split evenly among %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld人で均等に割る"
+          }
+        }
+      }
+    },
+    "돌려받을 돈: %@. 월 합계는 내 몫으로 계산해요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You get back %@. Monthly totals use your share."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返してもらう金額：%@。月の合計は自分の分で計算します。"
+          }
+        }
+      }
+    },
+    "결제일에 빠져나가는 금액이에요. 내가 결제하고 나눠 내면 내 몫도 넣어 주세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amount charged on the billing date. If you pay and split it with others, enter your share too."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請求日に引き落とされる金額です。自分が支払って割り勘するときは、自分の分も入力してください。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

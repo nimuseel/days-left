@@ -72,6 +72,19 @@ func parsesReadText(text: String, currency: String, input: String) {
     #expect(Price.monthlyTotals(subs, locale: ko).sums.first?.currency == "KRW")
 }
 
+@Test func splitShare() {
+    // 나눠떨어지지 않으면 통화 소수 자리에서 반올림한다
+    #expect(Price.split("17,000", by: 3, currency: "KRW", locale: ko) == "5,667")
+    #expect(Price.split("20.00", by: 3, currency: "USD", locale: us) == "6.67")
+    #expect(Price.remainder("17,000", minus: "4,250", currency: "KRW", locale: ko) == "₩12,750")
+    #expect(Price.remainder("17,000", minus: "17,000", currency: "KRW", locale: ko) == nil)
+
+    // 합계는 결제되는 금액이 아니라 내 몫으로 계산한다
+    let s = Subscription(serviceName: "넷플릭스", kind: .renewal, cycle: .monthly, date: .now, priceText: "₩17,000", store: .web)
+    s.shareText = "₩4,250"
+    #expect(Price.monthlyTotals([s], locale: ko).sums.map(\.amount) == [4_250])
+}
+
 @Test func everyCategoryHasSpendingGroup() {
     #expect(ServiceCategory.video.group == .entertainment)
     #expect(ServiceCategory.cloud.group == .work)

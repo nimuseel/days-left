@@ -183,7 +183,7 @@ struct SubscriptionCard: View {
 
     init(_ s: Subscription) {
         self.init(name: s.serviceName, kind: s.kind, cycle: s.cycle, store: s.store, date: s.date,
-                  price: s.priceText, isCancelled: s.status == .cancelled, icon: s.icon, colorIndex: s.colorIndex)
+                  price: Self.priceLabel(s.priceText, share: s.shareText), isCancelled: s.status == .cancelled, icon: s.icon, colorIndex: s.colorIndex)
     }
 
     init(name: String, kind: Subscription.Kind, cycle: Subscription.Cycle?, store: Subscription.Store,
@@ -437,5 +437,13 @@ private struct KeyboardDismissButton: View {
         } else {
             button.buttonStyle(.borderedProminent)
         }
+    }
+}
+
+extension SubscriptionCard {
+    /// 나눠 내면 결제되는 금액과 내 몫을 함께 쓴다("₩17,000 중 내 몫 ₩4,250"). 알림 본문도 같은 문구를 쓴다
+    static func priceLabel(_ price: String?, share: String?) -> String? {
+        guard let price, let share else { return price }
+        return String(localized: "\(price) 중 내 몫 \(share)")
     }
 }
