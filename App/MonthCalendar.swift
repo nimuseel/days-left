@@ -19,7 +19,7 @@ struct MonthCalendar: View {
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
 
     var body: some View {
-        let byDay = Dictionary(grouping: subscriptions) { calendar.startOfDay(for: $0.deadline) }
+        let byDay = Dictionary(grouping: subscriptions.filter(\.isAttached)) { calendar.startOfDay(for: $0.deadline) }
         VStack(spacing: Metrics.stack) {
             HStack {
                 Button("이전 달", systemImage: "chevron.left") { shift(-1) }

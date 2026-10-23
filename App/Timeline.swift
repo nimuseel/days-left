@@ -37,7 +37,7 @@ struct WeekStrip: View {
         HStack(spacing: 4) {
             ForEach(0..<7, id: \.self) { offset in
                 let date = calendar.date(byAdding: .day, value: offset, to: .now)!
-                let count = subscriptions.filter { Subscription.daysLeft(until: $0.deadline) == offset }.count
+                let count = subscriptions.filter { $0.isAttached && Subscription.daysLeft(until: $0.deadline) == offset }.count
                 let cell = VStack(spacing: 6) {
                     Text(date.formatted(.dateTime.weekday(.narrow)))
                         .font(.caption.weight(.semibold))
@@ -94,6 +94,10 @@ struct TimelineRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if subscription.isAttached { content }
+    }
+
+    @ViewBuilder private var content: some View {
         let s = subscription
         let days = Subscription.daysLeft(until: s.deadline)
         let cancelled = s.status == .cancelled

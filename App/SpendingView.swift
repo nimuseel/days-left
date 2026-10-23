@@ -13,6 +13,7 @@ struct SpendingView: View {
     @State private var selected: Slice.ID?
 
     var body: some View {
+        let subscriptions = subscriptions.filter(\.isAttached)
         let monthly = Price.monthlyAmounts(subscriptions)
         let currencies = Price.monthlyTotals(subscriptions).sums.map(\.currency)
         let shown = currency.flatMap { currencies.contains($0) ? $0 : nil } ?? currencies.first
