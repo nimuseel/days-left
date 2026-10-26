@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 import DaysLeftKit
 import UserNotifications
 
@@ -23,6 +24,7 @@ struct SubscriptionListView: View {
     @AppStorage(OnboardingView.doneKey) private var onboardingDone = false
     @State private var showingSettings = false
     @State private var showingSpending = false
+    private let spendingTip = SpendingTip()
     @State private var notificationStatus: UNAuthorizationStatus?
     @State private var pendingDelete: Subscription?
     @State private var anchors = AnchorFrames()
@@ -54,11 +56,18 @@ struct SubscriptionListView: View {
                         .cardRow()
 
                         if active.contains(where: { $0.kind == .renewal }) {
-                            Button { showingSpending = true } label: {
+                            Button {
+                                showingSpending = true
+                                spendingTip.invalidate(reason: .actionPerformed)
+                            } label: {
                                 MonthlyTotalCard(total: Price.monthlyTotals(active))
                             }
                             .buttonStyle(.plain)
                             .cardRow()
+                            // 1.0.0부터 쓰던 사용자는 온보딩을 다시 보지 않아, 카드를 누를 수 있다는 걸 한 번 알려 준다
+                            TipView(spendingTip, arrowEdge: .top)
+                                .tipBackground(Theme.card)
+                                .cardRow()
                         }
 
                         switch mode {
@@ -387,4 +396,11 @@ private struct MonthlyTotalCard: View {
 /// 목록 보기 정렬
 enum ListSort: String {
     case deadline, name
+}
+
+/// 월 구독료 카드 아래에 한 번 뜨는 안내. 카드를 누르거나 닫으면 다시 뜨지 않는다
+struct SpendingTip: Tip {
+    var title: Text { Text("분야별 지출 보기") }
+    var message: Text? { Text("카드를 누르면 어디에 얼마나 쓰는지 차트로 보여 줘요.") }
+    var image: Image? { Image(systemName: "chart.pie.fill") }
 }
