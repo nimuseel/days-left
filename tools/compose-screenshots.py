@@ -30,22 +30,25 @@ CAPTIONS = {
         "1-timeline": ("결제되기 전에\n미리 알려 드려요", "무료 체험·자동 갱신 해지 마감 알림"),
         "2-calendar": ("이번 달 마감,\n한눈에", "날짜를 누르면 그날 마감이 보여요"),
         "3-screenshot": ("스크린샷 한 장이면\n등록 끝", "날짜와 금액은 앱이 읽어요"),
-        "4-services": ("자주 쓰는 서비스는\n골라서 바로", "넷플릭스·쿠팡·티빙까지"),
-        "5-notifications": ("며칠 전에 알릴지\n내가 정해요", "서버 없이 기기 안에서만 처리해요"),
+        "4-spending": ("한 달 구독료,\n어디에 쓰고 있을까", "분야별로 나눠 보여 줘요"),
+        "5-services": ("자주 쓰는 서비스는\n골라서 바로", "넷플릭스·쿠팡·티빙까지"),
+        "6-notifications": ("며칠 전에 알릴지\n내가 정해요", "서버 없이 기기 안에서만 처리해요"),
     },
     "en": {
         "1-timeline": ("Know before\nyou’re charged", "Free trial and renewal reminders"),
         "2-calendar": ("Every deadline\nat a glance", "Tap a day to see what’s due"),
         "3-screenshot": ("One screenshot.\nThat’s it.", "Dates and prices are read for you"),
-        "4-services": ("Popular services,\none tap away", "Netflix, Spotify, ChatGPT and more"),
-        "5-notifications": ("Remind me\nyour way", "Everything stays on your iPhone"),
+        "4-spending": ("See where\nyour money goes", "Monthly spending by category"),
+        "5-services": ("Popular services,\none tap away", "Netflix, Spotify, ChatGPT and more"),
+        "6-notifications": ("Remind me\nyour way", "Everything stays on your iPhone"),
     },
     "ja": {
         "1-timeline": ("請求される前に\nお知らせ", "無料体験・自動更新の解約期限を通知"),
         "2-calendar": ("今月の期限が\nひと目でわかる", "日付をタップするとその日の期限を表示"),
         "3-screenshot": ("スクショ1枚で\n登録完了", "日付と金額はアプリが読み取ります"),
-        "4-services": ("よく使うサービスは\n選ぶだけ", "U-NEXT・Netflix・Amazonプライムも"),
-        "5-notifications": ("何日前に知らせるか\n自分で決める", "データは端末内だけで処理します"),
+        "4-spending": ("毎月のサブスク代、\n何に使ってる？", "カテゴリ別に分けて表示します"),
+        "5-services": ("よく使うサービスは\n選ぶだけ", "U-NEXT・Netflix・Amazonプライムも"),
+        "6-notifications": ("何日前に知らせるか\n自分で決める", "データは端末内だけで処理します"),
     },
 }
 
@@ -158,7 +161,8 @@ def compose(lang: str, name: str, title: str, subtitle: str) -> Image.Image:
 
     if name == "1-timeline":
         card = banner(lang, phone.width + 60)
-        bx, by = (W - card.width) // 2, top + 230
+        # 월 구독료 카드 제목이 배너 경계에 반쯤 걸리지 않게, 실제 배너처럼 상태 막대 바로 아래에 둔다
+        bx, by = (W - card.width) // 2, top + 180
         canvas = shadow(canvas, (bx, by + 20, bx + card.width, by + card.height + 20), 64, 40, 160)
         # 실제 알림처럼 배너 아래를 흐리게 해 겹친 글자가 비치지 않게 한다
         box = (bx, by, bx + card.width, by + card.height)
