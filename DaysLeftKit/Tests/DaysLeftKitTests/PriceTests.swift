@@ -92,3 +92,19 @@ func parsesReadText(text: String, currency: String, input: String) {
     #expect(Set(ServiceCategory.allCases.map(\.group)).count == SpendingGroup.allCases.count)
     #expect(SpendingGroup.allCases.count <= 6)
 }
+
+@Test func chosenCategoryOverridesGuess() {
+    let s = Subscription(serviceName: "동네 헬스장 PT", kind: .renewal, cycle: .monthly, date: .now, store: .web)
+    #expect(s.resolvedCategory == nil)  // 이름으로는 모른다
+    s.category = .fitness
+    #expect(s.resolvedCategory?.group == .health)
+}
+
+@Test func chartColorsSwap() {
+    #expect(SpendingGroup.colorOrder("") == [0, 1, 2, 3, 4, 5])
+    #expect(SpendingGroup.colorOrder("0123") == [0, 1, 2, 3, 4, 5])    // 깨진 값은 기본으로
+    // 엔터테인먼트에 블루(1)를 주면 블루를 쓰던 업무·AI가 테라코타(0)를 받는다
+    let swapped = SpendingGroup.entertainment.choosing(1, stored: "")
+    #expect(swapped == "102345")
+    #expect(SpendingGroup.health.choosing(4, stored: swapped) == swapped)  // 이미 그 색이면 그대로
+}

@@ -148,7 +148,7 @@ struct TimelineRow: View {
                 .frame(width: 4)
                 .accessibilityHidden(true)
             layout {
-                ServiceIcon(name: s.serviceName, icon: s.icon, colorIndex: s.colorIndex)
+                ServiceIcon(name: s.serviceName, icon: s.icon, colorIndex: s.colorIndex, category: s.category)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: s.serviceName).font(.headline).lineLimit(large ? nil : 2)
                     (kindText(s) + Text(verbatim: " · ") + Text(s.store == .appStore ? "App Store" : "웹·카드"))
