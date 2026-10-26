@@ -25,6 +25,8 @@ public final class Subscription {
     public var icon: String? = nil
     /// 사용자가 고른 아이콘 색(팔레트 번호). nil이면 분야 색 → 이름으로 정한 색
     public var colorIndex: Int? = nil
+    /// 사용자가 고른 분야. nil이면 이름으로 추측한다(resolvedCategory)
+    public var category: ServiceCategory? = nil
 
     public init(serviceName: String, kind: Kind, cycle: Cycle? = nil, date: Date,
                 priceText: String? = nil, store: Store, status: Status = .active, icon: String? = nil, colorIndex: Int? = nil) {
@@ -38,6 +40,9 @@ public final class Subscription {
         self.icon = icon
         self.colorIndex = colorIndex
     }
+
+    /// 고른 분야, 없으면 이름으로 추측한 분야(모르면 nil). 아이콘 기호·지출 분석 묶음에 쓴다
+    public var resolvedCategory: ServiceCategory? { category ?? Presets.category(for: serviceName) }
 
     /// 지워져 저장소에서 떨어지지 않았는지. 하위 뷰는 부모보다 먼저 다시 그려져 지난 배열을 들고 있을 수 있는데,
     /// 떨어진 객체의 속성을 읽으면 SwiftData가 앱을 종료시킨다(modelContext·isDeleted는 읽어도 안전하다)

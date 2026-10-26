@@ -62,6 +62,19 @@ public enum SpendingGroup: Int, CaseIterable, Comparable, Sendable {
     case entertainment, work, living, learning, health, other
 
     public static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
+
+    /// 묶음마다 고른 차트 색 번호. 저장 값("012345")이 비었거나 깨졌으면 기본(묶음 순서 그대로)
+    public static func colorOrder(_ stored: String) -> [Int] {
+        let order = stored.compactMap(\.wholeNumberValue)
+        return order.sorted() == Array(allCases.indices) ? order : Array(allCases.indices)
+    }
+
+    /// 이 묶음에 color를 주고, 그 색을 쓰던 묶음과 맞바꾼다(두 묶음이 같은 색이 되지 않게)
+    public func choosing(_ color: Int, stored: String) -> String {
+        var order = Self.colorOrder(stored)
+        if let other = order.firstIndex(of: color) { order.swapAt(other, rawValue) }
+        return order.map(String.init).joined()
+    }
 }
 
 /// 직접 입력할 때 고르는 서비스 목록(지역별)과 서비스 이름 → 분야.

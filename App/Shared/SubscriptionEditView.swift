@@ -30,7 +30,7 @@ struct SubscriptionEditView: View {
                 SubscriptionCard(name: draft.serviceName, kind: draft.kind,
                                  cycle: draft.kind == .renewal ? draft.cycle : nil, store: draft.store,
                                  date: draft.date, price: SubscriptionCard.priceLabel(draft.priceText, share: draft.shareText),
-                                 icon: draft.icon, colorIndex: draft.colorIndex)
+                                 icon: draft.icon, colorIndex: draft.colorIndex, category: draft.category)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
 
@@ -65,10 +65,12 @@ struct SubscriptionEditView: View {
                     }
                     Button { showingIconPicker = true } label: {
                         LabeledContent("아이콘") {
-                            ServiceIcon(name: draft.serviceName, icon: draft.icon, colorIndex: draft.colorIndex, size: 30)
+                            ServiceIcon(name: draft.serviceName, icon: draft.icon, colorIndex: draft.colorIndex,
+                                        category: draft.category, size: 30)
                         }
                     }
                     .foregroundStyle(.primary)
+                    CategoryPicker(category: $draft.category, guess: Presets.category(for: draft.serviceName))
                     Picker("종류", selection: $draft.kind) {
                         Text("무료 체험").tag(Subscription.Kind.trial)
                         Text("정기 갱신").tag(Subscription.Kind.renewal)

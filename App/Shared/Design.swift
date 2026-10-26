@@ -85,6 +85,8 @@ struct ServiceIcon: View {
     let name: String
     var icon: String? = nil
     var colorIndex: Int? = nil
+    /// 사용자가 고른 분야. nil이면 이름으로 추측한다
+    var category: ServiceCategory? = nil
     var size: CGFloat = 44
     @ScaledMetric(relativeTo: .headline) private var scale = 1.0
 
@@ -105,7 +107,7 @@ struct ServiceIcon: View {
     }
 
     private func symbolIcon(side: CGFloat) -> some View {
-        let category = Presets.category(for: name)
+        let category = category ?? Presets.category(for: name)
         // 분야를 모르는 이름은 앱 아이콘 색 하나로 둔다(이름 글자로 색을 정하면 입력할 때마다 색이 바뀌어 눈이 아프다)
         let background = colorIndex.map { Theme.monogram[$0 % Theme.monogram.count] }
             ?? category.map { Theme.monogram[$0.colorIndex] } ?? Theme.appIconSage
@@ -178,16 +180,18 @@ struct SubscriptionCard: View {
     var isCancelled = false
     var icon: String? = nil
     var colorIndex: Int? = nil
+    var category: ServiceCategory? = nil
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(_ s: Subscription) {
         self.init(name: s.serviceName, kind: s.kind, cycle: s.cycle, store: s.store, date: s.date,
-                  price: Self.priceLabel(s.priceText, share: s.shareText), isCancelled: s.status == .cancelled, icon: s.icon, colorIndex: s.colorIndex)
+                  price: Self.priceLabel(s.priceText, share: s.shareText), isCancelled: s.status == .cancelled, icon: s.icon, colorIndex: s.colorIndex, category: s.category)
     }
 
     init(name: String, kind: Subscription.Kind, cycle: Subscription.Cycle?, store: Subscription.Store,
-         date: Date, price: String?, isCancelled: Bool = false, icon: String? = nil, colorIndex: Int? = nil) {
+         date: Date, price: String?, isCancelled: Bool = false, icon: String? = nil, colorIndex: Int? = nil,
+         category: ServiceCategory? = nil) {
         self.name = name
         self.kind = kind
         self.cycle = cycle
@@ -197,6 +201,7 @@ struct SubscriptionCard: View {
         self.isCancelled = isCancelled
         self.icon = icon
         self.colorIndex = colorIndex
+        self.category = category
     }
 
     var body: some View {
@@ -206,7 +211,7 @@ struct SubscriptionCard: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                                                   : AnyLayout(HStackLayout(spacing: 12))
         layout {
-            ServiceIcon(name: name, icon: icon, colorIndex: colorIndex)
+            ServiceIcon(name: name, icon: icon, colorIndex: colorIndex, category: category)
             VStack(alignment: .leading, spacing: 6) {
                 Group {
                     if name.isEmpty { Text("서비스 이름").foregroundStyle(.secondary) } else { Text(verbatim: name) }

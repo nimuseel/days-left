@@ -24,6 +24,7 @@ struct Draft: Identifiable {
     var existing: Subscription?
     var icon: String?
     var colorIndex: Int?
+    var category: ServiceCategory?
     var dateNote: DateNote?
 
     init() {}
@@ -56,6 +57,7 @@ struct Draft: Identifiable {
         store = subscription.store
         icon = subscription.icon
         colorIndex = subscription.colorIndex
+        category = subscription.category
         existing = subscription
     }
 
@@ -87,11 +89,13 @@ struct Draft: Identifiable {
             s.store = store
             s.icon = icon
             s.colorIndex = colorIndex
+            s.category = category
             return s
         }
         let s = Subscription(serviceName: name, kind: kind, cycle: cycle,
                              date: date, priceText: price, store: store, icon: icon, colorIndex: colorIndex)
         s.shareText = share
+        s.category = category
         context.insert(s)
         return s
     }
