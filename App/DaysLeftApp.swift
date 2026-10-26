@@ -1,6 +1,7 @@
 import BackgroundTasks
 import SwiftData
 import SwiftUI
+import TipKit
 import DaysLeftKit
 import UserNotifications
 
@@ -11,8 +12,12 @@ struct DaysLeftApp: App {
     init() {
         #if DEBUG
         // 화면 확인·스토어 스크린샷용: `-seedSamples` 인자로 실행하면 샘플 구독으로 바꾼다
-        if CommandLine.arguments.contains("-seedSamples") { Self.seedSamples() }
+        if CommandLine.arguments.contains("-seedSamples") {
+            Self.seedSamples()
+            Tips.hideAllTipsForTesting()  // 스토어 스크린샷에 팁이 찍히지 않게
+        }
         #endif
+        try? Tips.configure()
     }
 
     #if DEBUG

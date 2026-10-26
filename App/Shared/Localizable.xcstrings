@@ -3746,6 +3746,38 @@
           }
         }
       }
+    },
+    "분야별 지출 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See Spending by Category"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリ別の支出を見る"
+          }
+        }
+      }
+    },
+    "카드를 누르면 어디에 얼마나 쓰는지 차트로 보여 줘요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the card to see where your money goes in a chart."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カードをタップすると、何にいくら使っているかをグラフで表示します。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
