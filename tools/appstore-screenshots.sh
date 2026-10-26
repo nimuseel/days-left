@@ -32,6 +32,7 @@ for lang locale in ko ko_KR en en_US ja ja_JP; do
     shoot $lang $locale 1-timeline -homeMode timeline
     shoot $lang $locale 2-calendar -homeMode calendar
     shoot $lang $locale 3-screenshot -homeMode timeline -tab screenshot
-    shoot $lang $locale 4-services -homeMode timeline -tab services
-    shoot $lang $locale 5-notifications -homeMode timeline -settings -notificationSettings
+    shoot $lang $locale 4-spending -homeMode timeline -spending
+    shoot $lang $locale 5-services -homeMode timeline -tab services
+    shoot $lang $locale 6-notifications -homeMode timeline -settings -notificationSettings
 done
