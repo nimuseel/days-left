@@ -368,6 +368,7 @@ extension View {
     }
 
     /// 아이폰 듀오 안쪽 화면처럼 넓을 때 목록·폼 폭을 읽기 좋게 줄여 가운데에 둔다.
+    /// 반쯤 접어 세로 접힘선이 생기면 접힘 왼쪽 반에만 둔다(버튼이 접힘 위에 걸리지 않게).
     /// 폭을 자르지 않고 스크롤 내용 여백만 늘려서, 양옆 빈 곳에서도 스크롤된다
     func readableWidth() -> some View {
         modifier(ReadableWidth())
@@ -375,16 +376,39 @@ extension View {
 }
 
 private struct ReadableWidth: ViewModifier {
-    @State private var margin: CGFloat?
+    /// nil이면 시스템 기본 여백(좁은 화면은 지금과 같다)
+    struct Margins: Equatable {
+        var leading: CGFloat?
+        var trailing: CGFloat?
+    }
+
+    @State private var margins = Margins()
 
     func body(content: Content) -> some View {
         content
-            // nil이면 시스템 기본 여백(좁은 화면은 지금과 같다)
-            .contentMargins(.horizontal, margin, for: .scrollContent)
-            .onGeometryChange(for: CGFloat?.self) { proxy in
-                let extra = (proxy.size.width - Metrics.readableWidth) / 2
-                return extra > 0 ? extra : nil
-            } action: { margin = $0 }
+            .contentMargins(.leading, margins.leading, for: .scrollContent)
+            .contentMargins(.trailing, margins.trailing, for: .scrollContent)
+            .onGeometryChange(for: Margins.self) { proxy in
+                let width = proxy.size.width
+                // 접힘선이 세로로 지나가면 그 왼쪽까지만 쓴다
+                let usable = Self.foldMinX(proxy) ?? width
+                let extra = (usable - Metrics.readableWidth) / 2
+                // 여백을 직접 정하면 안전 영역(옆으로 간 탭 바 등)이 더해지지 않아서 직접 더한다
+                let safe = proxy.safeAreaInsets
+                let side: CGFloat? = extra > 0 ? extra : nil
+                return Margins(
+                    leading: side.map { safe.leading + $0 },
+                    trailing: usable < width
+                        ? safe.trailing + width - usable + (side ?? Metrics.screenMargin)
+                        : side.map { safe.trailing + $0 })
+            } action: { margins = $0 }
+    }
+
+    nonisolated private static func foldMinX(_ proxy: GeometryProxy) -> CGFloat? {
+        guard #available(iOS 27.1, *) else { return nil }
+        return proxy.reservedRegions(kind: .division)
+            .first { $0.isActive && $0.frame.height > $0.frame.width && $0.frame.minX > 0 }?
+            .frame.minX
     }
 }
 
