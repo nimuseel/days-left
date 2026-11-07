@@ -91,7 +91,7 @@ struct IconPicker: View {
             .navigationTitle("아이콘")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("완료") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("완료", systemImage: "checkmark") { dismiss() } }
             }
             .onAppear {
                 if case .text(let t) = ServiceIconChoice(encoded: icon) { text = t }

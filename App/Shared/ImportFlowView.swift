@@ -42,13 +42,13 @@ struct ImportFlowView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("취소") {
+                        Button("취소", systemImage: "xmark") {
                             dismiss()
                             onDone()
                         }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("\(picked.count)개 등록") { Task { await saveAll() } }
+                        Button("\(picked.count)개 등록", systemImage: "checkmark") { Task { await saveAll() } }
                             .disabled(picked.isEmpty)
                     }
                 }
