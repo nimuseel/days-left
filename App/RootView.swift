@@ -52,6 +52,11 @@ struct RootView: View {
         }
         .modifier(MinimizeTabBarOnScroll())
         .onChange(of: AppRouter.shared.request, initial: true) { _, new in if new != nil { tab = .today } }
+        // 위젯을 누르면 그 구독(또는 오늘 탭)을 연다
+        .onOpenURL { url in
+            guard url.scheme == WidgetLink.scheme else { return }
+            AppRouter.shared.request = .init(subscription: url.host == "subscription" ? UUID(uuidString: url.lastPathComponent) : nil)
+        }
         .fullScreenCover(isPresented: Binding(get: { !onboardingDone }, set: { onboardingDone = !$0 })) {
             OnboardingView {
                 onboardingDone = true
