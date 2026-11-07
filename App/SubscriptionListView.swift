@@ -113,6 +113,7 @@ struct SubscriptionListView: View {
                 guard let request, request.id != handledRequest else { return }
                 handledRequest = request.id
                 if let id = request.subscription, let s = subscriptions.first(where: { $0.uuid == id }) { editing = Draft(s) }
+                if request.showsSpending { showingSpending = true }
             }
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .sheet(isPresented: $showingSpending) { SpendingView(subscriptions: subscriptions) }

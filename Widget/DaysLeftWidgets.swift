@@ -5,5 +5,6 @@ import WidgetKit
 struct DaysLeftWidgets: WidgetBundle {
     var body: some Widget {
         UpcomingWidget()
+        SpendingWidget()
     }
 }

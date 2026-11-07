@@ -12,6 +12,8 @@ final class AppRouter {
         let id = UUID()
         /// nil이면 오늘 탭만 보여 준다(여러 개를 등록했을 때)
         let subscription: UUID?
+        /// 지출 위젯을 눌렀을 때 지출 분석을 연다
+        var showsSpending = false
     }
     var request: Request?
 }
@@ -55,7 +57,8 @@ struct RootView: View {
         // 위젯을 누르면 그 구독(또는 오늘 탭)을 연다
         .onOpenURL { url in
             guard url.scheme == WidgetLink.scheme else { return }
-            AppRouter.shared.request = .init(subscription: url.host == "subscription" ? UUID(uuidString: url.lastPathComponent) : nil)
+            AppRouter.shared.request = .init(subscription: url.host == "subscription" ? UUID(uuidString: url.lastPathComponent) : nil,
+                                             showsSpending: url.host == "spending")
         }
         .fullScreenCover(isPresented: Binding(get: { !onboardingDone }, set: { onboardingDone = !$0 })) {
             OnboardingView {
