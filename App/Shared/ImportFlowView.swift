@@ -35,6 +35,7 @@ struct ImportFlowView: View {
                         Text("체크한 구독을 한 번에 등록해요. 날짜나 금액을 고치려면 '편집'을 누르세요.")
                     }
                 }
+                .readableWidth()
                 .scrollContentBackground(.hidden)
                 .background(AppBackground())
                 .navigationTitle("어떤 구독을 등록할까요?")

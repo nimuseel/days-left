@@ -92,6 +92,7 @@ struct SubscriptionListView: View {
             // 큰 제목 대신 왼쪽 위 워드마크(Toss·Structured처럼 내용이 머리 역할을 하게 한다)
             .navigationBarTitleDisplayMode(.inline)
             .listStyle(.plain)
+            .readableWidth()
             .scrollContentBackground(.hidden)
             .background(AppBackground())
             .overlay {

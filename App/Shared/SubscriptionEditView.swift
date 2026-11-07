@@ -206,6 +206,7 @@ struct SubscriptionEditView: View {
             } message: {
                 Text("알림도 함께 사라져요.")
             }
+            .readableWidth()
             .scrollContentBackground(.hidden)
             .background(AppBackground())
             // Form은 칸이 키보드에 겨우 걸치는 데까지만 올려서, 입력 중인 칸을 가운데로 올린다
