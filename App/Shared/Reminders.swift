@@ -82,6 +82,8 @@ enum Reminders {
         let task = Task { await previous?.value; await scheduleAll(context) }
         running = task
         await task.value
+        // 저장할 때마다 불리는 곳이라 위젯 새로고침도 여기서 한다
+        WidgetLink.reload()
     }
 
     @MainActor private static var running: Task<Void, Never>?

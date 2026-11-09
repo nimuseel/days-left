@@ -10,3 +10,5 @@ Share/Info.plist
 build/
 __pycache__/
 App/Info.plist
+Widget/DaysLeftWidget.entitlements
+Widget/Info.plist
