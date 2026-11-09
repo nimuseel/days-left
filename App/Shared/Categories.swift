@@ -104,6 +104,7 @@ struct ChartColorsView: View {
                                     let chosen = order[group.rawValue] == i
                                     Button {
                                         stored = group.choosing(i, stored: stored)
+                                        WidgetLink.reload()  // 지출 위젯 색도 바로 맞춘다
                                     } label: {
                                         Circle().fill(Theme.chart[i])
                                             .frame(width: 32, height: 32)
@@ -124,7 +125,7 @@ struct ChartColorsView: View {
                 }
                 .listRowBackground(Theme.card)
 
-                Button("기본 색으로 되돌리기") { stored = "" }
+                Button("기본 색으로 되돌리기") { stored = ""; WidgetLink.reload() }
                     .disabled(order == Array(Theme.chart.indices))
                     .listRowBackground(Theme.card)
             }
