@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """App Store 스크린샷 합성: 찍은 화면(build/appstore/raw/<언어>)을 기기 프레임에 넣고 제목을 얹는다.
 결과: build/appstore/<규격>/<언어>/<번호>.png — 6.3"(필수, 1206×2622)와 6.9"(1320×2868).
+iPhone Duo는 raw-duo-outer(바깥 1398×2034)·raw-duo-inner(안쪽 펼침 2853×2007)를 찍어 두면 duo-outer·duo-inner로 함께 만든다.
 참고한 원칙: 한 장에 메시지 하나·짧은 제목·앞 2~3장에 핵심, 같은 배경·글꼴·프레임으로 일관되게.
 """
 import re
@@ -9,10 +10,14 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "build/appstore/raw"
 OUT = ROOT / "build/appstore"
-W, H = 1320, 2868  # 6.9"로 그린 뒤 6.3"는 줄인다(가로세로 비율이 같다)
-SIZES = {"6.9": (1320, 2868), "6.3": (1206, 2622)}
+# 찍은 폴더 → 그릴 크기, 내보낼 규격, 기기 배율, Dynamic Island 여부. 6.9"로 그린 뒤 6.3"는 줄인다(가로세로 비율이 같다)
+SETS = {
+    "raw": ((1320, 2868), {"6.9": (1320, 2868), "6.3": (1206, 2622)}, 0.8, True),
+    # 듀오는 Touch ID라 Dynamic Island가 없다. 안쪽은 펼친(가로) 화면
+    "raw-duo-outer": ((1398, 2034), {"duo-outer": (1398, 2034)}, 0.74, False),
+    "raw-duo-inner": ((2853, 2007), {"duo-inner": (2853, 2007)}, 0.8, False),
+}
 
 # 앱 아이콘의 세이지(Theme.prominent)에서 어두운 초록으로. 어두운 앱 화면이 또렷하게 떠 보인다
 TOP, BOTTOM = (0x44, 0x70, 0x52), (0x16, 0x26, 0x1C)
@@ -69,7 +74,7 @@ def font(lang: str, weight: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, size, index=which)
 
 
-def background() -> Image.Image:
+def background(W: int, H: int) -> Image.Image:
     bg = Image.new("RGB", (W, H))
     draw = ImageDraw.Draw(bg)
     for y in range(H):
@@ -97,7 +102,7 @@ def wrap(text: str, f: ImageFont.FreeTypeFont, width: int) -> list[str]:
     return lines + [line.rstrip()]
 
 
-def device(shot: Image.Image, scale: float) -> Image.Image:
+def device(shot: Image.Image, scale: float, island: bool) -> Image.Image:
     """화면을 검은 테두리·Dynamic Island가 있는 기기 모양으로 감싼다"""
     screen = shot.resize((round(shot.width * scale), round(shot.height * scale)), Image.LANCZOS)
     bezel, radius = round(30 * scale), round(186 * scale)
@@ -109,6 +114,8 @@ def device(shot: Image.Image, scale: float) -> Image.Image:
     mask = Image.new("L", screen.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, *screen.size], radius, fill=255)
     body.paste(screen, (bezel, bezel), mask)
+    if not island:
+        return body
     island_w, island_h = round(378 * scale), round(111 * scale)
     top = bezel + round(33 * scale)
     draw.rounded_rectangle([(w - island_w) / 2, top, (w + island_w) / 2, top + island_h], island_h / 2, fill=(0, 0, 0, 255))
@@ -143,8 +150,9 @@ def shadow(canvas: Image.Image, box: tuple[int, int, int, int], radius: int, blu
     return Image.alpha_composite(canvas, layer.filter(ImageFilter.GaussianBlur(blur)))
 
 
-def compose(lang: str, name: str, title: str, subtitle: str) -> Image.Image:
-    canvas = background().convert("RGBA")
+def compose(raw: str, lang: str, name: str, title: str, subtitle: str) -> Image.Image:
+    (W, H), _, scale, island = SETS[raw]
+    canvas = background(W, H).convert("RGBA")
     draw = ImageDraw.Draw(canvas)
 
     y = 200
@@ -154,13 +162,13 @@ def compose(lang: str, name: str, title: str, subtitle: str) -> Image.Image:
     draw.text((W / 2, y), subtitle, font=font(lang, "regular", 50), fill=(255, 255, 255, 190), anchor="ma")
 
     # 화면 글씨가 읽히도록 기기를 크게 두고, 아래(탭 바 쪽)는 화면 밖으로 잘리게 둔다
-    phone = device(Image.open(RAW / lang / f"{name}.png").convert("RGB"), 0.8)
+    phone = device(Image.open(OUT / raw / lang / f"{name}.png").convert("RGB"), scale, island)
     x, top = (W - phone.width) // 2, y + 120
     canvas = shadow(canvas, (x, top + 30, x + phone.width, top + phone.height + 30), 160, 50, 150)
     canvas.alpha_composite(phone, (x, top))
 
     if name == "1-timeline":
-        card = banner(lang, phone.width + 60)
+        card = banner(lang, min(phone.width + 60, 1180))
         # 월 구독료 카드 제목이 배너 경계에 반쯤 걸리지 않게, 실제 배너처럼 상태 막대 바로 아래에 둔다
         bx, by = (W - card.width) // 2, top + 180
         canvas = shadow(canvas, (bx, by + 20, bx + card.width, by + card.height + 20), 64, 40, 160)
@@ -174,11 +182,14 @@ def compose(lang: str, name: str, title: str, subtitle: str) -> Image.Image:
 
 
 if __name__ == "__main__":
-    for lang, screens in CAPTIONS.items():
-        for name, (title, subtitle) in screens.items():
-            image = compose(lang, name, title, subtitle)
-            for size, dims in SIZES.items():
-                dest = OUT / size / lang / f"{name}.png"
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                (image if dims == (W, H) else image.resize(dims, Image.LANCZOS)).save(dest)
-            print(f"{lang}/{name}")
+    for raw, (canvas_size, sizes, _, _) in SETS.items():
+        if not (OUT / raw).exists():
+            continue
+        for lang, screens in CAPTIONS.items():
+            for name, (title, subtitle) in screens.items():
+                image = compose(raw, lang, name, title, subtitle)
+                for size, dims in sizes.items():
+                    dest = OUT / size / lang / f"{name}.png"
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    (image if dims == canvas_size else image.resize(dims, Image.LANCZOS)).save(dest)
+                print(f"{raw}: {lang}/{name}")
