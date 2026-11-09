@@ -25,6 +25,7 @@ struct PresetListView: View {
                     row(trimmed, title: Text("'\(trimmed)' 추가"))
                 }
             }
+            .readableWidth()
             .scrollContentBackground(.hidden)
             .background(AppBackground())
             .navigationTitle("서비스")

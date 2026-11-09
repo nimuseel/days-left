@@ -14,6 +14,8 @@ enum Metrics {
     static let cardRadius: CGFloat = 20
     static let panelRadius: CGFloat = 24
     static let pillRadius: CGFloat = 14
+    /// 넓은 화면(아이폰 듀오 안쪽)에서 목록·폼의 최대 폭
+    static let readableWidth: CGFloat = 680
 }
 
 /// 화면 공통 디자인 요소. 색은 Colors.xcassets(밝은·어두운 모드, 대비 4.5:1 이상)에 있다.
@@ -363,6 +365,26 @@ extension View {
         listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 6, leading: Metrics.screenMargin, bottom: 6, trailing: Metrics.screenMargin))
+    }
+
+    /// 아이폰 듀오 안쪽 화면처럼 넓을 때 목록·폼 폭을 읽기 좋게 줄여 가운데에 둔다.
+    /// 폭을 자르지 않고 스크롤 내용 여백만 늘려서, 양옆 빈 곳에서도 스크롤된다
+    func readableWidth() -> some View {
+        modifier(ReadableWidth())
+    }
+}
+
+private struct ReadableWidth: ViewModifier {
+    @State private var margin: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            // nil이면 시스템 기본 여백(좁은 화면은 지금과 같다)
+            .contentMargins(.horizontal, margin, for: .scrollContent)
+            .onGeometryChange(for: CGFloat?.self) { proxy in
+                let extra = (proxy.size.width - Metrics.readableWidth) / 2
+                return extra > 0 ? extra : nil
+            } action: { margin = $0 }
     }
 }
 
