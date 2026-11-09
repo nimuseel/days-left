@@ -227,11 +227,11 @@ struct SubscriptionEditView: View {
             .toolbar {
                 if !isEmbedded {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("취소") { finish() }
+                        Button("취소", systemImage: "xmark") { finish() }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("저장") { Task { await save() } }
+                    Button("저장", systemImage: "checkmark") { Task { await save() } }
                         // 날짜를 못 찾았으면 사용자가 날짜를 고를 때까지 저장하지 않는다
                         .disabled(!hasName || draft.dateNote == .notFound)
                 }

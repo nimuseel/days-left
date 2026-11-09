@@ -133,7 +133,7 @@ struct ChartColorsView: View {
             .navigationTitle("묶음 색")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("완료") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("완료", systemImage: "checkmark") { dismiss() } }
             }
         }
     }

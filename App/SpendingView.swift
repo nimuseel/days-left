@@ -62,7 +62,7 @@ struct SpendingView: View {
             .navigationTitle("지출 분석")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("완료") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("완료", systemImage: "checkmark") { dismiss() } }
                 ToolbarItem(placement: .topBarLeading) {
                     Button("묶음 색", systemImage: "paintpalette") { showingColors = true }
                 }

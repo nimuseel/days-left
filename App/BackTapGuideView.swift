@@ -48,7 +48,7 @@ struct BackTapGuideView: View {
             .navigationTitle("뒷면 탭으로 등록")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("완료") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("완료", systemImage: "checkmark") { dismiss() } }
             }
         }
     }
