@@ -1,6 +1,70 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
+    "하루 구독료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily cost"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日あたり"
+          }
+        }
+      }
+    },
+    "1년 구독료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly total"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年額合計"
+          }
+        }
+      }
+    },
+    "무료 체험과 해지한 구독은 빼고, 1년 금액을 365일로 나눴어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free trials and cancelled subscriptions are excluded. The yearly total is divided by 365 days."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料体験と解約済みのサブスクは除き、年額を365日で割っています。"
+          }
+        }
+      }
+    },
+    "무료 체험과 해지한 구독은 빼고, 월간 구독은 12를 곱해 더했어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free trials and cancelled subscriptions are excluded. Monthly plans are multiplied by 12."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料体験と解約済みのサブスクは除き、月額は12倍して合計しています。"
+          }
+        }
+      }
+    },
     "분야별 지출" : {
       "localizations" : {
         "en" : {
