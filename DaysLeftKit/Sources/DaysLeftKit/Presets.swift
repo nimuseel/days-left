@@ -200,6 +200,12 @@ public enum Presets {
         let youtube = "https://www.youtube.com/paid_memberships"
         let disney = "https://help.disneyplus.com/article/disneyplus-cancel"
         let spotify = "https://support.spotify.com/article/cancel-premium/"
+        let canva = "https://www.canva.com/help/cancel-canva-plan/"
+        let notion = "https://www.notion.com/help/upgrade-or-downgrade-your-plan"
+        let dropbox = "https://help.dropbox.com/plans/downgrade-dropbox-individual-plans"
+        let linkedin = "https://www.linkedin.com/help/billing/answer/a545578"
+        let discord = "https://support.discord.com/hc/articles/19580873036695"
+        let nintendo = "https://accounts.nintendo.com/"
         return [
             "애플 TV": apple, "애플 뮤직": apple, "Apple TV": apple, "Apple Music": apple, "Apple Arcade": apple,
             "Apple One": apple, "iCloud": apple,
@@ -212,6 +218,19 @@ public enum Presets {
             "Claude": "https://support.claude.com/en/articles/8325617-how-do-i-cancel-my-paid-claude-subscription",
             "Amazon Prime": "https://www.amazon.com/gp/primecentral",
             "Amazonプライム": "https://www.amazon.co.jp/gp/primecentral",
+            "캔바": canva, "Canva": canva, "노션": notion, "Notion": notion, "드롭박스": dropbox, "Dropbox": dropbox,
+            "링크드인": linkedin, "LinkedIn": linkedin, "디스코드": discord, "Discord": discord,
+            "닌텐도 스위치 온라인": nintendo, "Nintendo Switch Online": nintendo,
+            "PlayStation Plus": "https://www.playstation.com/support/store/cancel-ps-store-subscription/",
+            "X": "https://help.x.com/en/forms/x-premium",
+            "Perplexity": "https://www.perplexity.ai/help-center/en/articles/10354283-canceling-a-subscription",
+            "NordVPN": "https://support.nordvpn.com/hc/en-us/articles/19556844985489",
+            // 영어권
+            "HBO Max": "https://www.hbomax.com/subscription",
+            "Peacock": "https://www.peacocktv.com/help/article/cancellation",
+            "Headspace": "https://www.headspace.com/subscription/manage",
+            "Calm": "https://support.calm.com/hc/en-us/articles/115002473607",
+            "DoorDash": "https://help.doordash.com/en-us/consumers/article/how-do-i-cancel-my-dashpass-subscription",
         ]
     }()
 
