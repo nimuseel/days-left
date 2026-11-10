@@ -216,8 +216,6 @@ public enum Presets {
             "디즈니+": disney, "Disney+": disney, "스포티파이": spotify, "Spotify": spotify,
             "ChatGPT": "https://help.openai.com/en/articles/7232927",
             "Claude": "https://support.claude.com/en/articles/8325617-how-do-i-cancel-my-paid-claude-subscription",
-            "Amazon Prime": "https://www.amazon.com/gp/primecentral",
-            "Amazonプライム": "https://www.amazon.co.jp/gp/primecentral",
             "캔바": canva, "Canva": canva, "노션": notion, "Notion": notion, "드롭박스": dropbox, "Dropbox": dropbox,
             "링크드인": linkedin, "LinkedIn": linkedin, "디스코드": discord, "Discord": discord,
             "닌텐도 스위치 온라인": nintendo, "Nintendo Switch Online": nintendo,
@@ -255,9 +253,31 @@ public enum Presets {
         presetName(for: name).flatMap { cancelHints[$0] }
     }
 
-    /// 웹 결제 해지 페이지(프리셋이 아니거나 확인된 페이지가 없으면 nil)
-    public static func cancelPage(for name: String) -> URL? {
-        presetName(for: name).flatMap { cancelPages[$0] }.flatMap(URL.init(string:))
+    /// 나라마다 도메인·운영사가 다른 서비스: 프리셋 이름 → 지역 → 주소. 표에 없는 지역은 검색으로 보낸다
+    static let regionalCancelPages: [String: [String: String]] = {
+        // 한국에서는 보통 미국 아마존을 쓴다
+        let amazon = ["US": "amazon.com", "KR": "amazon.com", "JP": "amazon.co.jp", "GB": "amazon.co.uk", "DE": "amazon.de",
+                      "FR": "amazon.fr", "IT": "amazon.it", "ES": "amazon.es", "CA": "amazon.ca", "AU": "amazon.com.au",
+                      "IN": "amazon.in", "MX": "amazon.com.mx", "BR": "amazon.com.br"]
+        let prime = amazon.mapValues { "https://www.\($0)/gp/primecentral" }
+        let audible = ["US": "audible.com", "GB": "audible.co.uk", "CA": "audible.ca", "AU": "audible.com.au", "IN": "audible.in"]
+            .mapValues { "https://www.\($0)/help/article/cancel-membership" }
+        let amazonHelp = { (domain: String, node: String) in "https://www.\(domain)/gp/help/customer/display.html?nodeId=\(node)" }
+        return [
+            "Amazon Prime": prime, "Amazonプライム": prime, "Audible": audible,
+            // 공식 도움말을 확인한 나라만(일본은 검색)
+            "Kindle Unlimited": ["US": amazonHelp("amazon.com", "GLSQ4722655M4ZEJ")],
+            "Amazon Music": ["US": amazonHelp("amazon.com", "GCRZL3F2UZMNP3T3"), "GB": amazonHelp("amazon.co.uk", "GCRZL3F2UZMNP3T3")],
+            // 일본 Hulu는 미국과 다른 회사다
+            "Hulu": ["JP": "https://help.hulu.jp/hc/ja/articles/360044687373"],
+        ]
+    }()
+
+    /// 웹 결제 해지 페이지(프리셋이 아니거나 그 지역에서 확인된 페이지가 없으면 nil)
+    public static func cancelPage(for name: String, region: String? = Locale.current.region?.identifier) -> URL? {
+        guard let preset = presetName(for: name) else { return nil }
+        let page = cancelPages[preset] ?? region.flatMap { regionalCancelPages[preset]?[$0] }
+        return page.flatMap(URL.init(string:))
     }
 
     /// 그 서비스의 앱 아이콘 에셋 이름(프리셋이 아니거나 대표 앱이 없으면 nil)

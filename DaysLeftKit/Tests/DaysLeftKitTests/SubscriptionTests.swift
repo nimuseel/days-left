@@ -125,6 +125,20 @@ func categoryForName(_ name: String, _ expected: ServiceCategory) {
     #expect(Presets.cancelHint(for: "쿠팡 와우") != nil)       // 별칭으로도 찾는다
 }
 
+@Test func regionalCancelPagesFollowRegion() {
+    let names = Set((Presets.korea + Presets.japan + Presets.global).map(\.name))
+    for (name, pages) in Presets.regionalCancelPages {
+        #expect(names.contains(name), "\(name)는 프리셋에 없다")
+        #expect(Presets.cancelPages[name] == nil, "\(name)는 지역 공통 표와 겹친다")
+        for page in pages.values { #expect(URL(string: page)?.scheme == "https", "\(page)") }
+    }
+    #expect(Presets.cancelPage(for: "Amazon Prime", region: "GB")?.host == "www.amazon.co.uk")
+    #expect(Presets.cancelPage(for: "Amazonプライム", region: "JP")?.host == "www.amazon.co.jp")
+    #expect(Presets.cancelPage(for: "Hulu", region: "US") == nil)  // 일본 Hulu 주소를 미국에 쓰지 않는다
+    #expect(Presets.cancelPage(for: "Audible", region: nil) == nil)
+    #expect(Presets.cancelPage(for: "Netflix", region: nil) != nil) // 지역 공통 주소는 지역과 무관
+}
+
 /// 프리셋은 서비스 이름만 두고, 읽어 온 이름의 플랜 단어는 떼어서 찾는다
 @Test(arguments: [
     ("ChatGPT Plus", "ChatGPT"), ("Claude Max", "Claude"), ("Gemini Advanced", "Gemini"), ("YouTube Premium", "YouTube"),
