@@ -229,6 +229,20 @@ public enum Presets {
             "Headspace": "https://www.headspace.com/subscription/manage",
             "Calm": "https://support.calm.com/hc/en-us/articles/115002473607",
             "DoorDash": "https://help.doordash.com/en-us/consumers/article/how-do-i-cancel-my-dashpass-subscription",
+            "YouTube TV": "https://support.google.com/youtubetv/answer/7129668",
+            "Tidal": "https://support.tidal.com/hc/en-us/articles/201314601",
+            "SiriusXM": "https://www.siriusxm.com/help/manage-or-cancel-service",
+            "Figma": "https://help.figma.com/hc/en-us/articles/360046216313",
+            "Evernote": "https://help.evernote.com/hc/articles/115005949208",
+            "Todoist": "https://www.todoist.com/help/articles/cancel-a-todoist-subscription-08AmJLVkC",
+            "Midjourney": "https://docs.midjourney.com/hc/en-us/articles/25384024738573",
+            "ExpressVPN": "https://www.expressvpn.com/support/manage-account/cancel-expressvpn-subscription/",
+            "MasterClass": "https://www.masterclass.com/help-center/masterclass/answers/canceling-your-subscription-renewal--id--M2McWBvNTh-WNRR6llmkAw",
+            "Babbel": "https://support.babbel.com/hc/articles/205600298",
+            "Medium": "https://help.medium.com/hc/en-us/articles/360006277374",
+            "The Washington Post": "https://helpcenter.washingtonpost.com/hc/en-us/articles/360000177571",
+            // 일본
+            "LINE MUSIC": "https://help2.line.me/LINEMusic/?contentId=20024435",
         ]
     }()
 
@@ -242,10 +256,18 @@ public enum Presets {
         "티빙": "티빙 앱·웹 › MY › 이용권에서 정기결제를 해지해요.",
         "멜론": "멜론 앱·웹 › 이용권 관리 › 결제방법 변경/해지에서 해지해요.",
         "밀리의 서재": "밀리의 서재 앱·웹 › 관리 › 나의 정기구독에서 해지해요.",
+        "왓챠": "왓챠 앱 › 마이페이지 › 설정 › 계정 설정 › 해지하기에서 해지해요.",
+        "요기요": "요기요 앱 › 마이요기요 › 요기패스X 구독관리에서 해지해요.",
+        "T 우주": "T 월드 앱 › T 우주 › 나의 구독 › 이용 상품에서 해지 신청해요.",
         "U-NEXT": "U-NEXTのWebサイト › アカウント・契約 › 契約内容の確認・解約から解約します（アプリからは解約できません）。",
         "ABEMA": "ABEMAのWebサイト › メニュー › 視聴プランから解約します。",
         "DMM TV": "DMMのWebサイト › DMMプレミアムの利用状況 › プランを解約するから解約します。",
         "dアニメストア": "My docomoまたはdアニメストアのWebサイトから解約します。",
+        "Lemino": "ドコモ回線ならMy docomo、それ以外はLeminoのWebサイトから解約します（アプリからは解約できません）。",
+        "FOD": "FODのWebサイト › マイページから解約します（アプリからは解約できません）。",
+        "TELASA": "au IDの「各種サービス入会・退会」ページからTELASAを退会します。",
+        "楽天マガジン": "楽天マガジンのWebサイト › ご契約内容の確認・変更 › 解約ページへから解約します（アプリからは解約できません）。",
+        "dマガジン": "dマガジンのWebサイトにdアカウントでログインして解約します。",
     ]
 
     /// 웹 해지 주소가 없을 때 보여 줄 해지 위치 안내(없으면 nil)
@@ -270,6 +292,7 @@ public enum Presets {
             "Amazon Music": ["US": amazonHelp("amazon.com", "GCRZL3F2UZMNP3T3"), "GB": amazonHelp("amazon.co.uk", "GCRZL3F2UZMNP3T3")],
             // 일본 Hulu는 미국과 다른 회사다
             "Hulu": ["JP": "https://help.hulu.jp/hc/ja/articles/360044687373"],
+            "DAZN": ["JP": "https://www.dazn.com/ja-JP/help/articles/cancel-sub-general-jp"],
         ]
     }()
 
