@@ -77,8 +77,7 @@ public enum SpendingGroup: Int, CaseIterable, Comparable, Sendable {
     }
 }
 
-/// 직접 입력할 때 고르는 서비스 목록(지역별)과 서비스 이름 → 분야.
-/// ponytail: 이름과 분야만 둔다. 해지 페이지 URL은 확인된 것부터 추가한다.
+/// 직접 입력할 때 고르는 서비스 목록(지역별)과 서비스 이름 → 분야·아이콘·해지 페이지.
 public enum Presets {
     typealias Entry = (name: String, category: ServiceCategory)
 
@@ -188,6 +187,38 @@ public enum Presets {
         "PlayStation Plus": "playstation", "Xbox Game Pass": "xbox", "Uber": "uber", "DoorDash": "doordash",
         "Instacart": "instacart", "Walmart": "walmart",
     ]
+
+    /// 프리셋 이름 → 웹 결제를 해지하는 곳. 서비스 공식 계정 페이지, 없으면 공식 해지 도움말.
+    /// Apple·Google·Microsoft 서비스는 각 회사의 구독 관리 페이지로 보낸다.
+    /// ponytail: 공식 자료로 확인한 서비스만 넣었다(2026-11). 앱에서만 해지하는 서비스(쿠팡·밀리의 서재 등)는 검색으로 남긴다
+    static let cancelPages: [String: String] = {
+        let apple = "https://apps.apple.com/account/subscriptions"
+        let google = "https://play.google.com/store/account/subscriptions"
+        let microsoft = "https://account.microsoft.com/services"
+        let adobe = "https://account.adobe.com/plans"
+        let netflix = "https://www.netflix.com/cancelplan"
+        let youtube = "https://www.youtube.com/paid_memberships"
+        let disney = "https://help.disneyplus.com/article/disneyplus-cancel"
+        let spotify = "https://support.spotify.com/article/cancel-premium/"
+        return [
+            "애플 TV": apple, "애플 뮤직": apple, "Apple TV": apple, "Apple Music": apple, "Apple Arcade": apple,
+            "Apple One": apple, "iCloud": apple,
+            "구글 원": google, "Google One": google, "Gemini": google,
+            "Microsoft 365": microsoft, "Xbox Game Pass": microsoft, "Copilot": microsoft,
+            "어도비": adobe, "Adobe": adobe, "Adobe Creative Cloud": adobe,
+            "넷플릭스": netflix, "Netflix": netflix, "유튜브": youtube, "YouTube": youtube,
+            "디즈니+": disney, "Disney+": disney, "스포티파이": spotify, "Spotify": spotify,
+            "ChatGPT": "https://help.openai.com/en/articles/7232927",
+            "Claude": "https://support.claude.com/en/articles/8325617-how-do-i-cancel-my-paid-claude-subscription",
+            "Amazon Prime": "https://www.amazon.com/gp/primecentral",
+            "Amazonプライム": "https://www.amazon.co.jp/gp/primecentral",
+        ]
+    }()
+
+    /// 웹 결제 해지 페이지(프리셋이 아니거나 확인된 페이지가 없으면 nil)
+    public static func cancelPage(for name: String) -> URL? {
+        presetName(for: name).flatMap { cancelPages[$0] }.flatMap(URL.init(string:))
+    }
 
     /// 그 서비스의 앱 아이콘 에셋 이름(프리셋이 아니거나 대표 앱이 없으면 nil)
     public static func logo(for name: String) -> String? {

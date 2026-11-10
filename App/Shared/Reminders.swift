@@ -161,10 +161,10 @@ enum Reminders {
         return "\(serviceName): " + sentence + charge + note
     }
 
-    /// App Store 결제는 구독 관리 화면, 웹 결제는 해지 방법 검색으로 보낸다.
-    /// ponytail: 웹 결제는 검색으로 대신한다. 서비스별 해지 페이지 URL은 확인된 것부터 프리셋에 추가한다.
+    /// App Store 결제는 구독 관리 화면, 웹 결제는 확인된 해지 페이지(Presets.cancelPages), 없으면 해지 방법 검색으로 보낸다.
     static func cancelURL(for s: Subscription) -> URL {
         if s.store == .appStore { return URL(string: "https://apps.apple.com/account/subscriptions")! }
+        if let page = Presets.cancelPage(for: s.serviceName) { return page }
         let word = switch Locale.current.language.languageCode?.identifier {
         case "ko": "해지"
         case "ja": "解約"

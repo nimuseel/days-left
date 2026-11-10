@@ -109,6 +109,17 @@ func categoryForName(_ name: String, _ expected: ServiceCategory) {
     #expect(Presets.logo(for: "iCloud+") == nil)        // 대표 앱이 없으면 분야 기호
 }
 
+@Test func cancelPagesMatchPresets() {
+    let names = Set((Presets.korea + Presets.japan + Presets.global).map(\.name))
+    for (name, page) in Presets.cancelPages {
+        #expect(names.contains(name), "\(name)는 프리셋에 없다")
+        #expect(URL(string: page)?.scheme == "https", "\(page)")
+    }
+    #expect(Presets.cancelPage(for: "Netflix")?.absoluteString == "https://www.netflix.com/cancelplan")
+    #expect(Presets.cancelPage(for: "ChatGPT Plus") != nil)  // 플랜 단어를 떼고 찾는다
+    #expect(Presets.cancelPage(for: "쿠팡") == nil)            // 확인된 페이지가 없으면 검색
+}
+
 /// 프리셋은 서비스 이름만 두고, 읽어 온 이름의 플랜 단어는 떼어서 찾는다
 @Test(arguments: [
     ("ChatGPT Plus", "ChatGPT"), ("Claude Max", "Claude"), ("Gemini Advanced", "Gemini"), ("YouTube Premium", "YouTube"),
