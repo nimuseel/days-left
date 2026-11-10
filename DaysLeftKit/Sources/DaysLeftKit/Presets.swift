@@ -77,8 +77,7 @@ public enum SpendingGroup: Int, CaseIterable, Comparable, Sendable {
     }
 }
 
-/// 직접 입력할 때 고르는 서비스 목록(지역별)과 서비스 이름 → 분야.
-/// ponytail: 이름과 분야만 둔다. 해지 페이지 URL은 확인된 것부터 추가한다.
+/// 직접 입력할 때 고르는 서비스 목록(지역별)과 서비스 이름 → 분야·아이콘·해지 페이지.
 public enum Presets {
     typealias Entry = (name: String, category: ServiceCategory)
 
@@ -188,6 +187,121 @@ public enum Presets {
         "PlayStation Plus": "playstation", "Xbox Game Pass": "xbox", "Uber": "uber", "DoorDash": "doordash",
         "Instacart": "instacart", "Walmart": "walmart",
     ]
+
+    /// 프리셋 이름 → 웹 결제를 해지하는 곳. 서비스 공식 계정 페이지, 없으면 공식 해지 도움말.
+    /// Apple·Google·Microsoft 서비스는 각 회사의 구독 관리 페이지로 보낸다.
+    /// ponytail: 공식 자료로 확인한 서비스만 넣었다(2026-11). 앱에서만 해지하는 서비스(쿠팡·밀리의 서재 등)는 검색으로 남긴다
+    static let cancelPages: [String: String] = {
+        let apple = "https://apps.apple.com/account/subscriptions"
+        let google = "https://play.google.com/store/account/subscriptions"
+        let microsoft = "https://account.microsoft.com/services"
+        let adobe = "https://account.adobe.com/plans"
+        let netflix = "https://www.netflix.com/cancelplan"
+        let youtube = "https://www.youtube.com/paid_memberships"
+        let disney = "https://help.disneyplus.com/article/disneyplus-cancel"
+        let spotify = "https://support.spotify.com/article/cancel-premium/"
+        let canva = "https://www.canva.com/help/cancel-canva-plan/"
+        let notion = "https://www.notion.com/help/upgrade-or-downgrade-your-plan"
+        let dropbox = "https://help.dropbox.com/plans/downgrade-dropbox-individual-plans"
+        let linkedin = "https://www.linkedin.com/help/billing/answer/a545578"
+        let discord = "https://support.discord.com/hc/articles/19580873036695"
+        let nintendo = "https://accounts.nintendo.com/"
+        return [
+            "애플 TV": apple, "애플 뮤직": apple, "Apple TV": apple, "Apple Music": apple, "Apple Arcade": apple,
+            "Apple One": apple, "iCloud": apple,
+            "구글 원": google, "Google One": google, "Gemini": google,
+            "Microsoft 365": microsoft, "Xbox Game Pass": microsoft, "Copilot": microsoft,
+            "어도비": adobe, "Adobe": adobe, "Adobe Creative Cloud": adobe,
+            "넷플릭스": netflix, "Netflix": netflix, "유튜브": youtube, "YouTube": youtube,
+            "디즈니+": disney, "Disney+": disney, "스포티파이": spotify, "Spotify": spotify,
+            "ChatGPT": "https://help.openai.com/en/articles/7232927",
+            "Claude": "https://support.claude.com/en/articles/8325617-how-do-i-cancel-my-paid-claude-subscription",
+            "캔바": canva, "Canva": canva, "노션": notion, "Notion": notion, "드롭박스": dropbox, "Dropbox": dropbox,
+            "링크드인": linkedin, "LinkedIn": linkedin, "디스코드": discord, "Discord": discord,
+            "닌텐도 스위치 온라인": nintendo, "Nintendo Switch Online": nintendo,
+            "PlayStation Plus": "https://www.playstation.com/support/store/cancel-ps-store-subscription/",
+            "X": "https://help.x.com/en/forms/x-premium",
+            "Perplexity": "https://www.perplexity.ai/help-center/en/articles/10354283-canceling-a-subscription",
+            "NordVPN": "https://support.nordvpn.com/hc/en-us/articles/19556844985489",
+            // 영어권
+            "HBO Max": "https://www.hbomax.com/subscription",
+            "Peacock": "https://www.peacocktv.com/help/article/cancellation",
+            "Headspace": "https://www.headspace.com/subscription/manage",
+            "Calm": "https://support.calm.com/hc/en-us/articles/115002473607",
+            "DoorDash": "https://help.doordash.com/en-us/consumers/article/how-do-i-cancel-my-dashpass-subscription",
+            "YouTube TV": "https://support.google.com/youtubetv/answer/7129668",
+            "Tidal": "https://support.tidal.com/hc/en-us/articles/201314601",
+            "SiriusXM": "https://www.siriusxm.com/help/manage-or-cancel-service",
+            "Figma": "https://help.figma.com/hc/en-us/articles/360046216313",
+            "Evernote": "https://help.evernote.com/hc/articles/115005949208",
+            "Todoist": "https://www.todoist.com/help/articles/cancel-a-todoist-subscription-08AmJLVkC",
+            "Midjourney": "https://docs.midjourney.com/hc/en-us/articles/25384024738573",
+            "ExpressVPN": "https://www.expressvpn.com/support/manage-account/cancel-expressvpn-subscription/",
+            "MasterClass": "https://www.masterclass.com/help-center/masterclass/answers/canceling-your-subscription-renewal--id--M2McWBvNTh-WNRR6llmkAw",
+            "Babbel": "https://support.babbel.com/hc/articles/205600298",
+            "Medium": "https://help.medium.com/hc/en-us/articles/360006277374",
+            "The Washington Post": "https://helpcenter.washingtonpost.com/hc/en-us/articles/360000177571",
+            // 일본
+            "LINE MUSIC": "https://help2.line.me/LINEMusic/?contentId=20024435",
+        ]
+    }()
+
+    /// 웹 해지 주소가 없는 서비스의 해지 위치. 메뉴 이름이 그 서비스의 언어라 번역하지 않는다.
+    /// ponytail: 여러 해설 자료에서 일치한 큰 메뉴까지만 적었다(2026-11, 공식 도움말 없음). 서비스가 메뉴를 바꾸면 고친다
+    static let cancelHints: [String: String] = [
+        "쿠팡": "쿠팡 앱 › 마이쿠팡 › 와우 멤버십 관리에서 해지해요.",
+        "쿠팡플레이": "쿠팡플레이만 따로 해지할 수 없어요. 쿠팡 앱 › 마이쿠팡 › 와우 멤버십 관리에서 해지해요.",
+        "배달의민족": "배달의민족 앱 › 마이배민 › 배민클럽 아래 '해지하기'에서 해지해요.",
+        "네이버": "네이버 앱 › 네이버플러스 멤버십 관리에서 해지해요.",
+        "티빙": "티빙 앱·웹 › MY › 이용권에서 정기결제를 해지해요.",
+        "멜론": "멜론 앱·웹 › 이용권 관리 › 결제방법 변경/해지에서 해지해요.",
+        "밀리의 서재": "밀리의 서재 앱·웹 › 관리 › 나의 정기구독에서 해지해요.",
+        "왓챠": "왓챠 앱 › 마이페이지 › 설정 › 계정 설정 › 해지하기에서 해지해요.",
+        "요기요": "요기요 앱 › 마이요기요 › 요기패스X 구독관리에서 해지해요.",
+        "T 우주": "T 월드 앱 › T 우주 › 나의 구독 › 이용 상품에서 해지 신청해요.",
+        "U-NEXT": "U-NEXTのWebサイト › アカウント・契約 › 契約内容の確認・解約から解約します（アプリからは解約できません）。",
+        "ABEMA": "ABEMAのWebサイト › メニュー › 視聴プランから解約します。",
+        "DMM TV": "DMMのWebサイト › DMMプレミアムの利用状況 › プランを解約するから解約します。",
+        "dアニメストア": "My docomoまたはdアニメストアのWebサイトから解約します。",
+        "Lemino": "ドコモ回線ならMy docomo、それ以外はLeminoのWebサイトから解約します（アプリからは解約できません）。",
+        "FOD": "FODのWebサイト › マイページから解約します（アプリからは解約できません）。",
+        "TELASA": "au IDの「各種サービス入会・退会」ページからTELASAを退会します。",
+        "楽天マガジン": "楽天マガジンのWebサイト › ご契約内容の確認・変更 › 解約ページへから解約します（アプリからは解約できません）。",
+        "dマガジン": "dマガジンのWebサイトにdアカウントでログインして解約します。",
+    ]
+
+    /// 웹 해지 주소가 없을 때 보여 줄 해지 위치 안내(없으면 nil)
+    public static func cancelHint(for name: String) -> String? {
+        presetName(for: name).flatMap { cancelHints[$0] }
+    }
+
+    /// 나라마다 도메인·운영사가 다른 서비스: 프리셋 이름 → 지역 → 주소. 표에 없는 지역은 검색으로 보낸다
+    static let regionalCancelPages: [String: [String: String]] = {
+        // 한국에서는 보통 미국 아마존을 쓴다
+        let amazon = ["US": "amazon.com", "KR": "amazon.com", "JP": "amazon.co.jp", "GB": "amazon.co.uk", "DE": "amazon.de",
+                      "FR": "amazon.fr", "IT": "amazon.it", "ES": "amazon.es", "CA": "amazon.ca", "AU": "amazon.com.au",
+                      "IN": "amazon.in", "MX": "amazon.com.mx", "BR": "amazon.com.br"]
+        let prime = amazon.mapValues { "https://www.\($0)/gp/primecentral" }
+        let audible = ["US": "audible.com", "GB": "audible.co.uk", "CA": "audible.ca", "AU": "audible.com.au", "IN": "audible.in"]
+            .mapValues { "https://www.\($0)/help/article/cancel-membership" }
+        let amazonHelp = { (domain: String, node: String) in "https://www.\(domain)/gp/help/customer/display.html?nodeId=\(node)" }
+        return [
+            "Amazon Prime": prime, "Amazonプライム": prime, "Audible": audible,
+            // 공식 도움말을 확인한 나라만(일본은 검색)
+            "Kindle Unlimited": ["US": amazonHelp("amazon.com", "GLSQ4722655M4ZEJ")],
+            "Amazon Music": ["US": amazonHelp("amazon.com", "GCRZL3F2UZMNP3T3"), "GB": amazonHelp("amazon.co.uk", "GCRZL3F2UZMNP3T3")],
+            // 일본 Hulu는 미국과 다른 회사다
+            "Hulu": ["JP": "https://help.hulu.jp/hc/ja/articles/360044687373"],
+            "DAZN": ["JP": "https://www.dazn.com/ja-JP/help/articles/cancel-sub-general-jp"],
+        ]
+    }()
+
+    /// 웹 결제 해지 페이지(프리셋이 아니거나 그 지역에서 확인된 페이지가 없으면 nil)
+    public static func cancelPage(for name: String, region: String? = Locale.current.region?.identifier) -> URL? {
+        guard let preset = presetName(for: name) else { return nil }
+        let page = cancelPages[preset] ?? region.flatMap { regionalCancelPages[preset]?[$0] }
+        return page.flatMap(URL.init(string:))
+    }
 
     /// 그 서비스의 앱 아이콘 에셋 이름(프리셋이 아니거나 대표 앱이 없으면 nil)
     public static func logo(for name: String) -> String? {
