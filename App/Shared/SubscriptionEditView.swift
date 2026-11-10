@@ -192,7 +192,12 @@ struct SubscriptionEditView: View {
                         Button("삭제", systemImage: "trash", role: .destructive) { confirmingDelete = true }
                             .recordAnchor("delete", in: anchors)
                     } footer: {
-                        if s.status == .kept { Text("알림에서 '유지할게요'를 눌러 알림을 끈 구독이에요.") }
+                        if s.status == .kept {
+                            Text("알림에서 '유지할게요'를 눌러 알림을 끈 구독이에요.")
+                        } else if s.status != .cancelled, s.store == .web, let hint = Presets.cancelHint(for: s.serviceName) {
+                            // 해지 페이지 주소가 없어 검색으로 보내는 서비스는 어디서 해지하는지 짧게 알려 준다
+                            Text(verbatim: hint)
+                        }
                     }
                     .listRowBackground(Theme.card)
                 }

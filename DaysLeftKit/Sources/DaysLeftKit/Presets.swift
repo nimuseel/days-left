@@ -215,6 +215,27 @@ public enum Presets {
         ]
     }()
 
+    /// 웹 해지 주소가 없는 서비스의 해지 위치. 메뉴 이름이 그 서비스의 언어라 번역하지 않는다.
+    /// ponytail: 여러 해설 자료에서 일치한 큰 메뉴까지만 적었다(2026-11, 공식 도움말 없음). 서비스가 메뉴를 바꾸면 고친다
+    static let cancelHints: [String: String] = [
+        "쿠팡": "쿠팡 앱 › 마이쿠팡 › 와우 멤버십 관리에서 해지해요.",
+        "쿠팡플레이": "쿠팡플레이만 따로 해지할 수 없어요. 쿠팡 앱 › 마이쿠팡 › 와우 멤버십 관리에서 해지해요.",
+        "배달의민족": "배달의민족 앱 › 마이배민 › 배민클럽 아래 '해지하기'에서 해지해요.",
+        "네이버": "네이버 앱 › 네이버플러스 멤버십 관리에서 해지해요.",
+        "티빙": "티빙 앱·웹 › MY › 이용권에서 정기결제를 해지해요.",
+        "멜론": "멜론 앱·웹 › 이용권 관리 › 결제방법 변경/해지에서 해지해요.",
+        "밀리의 서재": "밀리의 서재 앱·웹 › 관리 › 나의 정기구독에서 해지해요.",
+        "U-NEXT": "U-NEXTのWebサイト › アカウント・契約 › 契約内容の確認・解約から解約します（アプリからは解約できません）。",
+        "ABEMA": "ABEMAのWebサイト › メニュー › 視聴プランから解約します。",
+        "DMM TV": "DMMのWebサイト › DMMプレミアムの利用状況 › プランを解約するから解約します。",
+        "dアニメストア": "My docomoまたはdアニメストアのWebサイトから解約します。",
+    ]
+
+    /// 웹 해지 주소가 없을 때 보여 줄 해지 위치 안내(없으면 nil)
+    public static func cancelHint(for name: String) -> String? {
+        presetName(for: name).flatMap { cancelHints[$0] }
+    }
+
     /// 웹 결제 해지 페이지(프리셋이 아니거나 확인된 페이지가 없으면 nil)
     public static func cancelPage(for name: String) -> URL? {
         presetName(for: name).flatMap { cancelPages[$0] }.flatMap(URL.init(string:))

@@ -118,6 +118,11 @@ func categoryForName(_ name: String, _ expected: ServiceCategory) {
     #expect(Presets.cancelPage(for: "Netflix")?.absoluteString == "https://www.netflix.com/cancelplan")
     #expect(Presets.cancelPage(for: "ChatGPT Plus") != nil)  // 플랜 단어를 떼고 찾는다
     #expect(Presets.cancelPage(for: "쿠팡") == nil)            // 확인된 페이지가 없으면 검색
+    for name in Presets.cancelHints.keys {
+        #expect(names.contains(name), "\(name)는 프리셋에 없다")
+        #expect(Presets.cancelPages[name] == nil, "\(name)는 해지 페이지가 있어 안내가 필요 없다")
+    }
+    #expect(Presets.cancelHint(for: "쿠팡 와우") != nil)       // 별칭으로도 찾는다
 }
 
 /// 프리셋은 서비스 이름만 두고, 읽어 온 이름의 플랜 단어는 떼어서 찾는다
