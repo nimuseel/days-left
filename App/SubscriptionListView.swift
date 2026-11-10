@@ -24,6 +24,7 @@ struct SubscriptionListView: View {
     @AppStorage(OnboardingView.doneKey) private var onboardingDone = false
     @State private var showingSettings = false
     @State private var showingSpending = false
+    @AppStorage("totalPeriod") private var totalPeriod = Price.Period.month
     private let spendingTip = SpendingTip()
     @State private var notificationStatus: UNAuthorizationStatus?
     @State private var pendingDelete: Subscription?
@@ -56,13 +57,10 @@ struct SubscriptionListView: View {
                         .cardRow()
 
                         if active.contains(where: { $0.kind == .renewal }) {
-                            Button {
+                            TotalCards(subscriptions: active, period: $totalPeriod) {
                                 showingSpending = true
                                 spendingTip.invalidate(reason: .actionPerformed)
-                            } label: {
-                                MonthlyTotalCard(total: Price.monthlyTotals(active))
                             }
-                            .buttonStyle(.plain)
                             .cardRow()
                             // 1.0.0부터 쓰던 사용자는 온보딩을 다시 보지 않아, 카드를 누를 수 있다는 걸 한 번 알려 준다
                             TipView(spendingTip, arrowEdge: .top)
@@ -116,7 +114,7 @@ struct SubscriptionListView: View {
                 if request.showsSpending { showingSpending = true }
             }
             .sheet(isPresented: $showingSettings) { SettingsView() }
-            .sheet(isPresented: $showingSpending) { SpendingView(subscriptions: subscriptions) }
+            .sheet(isPresented: $showingSpending) { SpendingView(subscriptions: subscriptions, period: totalPeriod) }
             .alert(Text("'\(cancelCheck?.serviceName ?? "")' 해지하셨나요?"),
                    isPresented: Binding(get: { cancelCheck != nil }, set: { if !$0 { cancelCheck = nil } }),
                    presenting: cancelCheck) { s in
@@ -366,13 +364,69 @@ private struct NotificationsOffBanner: View {
 }
 
 /// 진행 중인 정기 갱신의 월 구독료. 환율 없이 통화별로 따로 더한다(₩45,800 + $20.00)
-private struct MonthlyTotalCard: View {
+/// 구독료 카드. 옆으로 밀면 하루·한 달·1년으로 바뀌고(점으로 위치 표시), 누르면 그 단위로 분야별 지출을 연다.
+/// 누르기와 밀기는 다른 동작이라 카드 안에 따로 버튼을 두지 않는다
+private struct TotalCards: View {
+    let subscriptions: [Subscription]
+    @Binding var period: Price.Period
+    let open: () -> Void
+    @State private var page: Price.Period?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ScrollView(.horizontal) {
+                HStack(spacing: Metrics.stack) {
+                    ForEach(Price.Period.allCases, id: \.self) { p in
+                        Button(action: open) {
+                            TotalCard(title: p.title, total: Price.totals(subscriptions, per: p))
+                        }
+                        .buttonStyle(.plain)
+                        .containerRelativeFrame(.horizontal)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+            .scrollIndicators(.hidden)
+            .scrollPosition(id: $page)
+
+            HStack(spacing: 6) {
+                ForEach(Price.Period.allCases, id: \.self) { p in
+                    Circle().fill(p == period ? Color.primary.opacity(0.7) : Color.primary.opacity(0.2)).frame(width: 6, height: 6)
+                }
+            }
+        }
+        .onAppear { page = period }
+        .onChange(of: page) { _, new in if let new { period = new } }
+        // VoiceOver: 카드 하나로 읽고 위아래로 쓸어 단위를 바꾼다
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(period.title))
+        .accessibilityValue(Text(verbatim: TotalCard.amountText(Price.totals(subscriptions, per: period))))
+        .accessibilityHint("분야별 지출을 봅니다")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { open() }
+        .accessibilityAdjustableAction(adjust)
+    }
+
+    private func adjust(_ direction: AccessibilityAdjustmentDirection) {
+        let step = direction == .increment ? 1 : -1
+        guard let next = Price.Period(rawValue: period.rawValue + step) else { return }
+        withAnimation { page = next }
+    }
+}
+
+private struct TotalCard: View {
+    let title: LocalizedStringResource
     let total: (sums: [(currency: String, amount: Decimal)], missing: Int)
+
+    static func amountText(_ total: (sums: [(currency: String, amount: Decimal)], missing: Int)) -> String {
+        total.sums.map { $0.amount.formatted(.currency(code: $0.currency)) }.joined(separator: " + ")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("월 구독료").font(.subheadline).foregroundStyle(.secondary)
+                Text(title).font(.subheadline).foregroundStyle(.secondary)
                 Spacer()
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
@@ -380,7 +434,7 @@ private struct MonthlyTotalCard: View {
             if total.sums.isEmpty {
                 Text("금액을 입력하면 합계를 보여 드려요").font(.headline)
             } else {
-                Text(verbatim: total.sums.map { $0.amount.formatted(.currency(code: $0.currency)) }.joined(separator: " + "))
+                Text(verbatim: Self.amountText(total))
                     .font(.title2.weight(.bold).monospacedDigit())
             }
             if total.missing > 0 {
@@ -390,8 +444,6 @@ private struct MonthlyTotalCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Metrics.cardPadding)
         .cardStyle()
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("분야별 지출을 봅니다")
     }
 }
 

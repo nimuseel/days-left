@@ -72,6 +72,25 @@ func parsesReadText(text: String, currency: String, input: String) {
     #expect(Price.monthlyTotals(subs, locale: ko).sums.first?.currency == "KRW")
 }
 
+@Test func totalsPerPeriod() {
+    let date = Date.now
+    let netflix = Subscription(serviceName: "넷플릭스", kind: .renewal, cycle: .monthly, date: date, priceText: "₩17,000", store: .web)
+    netflix.shareText = "₩4,250"  // 내 몫으로 계산한다
+    let subs = [
+        netflix,
+        // 12로 나눠떨어지지 않는 연간 구독도 1년 금액은 결제 금액 그대로여야 한다
+        Subscription(serviceName: "iCloud", kind: .renewal, cycle: .yearly, date: date, priceText: "₩119,000", store: .appStore),
+    ]
+    #expect(Price.totals(subs, per: .year, locale: ko).sums.map(\.amount) == [4_250 * 12 + 119_000])
+    #expect(Price.totals(subs, per: .month, locale: ko).sums.map(\.amount) == Price.monthlyTotals(subs, locale: ko).sums.map(\.amount))
+    let day = Price.totals(subs, per: .day, locale: ko).sums[0].amount
+    #expect(day.formatted(.currency(code: "KRW").locale(ko)) == "₩466")  // 170,000 ÷ 365 = 465.75…
+
+    let spotify = Subscription(serviceName: "Spotify", kind: .renewal, cycle: .monthly, date: date, priceText: "$11.99", store: .web)
+    #expect(Price.totals([spotify], per: .day, locale: us).sums[0].amount.formatted(.currency(code: "USD").locale(us)) == "$0.39")
+    #expect(Price.totals([spotify], per: .year, locale: us).sums[0].amount == Decimal(string: "143.88"))
+}
+
 @Test func splitShare() {
     // 나눠떨어지지 않으면 통화 소수 자리에서 반올림한다
     #expect(Price.split("17,000", by: 3, currency: "KRW", locale: ko) == "5,667")

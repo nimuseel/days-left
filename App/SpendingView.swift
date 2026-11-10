@@ -5,6 +5,8 @@ import DaysLeftKit
 /// 월 구독료를 분야 묶음별로 나눠 보여 준다. 환율이 없어 통화마다 따로 그린다
 struct SpendingView: View {
     let subscriptions: [Subscription]
+    /// 오늘 탭 구독료 카드에서 보던 단위
+    var period = Price.Period.month
 
     @Environment(\.dismiss) private var dismiss
     @State private var currency: String?
@@ -16,8 +18,8 @@ struct SpendingView: View {
 
     var body: some View {
         let subscriptions = subscriptions.filter(\.isAttached)
-        let monthly = Price.monthlyAmounts(subscriptions)
-        let currencies = Price.monthlyTotals(subscriptions).sums.map(\.currency)
+        let monthly = Price.amounts(subscriptions, per: period)
+        let currencies = Price.totals(subscriptions, per: period).sums.map(\.currency)
         let shown = currency.flatMap { currencies.contains($0) ? $0 : nil } ?? currencies.first
         let slices = Slice.make(monthly.items.filter { $0.currency == shown }, colors: colorOrder)
         let total = slices.reduce(Decimal(0)) { $0 + $1.amount }
@@ -50,7 +52,11 @@ struct SpendingView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     if monthly.missing > 0 { Text("금액 미입력 \(monthly.missing)개") }
-                    Text("무료 체험과 해지한 구독은 빼고, 연간 구독은 12로 나눠 더했어요.")
+                    switch period {
+                    case .day: Text("무료 체험과 해지한 구독은 빼고, 1년 금액을 365일로 나눴어요.")
+                    case .month: Text("무료 체험과 해지한 구독은 빼고, 연간 구독은 12로 나눠 더했어요.")
+                    case .year: Text("무료 체험과 해지한 구독은 빼고, 월간 구독은 12를 곱해 더했어요.")
+                    }
                 }
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -92,7 +98,7 @@ struct SpendingView: View {
                 if let frame = proxy.plotFrame {
                     let rect = geo[frame]
                     VStack(spacing: 2) {
-                        Text(focus?.name ?? "월 구독료").font(.subheadline).foregroundStyle(.secondary)
+                        (focus.map { Text($0.name) } ?? Text(period.title)).font(.subheadline).foregroundStyle(.secondary)
                         Text(verbatim: (focus?.amount ?? total).formatted(.currency(code: currency)))
                             .font(.title2.weight(.bold).monospacedDigit())
                             .minimumScaleFactor(0.6)
@@ -139,5 +145,15 @@ struct SpendingView: View {
         .background(selected == slice.id ? Color.primary.opacity(0.06) : .clear)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected == slice.id ? .isSelected : [])
+    }
+}
+
+extension Price.Period {
+    var title: LocalizedStringResource {
+        switch self {
+        case .day: "하루 구독료"
+        case .month: "월 구독료"
+        case .year: "1년 구독료"
+        }
     }
 }

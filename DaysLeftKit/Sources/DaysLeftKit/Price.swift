@@ -85,8 +85,14 @@ public enum Price {
         return (total - mine).formatted(.currency(code: currency).locale(locale))
     }
 
-    /// 구독마다 월 금액(나눠 내면 내 몫). 해지한 구독과 무료 체험(아직 내지 않는 돈)은 빼고, 연간은 12로 나눈다. missing은 금액을 넣지 않은 구독 수
-    public static func monthlyAmounts(_ subscriptions: [Subscription], locale: Locale = .current)
+    /// 구독료를 보는 단위. 오늘 탭의 구독료 카드를 옆으로 밀어 바꾼다
+    public enum Period: Int, CaseIterable, Sendable {
+        case day, month, year
+    }
+
+    /// 구독마다 그 단위의 금액(나눠 내면 내 몫). 해지한 구독과 무료 체험(아직 내지 않는 돈)은 빼고,
+    /// 월간·연간을 서로 환산한다(하루는 1년 금액 ÷ 365). missing은 금액을 넣지 않은 구독 수
+    public static func amounts(_ subscriptions: [Subscription], per period: Period, locale: Locale = .current)
         -> (items: [(subscription: Subscription, currency: String, amount: Decimal)], missing: Int) {
         var items: [(subscription: Subscription, currency: String, amount: Decimal)] = []
         var missing = 0
@@ -96,19 +102,36 @@ public enum Price {
                 missing += 1
                 continue
             }
-            items.append((s, currency, s.cycle == .yearly ? amount / 12 : amount))
+            // 연간 구독의 1년 금액이 결제 금액과 딱 맞도록 나누기 전 값에서 바로 구한다
+            let yearly = s.cycle == .yearly ? amount : amount * 12
+            let value: Decimal = switch period {
+            case .day: yearly / 365
+            case .month: s.cycle == .yearly ? amount / 12 : amount
+            case .year: yearly
+            }
+            items.append((s, currency, value))
         }
         return (items, missing)
     }
 
-    /// 월 구독료 합계. 환율 없이 통화별로 따로 합하고 기기 지역 통화를 맨 앞에 둔다
-    public static func monthlyTotals(_ subscriptions: [Subscription], locale: Locale = .current)
+    /// 그 단위의 구독료 합계. 환율 없이 통화별로 따로 합하고 기기 지역 통화를 맨 앞에 둔다
+    public static func totals(_ subscriptions: [Subscription], per period: Period, locale: Locale = .current)
         -> (sums: [(currency: String, amount: Decimal)], missing: Int) {
-        let (items, missing) = monthlyAmounts(subscriptions, locale: locale)
+        let (items, missing) = amounts(subscriptions, per: period, locale: locale)
         let sums = Dictionary(grouping: items, by: \.currency).mapValues { $0.reduce(0) { $0 + $1.amount } }
         let local = defaultCurrency(locale: locale)
         let ordered = sums.sorted { ($0.key == local ? "" : $0.key) < ($1.key == local ? "" : $1.key) }
         return (ordered.map { ($0.key, $0.value) }, missing)
+    }
+
+    public static func monthlyAmounts(_ subscriptions: [Subscription], locale: Locale = .current)
+        -> (items: [(subscription: Subscription, currency: String, amount: Decimal)], missing: Int) {
+        amounts(subscriptions, per: .month, locale: locale)
+    }
+
+    public static func monthlyTotals(_ subscriptions: [Subscription], locale: Locale = .current)
+        -> (sums: [(currency: String, amount: Decimal)], missing: Int) {
+        totals(subscriptions, per: .month, locale: locale)
     }
 
     // MARK: -
